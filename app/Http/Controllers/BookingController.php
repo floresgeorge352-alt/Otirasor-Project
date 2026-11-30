@@ -47,7 +47,6 @@ class BookingController extends Controller
             ? (auth()->user()->reward_points ?? 0)
             : 0;
 
-        // Current active entrance and swimming fees
         $entranceAdultFee = (float) Fee::active()
             ->ofType('entrance')
             ->whereIn('applies_to', ['adult', 'all'])
@@ -68,7 +67,6 @@ class BookingController extends Controller
             ->whereIn('applies_to', ['child', 'all'])
             ->sum('amount');
 
-        // Check kung may active promos
         $hasActivePromos = \App\Models\Promotion::where('is_active', true)
             ->where('valid_until', '>=', now()->toDateString())
             ->exists();
@@ -85,7 +83,7 @@ class BookingController extends Controller
             'entranceChildFee',
             'swimmingAdultFee',
             'swimmingChildFee',
-            'hasActivePromos' // <-- Idinagdag ito
+            'hasActivePromos'
         ));
     }
 
@@ -129,7 +127,6 @@ class BookingController extends Controller
             $request->accommodations
         )->get();
 
-        // Check accommodation availability
         $conflict = $this->availability->hasConflict(
             $selectedAccommodations->pluck('id')->all(),
             $request->check_in,
@@ -150,10 +147,6 @@ class BookingController extends Controller
         $numberOfAdults = (int) $request->number_of_adults;
         $numberOfKids = (int) $request->number_of_kids;
 
-        // =========================================
-        // DYNAMIC ENTRANCE FEES
-        // =========================================
-
         $entranceAdultFee = (float) Fee::active()
             ->ofType('entrance')
             ->whereIn('applies_to', ['adult', 'all'])
@@ -167,10 +160,6 @@ class BookingController extends Controller
         $beachEntranceTotal =
             ($numberOfAdults * $entranceAdultFee) +
             ($numberOfKids * $entranceChildFee);
-
-        // =========================================
-        // SWIMMING POOL GUEST COUNTS
-        // =========================================
 
         $poolAdults = (int) ($request->pool_adults ?? 0);
         $poolKids = (int) ($request->pool_kids ?? 0);
@@ -192,10 +181,6 @@ class BookingController extends Controller
                 ->with('error', 'The number of kid swimmers cannot exceed the number of kid guests.');
         }
 
-        // =========================================
-        // DYNAMIC SWIMMING FEES
-        // =========================================
-
         $swimmingAdultFee = (float) Fee::active()
             ->ofType('swimming')
             ->whereIn('applies_to', ['adult', 'all'])
@@ -211,10 +196,6 @@ class BookingController extends Controller
             ($poolKids * $swimmingChildFee);
 
         $facilityTotal = $beachEntranceTotal + $poolTotal;
-
-        // =========================================
-        // PROMO CODE LOGIC
-        // =========================================
 
         $discountAmount = 0;
         $promoCode = null;
@@ -237,10 +218,6 @@ class BookingController extends Controller
             }
         }
 
-        // =========================================
-        // REWARDS LOGIC
-        // =========================================
-
         $rewardPointsUsed = 0;
         $rewardDiscount = 0;
 
@@ -261,10 +238,6 @@ class BookingController extends Controller
             }
         }
 
-        // =========================================
-        // GCASH PROOF UPLOAD
-        // =========================================
-
         $gcashProof = null;
 
         if (
@@ -274,10 +247,6 @@ class BookingController extends Controller
             $gcashProof = $request->file('gcash_proof')
                 ->store('gcash-proofs', 'public');
         }
-
-        // =========================================
-        // CREATE BOOKING
-        // =========================================
 
         $booking = DB::transaction(function () use (
             $request,
@@ -320,7 +289,6 @@ class BookingController extends Controller
                 'accommodation_total' => $accommodationTotal,
                 'facility_total' => $facilityTotal,
 
-                // SAVE FEE RATE SNAPSHOTS
                 'entrance_adult_rate' => $entranceAdultFee,
                 'entrance_child_rate' => $entranceChildFee,
                 'swimming_adult_rate' => $swimmingAdultFee,
@@ -338,14 +306,12 @@ class BookingController extends Controller
                 'reward_discount' => $rewardDiscount,
             ]);
 
-            // Save accommodation prices at booking time
             foreach ($selectedAccommodations as $accommodation) {
                 $booking->accommodations()->attach($accommodation->id, [
                     'price_at_booking' => $accommodation->price,
                 ]);
             }
 
-            // Deduct reward points and save history
             if ($rewardPointsUsed > 0) {
                 $user = auth()->user();
 
@@ -360,7 +326,6 @@ class BookingController extends Controller
                 ]);
             }
 
-            // Release active holds for this user/session
             ReservationHold::where(function ($q) {
                 $q->where('user_id', auth()->id())
                     ->orWhere('session_id', request()->session()->getId());
@@ -368,7 +333,6 @@ class BookingController extends Controller
                 ->whereNull('released_at')
                 ->update(['released_at' => now()]);
 
-            // Auto-log initial GCash payment status
             \App\Models\PaymentLog::create([
                 'booking_id' => $booking->id,
                 'user_id' => auth()->id(),
@@ -378,7 +342,6 @@ class BookingController extends Controller
                 'remarks' => 'Initial GCash payment submitted by customer.',
             ]);
 
-            // Notify admins
             User::where('role', 'admin')->get()->each(function ($admin) use ($booking) {
                 $admin->notify(new NewBookingNotification($booking));
             });
@@ -386,21 +349,15 @@ class BookingController extends Controller
             return $booking;
         });
 
-        // Broadcast booking and dashboard updates
         \App\Events\BookingCreated::dispatch($booking);
         \App\Events\DashboardStatsUpdated::dispatch();
 
-        // Broadcast availability changes
         foreach ($selectedAccommodations as $acc) {
             $this->availability->notifyChange($acc->id, false);
         }
 
         return redirect()->route('booking.confirmation', $booking->id);
     }
-
-    // =========================================
-    // BOOKING CONFIRMATION
-    // =========================================
 
     public function confirmation($bookingId)
     {
@@ -410,8 +367,6 @@ class BookingController extends Controller
             abort(403);
         }
 
-        // Use relationship query directly to get a Collection.
-        // This avoids the accommodations accessor returning a string.
         $accommodations = $booking->accommodations()->get();
 
         $accommodationBreakdown = [];
@@ -434,12 +389,6 @@ class BookingController extends Controller
                 'type' => null,
             ];
         }
-
-        // =========================================
-        // USE SAVED FEE RATES
-        // Fallback to current fees for old bookings
-        // that have NULL rate snapshots.
-        // =========================================
 
         $currentEntranceAdultFee = (float) Fee::active()
             ->ofType('entrance')
@@ -477,7 +426,6 @@ class BookingController extends Controller
             $booking->swimming_child_rate ?? $currentSwimmingChildFee
         );
 
-        // Calculate entrance and swimming totals using saved rates
         $beachEntranceTotal =
             ((int) $booking->number_of_adults * $entranceAdultFee) +
             ((int) $booking->number_of_kids * $entranceChildFee);
@@ -508,9 +456,23 @@ class BookingController extends Controller
         ));
     }
 
-    // =========================================
-    // ELECTRONIC RECEIPT
-    // =========================================
+    public function status($bookingId)
+    {
+        $booking = Booking::where('id', $bookingId)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        return response()
+            ->json([
+                'status' => $booking->status,
+                'payment_status' => $booking->payment_status,
+                'rejection_reason' => $booking->rejection_reason,
+                'receipt_number' => $booking->receipt_number
+                    ?: 'ER-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT),
+                'updated_at' => optional($booking->updated_at)->format('F d, Y h:i A'),
+            ])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+    }
 
     public function receipt($bookingId)
     {
@@ -541,10 +503,6 @@ class BookingController extends Controller
         return $pdf->download('Receipt-' . $booking->receipt_number . '.pdf');
     }
 
-    // =========================================
-    // INVOICE
-    // =========================================
-
     public function invoice($bookingId)
     {
         $booking = Booking::with('accommodations')
@@ -559,10 +517,6 @@ class BookingController extends Controller
             'Invoice-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT) . '.pdf'
         );
     }
-
-    // =========================================
-    // CHECK PROMO
-    // =========================================
 
     public function checkPromo(Request $request)
     {
@@ -582,10 +536,6 @@ class BookingController extends Controller
 
         return response()->json(['valid' => false]);
     }
-
-    // =========================================
-    // REQUEST CANCELLATION
-    // =========================================
 
     public function requestCancellation(Request $request, $bookingId)
     {

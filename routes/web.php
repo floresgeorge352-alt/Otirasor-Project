@@ -65,6 +65,10 @@ Route::get('/reviews', [PublicReviewController::class, 'index'])
 Route::get('/api/availability', [AvailabilityController::class, 'index'])
     ->name('api.availability');
 
+// BAGONG ROUTE: auto-refresh ng availability badges sa accommodations page
+Route::get('/api/availability-check', [AccommodationController::class, 'availabilityCheck'])
+    ->name('accommodations.availability-check');
+
 Route::post('/reservation-holds', [ReservationHoldController::class, 'store'])
     ->name('reservation-holds.store');
 
@@ -109,6 +113,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/booking', [BookingController::class, 'create']);
     Route::post('/booking', [BookingController::class, 'store']);
+
+    // Booking Status Route
+    Route::get('/booking/{booking}/status', [BookingController::class, 'status'])
+        ->name('booking.status');
 
     Route::get('/check-promo', [BookingController::class, 'checkPromo']);
 

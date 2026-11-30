@@ -85,6 +85,11 @@
         .date-summary p { color: #516873; font-weight: 500; }
         .date-summary strong { color: #006994; font-weight: 700; }
 
+        .date-field { display: flex; align-items: center; gap: 10px; }
+        .date-field label { color: #006994; font-weight: 700; margin: 0; white-space: nowrap; }
+        .date-field input { padding: 10px 14px; border: 1px solid #b9dbe6; border-radius: 10px; font-size: 15px; font-family: 'Poppins', sans-serif; color: #334e5a; background: #f9fcfd; cursor: pointer; outline: none; transition: 0.3s; min-width: 170px; text-align: center; }
+        .date-field input:hover, .date-field input:focus { border-color: #00a6c7; box-shadow: 0 0 0 4px rgba(0,166,199,0.1); background: white; }
+
         .search-box { padding: 20px; }
         .search-form { display: flex; gap: 12px; align-items: center; }
         .search-input { flex: 1; min-width: 0; padding: 14px 18px; border: 1px solid #d4e1e6; border-radius: 10px; font-size: 15px; background: #f9fcfd; color: #334e5a; outline: none; font-family: 'Poppins', sans-serif; transition: 0.3s; }
@@ -115,12 +120,13 @@
         .room h3 { color: #006994; margin-bottom: 12px; font-size: 22px; font-weight: 800; }
         .room-content p { line-height: 1.6; color: #667983; font-size: 14px; margin-bottom: 10px; font-weight: 300; }
         .price { font-size: 22px !important; font-weight: 800 !important; color: #008f73 !important; margin-top: 15px; margin-bottom: 5px; }
-        
+
         .availability-badge { display: inline-block; padding: 8px 14px; border-radius: 30px; font-weight: 700; font-size: 13px !important; }
         .availability-badge.available { background: #e5f8ef; color: #16805d !important; }
         .availability-badge.maintenance { background: #fff3cd; color: #856404 !important; }
         .availability-badge.unavailable { background: #e2e3e5; color: #383d41 !important; }
         .availability-badge.booked { background: #fff0f0; color: #d33b3b !important; }
+        .availability-badge.hold { background: #fff8e1; color: #b26a00 !important; }
 
         .select-box { margin-top: 20px; padding-top: 20px; border-top: 1px solid #edf2f4; }
         .select-box label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; color: #006994; font-size: 15px; }
@@ -246,7 +252,6 @@
                 <h1 class="category-title">🎉 Function Halls</h1>
             @endif
 
-            {{-- DATE SELECTION --}}
             @if(!$checkIn || !$checkOut)
                 <div class="date-box">
                     <div class="date-box-header">
@@ -266,20 +271,41 @@
                         @endif
 
                         <label for="check_in">Check-in Date</label>
-                        <input type="text" id="check_in" name="check_in" value="{{ $checkIn }}" required placeholder="Select date">
+                        <input type="text" id="check_in" name="check_in" value="{{ $checkIn }}" required placeholder="Select date" autocomplete="off">
 
                         <label for="check_out">Check-out Date</label>
-                        <input type="text" id="check_out" name="check_out" value="{{ $checkOut }}" required placeholder="Select date">
+                        <input type="text" id="check_out" name="check_out" value="{{ $checkOut }}" required placeholder="Select date" autocomplete="off">
 
                         <button type="submit" class="date-btn">Check Availability</button>
-                        <div id="date-error" class="date-error"></div>
+                        <div id="date-error" class="date-error" role="alert"></div>
                     </form>
                 </div>
             @else
-                <div class="date-summary">
-                    <p>📅 <strong>Check-in:</strong> {{ $checkIn }}</p>
-                    <p>📅 <strong>Check-out:</strong> {{ $checkOut }}</p>
-                </div>
+                <form method="GET" action="/accommodations" class="date-summary" id="editDateForm">
+                    <input type="hidden" name="category" value="{{ $currentCategory }}">
+                    @if($currentCategory === 'rooms')
+                        <input type="hidden" name="room_type" value="{{ $roomType }}">
+                    @endif
+                    @if($currentCategory === 'cottages' && $capacity !== '')
+                        <input type="hidden" name="capacity" value="{{ $capacity }}">
+                    @endif
+                    @if($search !== '')
+                        <input type="hidden" name="search" value="{{ $search }}">
+                    @endif
+                    @if(count($selectedAccommodations) > 0)
+                        <input type="hidden" name="selected" value="{{ implode(',', $selectedAccommodations) }}">
+                    @endif
+
+                    <div class="date-field">
+                        <label for="edit_check_in">📅 Check-in:</label>
+                        <input type="text" id="edit_check_in" name="check_in" value="{{ $checkIn }}" readonly autocomplete="off">
+                    </div>
+
+                    <div class="date-field">
+                        <label for="edit_check_out">📅 Check-out:</label>
+                        <input type="text" id="edit_check_out" name="check_out" value="{{ $checkOut }}" readonly autocomplete="off">
+                    </div>
+                </form>
 
                 <div class="selection-summary">
                     Selected accommodations: <span id="selectedCount">{{ count($selectedAccommodations) }}</span>
@@ -311,7 +337,7 @@
                             <input type="hidden" name="selected" value="{{ implode(',', $selectedAccommodations) }}">
                         @endif
 
-                        <input type="search" name="search" class="search-input" value="{{ $search }}" placeholder="🔎 Search accommodation..." autocomplete="off">
+                        <input type="search" id="search" name="search" class="search-input" value="{{ $search }}" placeholder="🔎 Search accommodation..." aria-label="Search accommodation" autocomplete="off">
                         <button type="submit" class="search-btn">Search</button>
 
                         @if($search !== '')
@@ -348,7 +374,6 @@
                                     <p>👥 Capacity: {{ $accommodation['capacity'] }} persons</p>
                                 @endif
 
-                                {{-- AMENITIES DISPLAY --}}
                                 @if(!empty($accommodation['amenities']) && is_array($accommodation['amenities']))
                                     <div style="margin: 10px 0; font-size: 13px; color: #006994;">
                                         <strong>Amenities:</strong>
@@ -377,6 +402,8 @@
                                         @endif
                                     @elseif($accommodation['status'] == 'unavailable')
                                         <p class="availability-badge unavailable">❌ Unavailable</p>
+                                    @elseif(!empty($accommodation['on_hold']))
+                                        <p class="availability-badge hold">⏳ Someone is booking this</p>
                                     @elseif(!$accommodation['available'])
                                         <p class="availability-badge booked">✕ Already Booked</p>
                                     @else
@@ -385,8 +412,8 @@
                                 </div>
 
                                 <div class="select-box" @if(!$accommodation['available'] || $accommodation['status'] !== 'available') style="display:none;" @endif>
-                                    <label>
-                                        <input type="checkbox" name="accommodations[]" value="{{ $accommodation['name'] }}" @checked(in_array($accommodation['name'], $selectedAccommodations))>
+                                    <label for="acc_{{ $accommodation['id'] }}">
+                                        <input type="checkbox" id="acc_{{ $accommodation['id'] }}" name="accommodations[]" value="{{ $accommodation['name'] }}" @checked(in_array($accommodation['name'], $selectedAccommodations))>
                                         Select this accommodation
                                     </label>
                                 </div>
@@ -457,29 +484,47 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+    function fpA11y(instance, baseId) {
+        const alt = instance.altInput;
+        if (alt) {
+            alt.id = baseId + '_display';
+            const label = document.querySelector('label[for="' + baseId + '"]');
+            if (label) label.setAttribute('for', alt.id);
+        }
+        if (instance.currentYearElement) {
+            instance.currentYearElement.id = baseId + '_year';
+            instance.currentYearElement.name = baseId + '_year';
+        }
+        if (instance.monthsDropdownContainer) {
+            instance.monthsDropdownContainer.id = baseId + '_month';
+            instance.monthsDropdownContainer.name = baseId + '_month';
+        }
+    }
 
-        const fpCheckIn = flatpickr("#check_in", {
-            minDate: "today",
-            dateFormat: "Y-m-d",
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!document.getElementById('check_in') || !document.getElementById('check_out')) return;
+
+        const fpCheckOut = flatpickr('#check_out', {
+            minDate: 'today',
+            dateFormat: 'Y-m-d',
             altInput: true,
-            altFormat: "F j, Y",
-            onChange: function(selectedDates, dateStr) {
+            altFormat: 'F j, Y',
+            onReady: function (d, s, instance) { fpA11y(instance, 'check_out'); }
+        });
+
+        flatpickr('#check_in', {
+            minDate: 'today',
+            dateFormat: 'Y-m-d',
+            altInput: true,
+            altFormat: 'F j, Y',
+            onReady: function (d, s, instance) { fpA11y(instance, 'check_in'); },
+            onChange: function (selectedDates) {
                 if (selectedDates.length > 0) {
                     const nextDay = new Date(selectedDates[0]);
                     nextDay.setDate(nextDay.getDate() + 1);
                     fpCheckOut.set('minDate', nextDay);
                 }
             }
-        });
-
-        const fpCheckOut = flatpickr("#check_out", {
-            minDate: "today",
-            dateFormat: "Y-m-d",
-            altInput: true,
-            altFormat: "F j, Y",
         });
     });
 
@@ -524,7 +569,7 @@
         const checkOut = params.get('check_out');
         const selected = params.get('selected');
 
-        let query = [];
+        const query = [];
         if (checkIn) query.push('check_in=' + encodeURIComponent(checkIn));
         if (checkOut) query.push('check_out=' + encodeURIComponent(checkOut));
         if (selected) query.push('selected=' + encodeURIComponent(selected));
@@ -535,7 +580,7 @@
         window.location.href = url;
     }
 
-    document.addEventListener('change', function(event) {
+    document.addEventListener('change', function (event) {
         if (!event.target.matches('input[name="accommodations[]"]')) return;
 
         let selected = getSelected();
@@ -544,7 +589,7 @@
         if (event.target.checked) {
             if (!selected.includes(value)) selected.push(value);
         } else {
-            selected = selected.filter(function(item) { return item !== value; });
+            selected = selected.filter(function (item) { return item !== value; });
         }
 
         updateSelectedInUrl(selected);
@@ -561,8 +606,9 @@
     }
 
     function updateSelectedCount(selected) {
-        const elements = document.querySelectorAll('#selectedCount');
-        elements.forEach(function(element) { element.textContent = selected.length; });
+        document.querySelectorAll('#selectedCount').forEach(function (element) {
+            element.textContent = selected.length;
+        });
     }
 
     function validateDateForm() {
@@ -598,13 +644,10 @@
             return;
         }
 
-        // Kunin ang IDs ng mga napiling accommodation base sa checkbox
         const selectedIds = [];
-        document.querySelectorAll('input[name="accommodations[]"]:checked').forEach(cb => {
+        document.querySelectorAll('input[name="accommodations[]"]:checked').forEach(function (cb) {
             const card = cb.closest('[data-accommodation-id]');
-            if (card) {
-                selectedIds.push(card.dataset.accommodationId);
-            }
+            if (card) selectedIds.push(card.dataset.accommodationId);
         });
 
         if (selectedIds.length === 0) {
@@ -612,7 +655,6 @@
             return;
         }
 
-        // I-disable ang button para hindi makapag-double click
         const btn = document.querySelector('.continue-btn');
         const originalText = btn.textContent;
         btn.disabled = true;
@@ -637,14 +679,12 @@
             const data = await response.json();
 
             if (response.ok && data.success) {
-                // Success! I-redirect sa booking page
                 window.location.href = '/booking?accommodations=' + encodeURIComponent(selected.join(',')) + '&check_in=' + encodeURIComponent(checkIn) + '&check_out=' + encodeURIComponent(checkOut);
             } else {
                 alert(data.message || 'Failed to hold accommodation. Please try again.');
                 btn.disabled = false;
                 btn.textContent = originalText;
                 btn.style.opacity = '1';
-                // I-refresh ang page para makita ang updated status
                 window.location.reload();
             }
         } catch (error) {
@@ -656,10 +696,176 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
-        const selected = getSelected();
-        updateSelectedCount(selected);
+    document.addEventListener('DOMContentLoaded', function () {
+        updateSelectedCount(getSelected());
     });
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('editDateForm');
+    if (!form) return;
+
+    const inInput = document.getElementById('edit_check_in');
+
+    const minOut = inInput.value ? new Date(inInput.value + 'T00:00:00') : new Date();
+    minOut.setDate(minOut.getDate() + 1);
+
+    const fpOut = flatpickr('#edit_check_out', {
+        dateFormat: 'Y-m-d',
+        altInput: true,
+        altFormat: 'F j, Y',
+        minDate: minOut,
+        onReady: function (d, s, instance) { fpA11y(instance, 'edit_check_out'); },
+        onChange: function (selectedDates) {
+            if (selectedDates.length) form.submit();
+        }
+    });
+
+    flatpickr('#edit_check_in', {
+        dateFormat: 'Y-m-d',
+        altInput: true,
+        altFormat: 'F j, Y',
+        minDate: 'today',
+        onReady: function (d, s, instance) { fpA11y(instance, 'edit_check_in'); },
+        onChange: function (selectedDates) {
+            if (!selectedDates.length) return;
+
+            const nextDay = new Date(selectedDates[0]);
+            nextDay.setDate(nextDay.getDate() + 1);
+            fpOut.set('minDate', nextDay);
+
+            if (!fpOut.selectedDates.length || fpOut.selectedDates[0] <= selectedDates[0]) {
+                fpOut.setDate(nextDay, false);
+            }
+            form.submit();
+        }
+    });
+});
+</script>
+
+<script>
+let holdTimers = {};
+
+function startHoldCountdown(roomId, expiresAt) {
+    if (holdTimers[roomId]) {
+        clearInterval(holdTimers[roomId]);
+        delete holdTimers[roomId];
+    }
+
+    const card = document.querySelector('[data-accommodation-id="' + roomId + '"]');
+    if (!card) return;
+
+    const statusContainer = card.querySelector('.status-container');
+    if (!statusContainer) return;
+
+    const expireTime = new Date(expiresAt).getTime();
+
+    renderHoldBadge(statusContainer, expireTime);
+
+    holdTimers[roomId] = setInterval(function () {
+        const remaining = expireTime - Date.now();
+        if (remaining <= 0) {
+            clearInterval(holdTimers[roomId]);
+            delete holdTimers[roomId];
+            refreshAvailability();
+            return;
+        }
+        renderHoldBadge(statusContainer, expireTime);
+    }, 1000);
+}
+
+function renderHoldBadge(container, expireTime) {
+    const remaining = Math.max(0, Math.floor((expireTime - Date.now()) / 1000));
+    const min = Math.floor(remaining / 60);
+    const sec = remaining % 60;
+    const timeStr = String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+
+    const newHtml = '<p class="availability-badge hold">⏳ Someone is booking this (' + timeStr + ' left)</p>';
+    if (container.innerHTML.trim() !== newHtml.trim()) {
+        container.innerHTML = newHtml;
+    }
+}
+
+function stopHoldCountdown(roomId) {
+    if (holdTimers[roomId]) {
+        clearInterval(holdTimers[roomId]);
+        delete holdTimers[roomId];
+    }
+}
+
+async function refreshAvailability() {
+    const params = new URLSearchParams(window.location.search);
+    const checkIn = params.get('check_in');
+    const checkOut = params.get('check_out');
+    if (!checkIn || !checkOut) return;
+
+    try {
+        const response = await fetch(
+            '/api/availability-check?check_in=' + encodeURIComponent(checkIn) +
+            '&check_out=' + encodeURIComponent(checkOut),
+            { headers: { 'Accept': 'application/json' } }
+        );
+        const data = await response.json();
+
+        (data.rooms || []).forEach(function (room) {
+            const card = document.querySelector('[data-accommodation-id="' + room.id + '"]');
+            if (!card) return;
+
+            const statusContainer = card.querySelector('.status-container');
+            const selectBox = card.querySelector('.select-box');
+            if (!statusContainer) return;
+
+            let hideSelect = false;
+
+            if (room.status === 'maintenance') {
+                stopHoldCountdown(room.id);
+                statusContainer.innerHTML = '<p class="availability-badge maintenance">🚧 Under Maintenance</p>';
+                hideSelect = true;
+            } else if (room.status === 'unavailable') {
+                stopHoldCountdown(room.id);
+                statusContainer.innerHTML = '<p class="availability-badge unavailable">❌ Unavailable</p>';
+                hideSelect = true;
+            } else if (room.on_hold) {
+                hideSelect = true;
+                if (room.hold_expires_at) {
+                    if (!holdTimers[room.id]) {
+                        startHoldCountdown(room.id, room.hold_expires_at);
+                    }
+                } else {
+                    statusContainer.innerHTML = '<p class="availability-badge hold">⏳ Someone is booking this</p>';
+                }
+            } else if (!room.available) {
+                stopHoldCountdown(room.id);
+                statusContainer.innerHTML = '<p class="availability-badge booked">✕ Already Booked</p>';
+                hideSelect = true;
+            } else {
+                stopHoldCountdown(room.id);
+                statusContainer.innerHTML = '<p class="availability-badge available">✓ Available</p>';
+                hideSelect = false;
+            }
+
+            if (selectBox) {
+                selectBox.style.display = hideSelect ? 'none' : '';
+            }
+
+            if (hideSelect) {
+                const cb = card.querySelector('input[name="accommodations[]"]');
+                if (cb && cb.checked) {
+                    cb.checked = false;
+                    cb.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+        });
+    } catch (e) {
+        console.warn('Availability refresh failed', e);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    refreshAvailability();
+    setInterval(refreshAvailability, 15000);
+});
 </script>
 
 </body>

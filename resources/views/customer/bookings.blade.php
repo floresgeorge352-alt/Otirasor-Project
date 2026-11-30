@@ -24,6 +24,28 @@ nav a{color:white;text-decoration:none;font-size:14px;font-weight:500}
 .message{padding:15px 20px;border-radius:10px;margin:20px 0;font-weight:600;font-size:14px}
 .success{background:#ecfdf3;color:#166534;border:1px solid #bbf7d0}
 .error{background:#fff1f2;color:#991b1b;border:1px solid #fecaca}
+
+/* BACK BUTTON */
+.back-dashboard-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: white;
+    color: #023e8a;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    border: 1px solid #dce8ed;
+    margin-bottom: 20px;
+    transition: .2s;
+}
+.back-dashboard-btn:hover {
+    background: #f0f8fc;
+    transform: translateX(-3px);
+}
+
 .booking-toolbar{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;margin:26px 0 18px}
 .booking-toolbar h2{color:#173b64;font-size:20px;margin-bottom:5px}
 .booking-toolbar p{color:#718096;font-size:13px}
@@ -49,7 +71,6 @@ nav a{color:white;text-decoration:none;font-size:14px;font-weight:500}
 .details-toggle{border:1px solid #dbe5ef;background:white;color:#1d5d91;padding:8px 11px;border-radius:8px;font:600 11px 'Poppins',sans-serif;cursor:pointer}
 .details-toggle:hover{background:#edf6ff}
 .booking-detail-row[hidden]{display:none!important}
-/* FIX: removed backdrop-filter, it made the nested .modal-overlay position relative to this row instead of the screen */
 .booking-detail-row:not([hidden]){display:block;position:fixed;inset:0;z-index:2000;overflow-y:auto;padding:25px 15px;background:rgba(12,32,55,.75)}
 .booking-detail-row>td{display:block;width:100%;max-width:1000px;margin:10px auto;padding:0!important;background:transparent;border:0!important}
 .booking-body{display:block;position:relative;padding:28px;border-radius:18px;background:#fff;box-shadow:0 22px 65px rgba(0,0,0,.24);animation:modalIn .22s ease}
@@ -159,7 +180,7 @@ body.booking-modal-open{overflow:hidden}
         Otirasor Beach and Resort
     </div>
     <div class="nav-links">
-        <a href="/">Dashboard</a>
+        <a href="/dashboard">Dashboard</a>
         <a href="/accommodations">Book Now</a>
         <a href="/my-bookings">My Bookings</a>
         <a href="/my-requests">My Requests</a>
@@ -172,7 +193,13 @@ body.booking-modal-open{overflow:hidden}
 </nav>
 
 <div class="container">
-<h1>My Bookings</h1>
+    
+    <!-- BACK TO DASHBOARD BUTTON -->
+    <a href="{{ url('/dashboard') }}" class="back-dashboard-btn">
+        ← Back to Dashboard
+    </a>
+
+    <h1 id="pageTitle">My Bookings</h1>
 
 @if(session('success'))
 <div class="message success">{{ session('success') }}</div>
@@ -210,8 +237,7 @@ body.booking-modal-open{overflow:hidden}
 <tr>
     <th>Booking ID</th>
     <th>Accommodation</th>
-    <th>Check-in</th>
-    <th>Check-out</th>
+    <th>Check-in / Check-out</th>
     <th>Guests</th>
     <th>Payment</th>
     <th>Status</th>
@@ -251,8 +277,11 @@ body.booking-modal-open{overflow:hidden}
         <small>{{ $booking->guest_name }}</small>
     </td>
     <td>{{ $accommodationLabel ?: 'N/A' }}</td>
-    <td>{{ $checkIn ? $checkIn->format('M d, Y') : '—' }}</td>
-    <td>{{ $checkOut ? $checkOut->format('M d, Y') : '—' }}</td>
+    <td>
+        <span style="font-weight:600;color:#174b7a">{{ $checkIn ? $checkIn->format('M d, Y') : '—' }}</span>
+        <span style="color:#94a3b8;margin:0 6px">→</span>
+        <span style="font-weight:600;color:#174b7a">{{ $checkOut ? $checkOut->format('M d, Y') : '—' }}</span>
+    </td>
     <td>{{ $booking->number_of_guests ?? 0 }}</td>
     <td>
         <span class="payment-method">{{ $booking->payment_method ?: '—' }}</span>
@@ -284,7 +313,7 @@ body.booking-modal-open{overflow:hidden}
 </tr>
 
 <tr class="booking-detail-row" id="booking-details-{{ $booking->id }}" hidden>
-<td colspan="8">
+<td colspan="7">
 <div class="booking-body">
 
 <div class="detail-modal-heading">
@@ -482,9 +511,6 @@ body.booking-modal-open{overflow:hidden}
         </div>
     @endif
 
-    {{-- ============================================================ --}}
-    {{-- RESUBMIT PAYMENT PROOF — shows when admin re-opened payment  --}}
-    {{-- ============================================================ --}}
     @if($booking->payment_status === 'For Verification' && $booking->payment_method === 'GCash')
         <div class="info-box info-yellow" style="border-left:4px solid #f59e0b;">
             <strong>⚠️ Payment Needs Re-submission</strong>
@@ -495,7 +521,6 @@ body.booking-modal-open{overflow:hidden}
             </button>
         </div>
 
-        {{-- Resubmit Proof Modal --}}
         <div class="modal-overlay" id="resubmitModal-{{ $booking->id }}">
             <div class="modal-content" style="border-top:4px solid #16a34a;">
                 <button class="modal-close" type="button"
@@ -847,7 +872,6 @@ body.booking-modal-open{overflow:hidden}
 
 </div>
 
-<!-- PROOF VIEWER -->
 <div class="modal-overlay proof-viewer" id="proofViewer">
     <div class="proof-viewer-box">
         <div class="proof-viewer-bar">
@@ -947,6 +971,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const search = document.getElementById('bookingSearch');
     const filter = document.getElementById('statusFilter');
     const rows = Array.from(document.querySelectorAll('.booking-row'));
+    const pageTitle = document.getElementById('pageTitle');
 
     function filterBookings() {
         const term = (search?.value || '').trim().toLowerCase();
@@ -977,6 +1002,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
     search?.addEventListener('input', filterBookings);
     filter?.addEventListener('change', filterBookings);
+
+    // BASAHIN ANG URL PARAMETERS
+    const urlParams = new URLSearchParams(window.location.search);
+    const statusParam = urlParams.get('status');
+    const tabParam = urlParams.get('tab');
+
+    if (statusParam && filter) {
+        filter.value = statusParam;
+        filterBookings();
+        
+        // Palitan ang page title
+        if (pageTitle) {
+            pageTitle.textContent = statusParam + ' Bookings';
+            pageTitle.style.color = statusParam === 'Confirmed' ? '#147a4b' : '#023e8a';
+        }
+    }
+
+    if (tabParam === 'reviews') {
+        if (pageTitle) pageTitle.textContent = 'My Bookings & Reviews';
+    }
 });
 
 function openRefundModal(id) {

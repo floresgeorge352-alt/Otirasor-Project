@@ -28,6 +28,11 @@ Broadcast::channel('admin.dashboard', function ($user) {
     return $user->role === 'admin';
 });
 
+// Real-time Admin Attendance
+Broadcast::channel('admin.attendance', function ($user) {
+    return $user->role === 'admin';
+});
+
 Broadcast::channel('availability', function () {
     return true;
 });

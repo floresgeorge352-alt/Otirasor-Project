@@ -31,6 +31,17 @@
         th { background: #023e8a; color: white; padding: 14px; text-align: left; }
         td { padding: 13px; border-bottom: 1px solid #eee; }
         tr:hover { background: #f8fbff; }
+
+        @media print {
+            nav, .back-button, .filter-form, button, .correction-section, .no-print {
+                display: none !important;
+            }
+            body { background: white; }
+            .container { margin: 0; padding: 0; max-width: 100%; }
+            .table-container { box-shadow: none; border: 1px solid #ccc; }
+            th { background: #f0f0f0 !important; color: black !important; border-bottom: 2px solid #000; }
+            td { border-bottom: 1px solid #ccc; }
+        }
         
         @media (max-width: 900px) {
             .summary-boxes { grid-template-columns: repeat(3, 1fr); }
@@ -73,10 +84,10 @@
                 <button type="submit">Filter</button>
             </form>
 
-            <a href="{{ route('employee.my-attendance.download-csv', ['month' => $month, 'year' => $year]) }}"
-               style="padding: 10px 18px; background: #10b981; color: white; border-radius: 8px; font-weight: bold; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                ⬇️ Download CSV
-            </a>
+            <button onclick="window.print()"
+               style="padding: 10px 18px; background: #0077b6; color: white; border-radius: 8px; font-weight: bold; font-size: 14px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                🖨️ Print / Save as PDF
+            </button>
         </div>
     </div>
 
@@ -136,8 +147,7 @@
         </table>
     </div>
 
-    <!-- ATTENDANCE CORRECTION SECTION -->
-    <div style="background: white; border-radius: 10px; padding: 25px; margin-top: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.07);">
+    <div class="correction-section" style="background: white; border-radius: 10px; padding: 25px; margin-top: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.07);">
         <h3 style="color: #023e8a; margin-top: 0;">Request Attendance Correction</h3>
         <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Forgot to Time In or Time Out? Submit a request for manual correction.</p>
 

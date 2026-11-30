@@ -13,17 +13,14 @@ use Illuminate\Support\Facades\Auth;
 class AvailabilityService
 {
     /**
-     * Return array of accommodation IDs that are unavailable
-     * for the given date range (booked OR held).
+     * Accommodation IDs na may confirmed/pending booking sa given date range.
      */
-    public function unavailableAccommodationIds(
+    public function bookedAccommodationIds(
         string $checkIn,
         string $checkOut,
         ?int $excludeBookingId = null
     ): array {
-        ReservationHold::expireStale();
-
-        $booked = Booking::query()
+        return Booking::query()
             ->whereIn('status', ['Pending', 'Confirmed', 'Checked In', 'Pending Cancellation'])
             ->when($excludeBookingId, fn ($q) => $q->where('id', '!=', $excludeBookingId))
             ->where('check_in', '<', $checkOut)
@@ -47,31 +44,55 @@ class AvailabilityService
             ->unique()
             ->values()
             ->all();
+    }
 
-        // Kunin ang kasalukuyang user at session
+    /**
+     * Accommodation IDs na may ACTIVE hold (ng ibang customer) sa given date range.
+     * Hindi kasama ang sariling hold ng kasalukuyang user/session.
+     */
+    public function heldAccommodationIds(string $checkIn, string $checkOut): array
+    {
         $currentUserId = Auth::id();
         $currentSessionId = session()->getId();
 
-        $held = ReservationHold::query()
+        return ReservationHold::query()
             ->active()
             ->where('check_in', '<', $checkOut)
             ->where('check_out', '>', $checkIn)
-            // I-ignore ang sariling hold ng customer na nagbo-book ngayon
+            // I-ignore LANG ang hold kung PAREHAS ang user_id at session_id
+            // ng kasalukuyang viewer. Kung hindi pareho, ituring na "ibang tao".
             ->where(function ($q) use ($currentUserId, $currentSessionId) {
-                // Kung may user, wag isama ang hold niya
-                if ($currentUserId) {
-                    $q->where('user_id', '!=', $currentUserId);
-                }
-                // Kung walang user (guest), check ang session_id
-                if (!$currentUserId && $currentSessionId) {
-                    $q->where('session_id', '!=', $currentSessionId);
-                }
+                $q->where(function ($inner) use ($currentUserId) {
+                    if ($currentUserId) {
+                        $inner->where('user_id', '!=', $currentUserId);
+                    } else {
+                        $inner->whereNull('user_id');
+                    }
+                })
+                ->orWhere(function ($inner) use ($currentSessionId) {
+                    $inner->where('session_id', '!=', $currentSessionId);
+                });
             })
             ->get()
             ->flatMap(fn ($h) => $h->accommodation_ids ?? [])
             ->unique()
             ->values()
             ->all();
+    }
+
+    /**
+     * Return array of accommodation IDs that are unavailable
+     * for the given date range (booked OR held).
+     */
+    public function unavailableAccommodationIds(
+        string $checkIn,
+        string $checkOut,
+        ?int $excludeBookingId = null
+    ): array {
+        ReservationHold::expireStale();
+
+        $booked = $this->bookedAccommodationIds($checkIn, $checkOut, $excludeBookingId);
+        $held = $this->heldAccommodationIds($checkIn, $checkOut);
 
         return array_values(array_unique(array_merge($booked, $held)));
     }
@@ -102,7 +123,10 @@ class AvailabilityService
     /**
      * Build a per-accommodation availability map for the
      * given date range. Returns array keyed by accommodation ID
-     * with ['available' => bool, 'status' => string].
+     * with ['available' => bool, 'status' => string,
+     *       'blocked_by_reservation' => bool, 'on_hold' => bool].
+     *
+     * on_hold = true kapag HOLD lang ang dahilan (walang confirmed booking).
      */
     public function map(
         string $checkIn,
@@ -112,13 +136,17 @@ class AvailabilityService
         $accommodations = $accommodations
             ?? Accommodation::orderBy('type')->orderBy('name')->get();
 
-        $unavailable = $this->unavailableAccommodationIds($checkIn, $checkOut);
-        $unavailable = array_flip($unavailable);
+        ReservationHold::expireStale();
+
+        $booked = array_flip($this->bookedAccommodationIds($checkIn, $checkOut));
+        $held = array_flip($this->heldAccommodationIds($checkIn, $checkOut));
 
         $map = [];
 
         foreach ($accommodations as $accommodation) {
-            $blocked = isset($unavailable[$accommodation->id]);
+            $isBooked = isset($booked[$accommodation->id]);
+            $isHeld = isset($held[$accommodation->id]);
+            $blocked = $isBooked || $isHeld;
 
             $available = $accommodation->status === 'available' && ! $blocked;
 
@@ -126,6 +154,8 @@ class AvailabilityService
                 'available' => $available,
                 'status' => $accommodation->status,
                 'blocked_by_reservation' => $blocked,
+                // Confirmed booking ang mananaig sa hold
+                'on_hold' => $isHeld && ! $isBooked,
             ];
         }
 

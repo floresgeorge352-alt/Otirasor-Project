@@ -69,6 +69,10 @@ window.Echo.channel('availability')
     });
 
 // Per-accommodation channel
+// Kapag may pagbabago, i-reload ang page para ang server ang magdesisyon
+// kung "Available", "Someone is booking this" (hold), o "Already Booked".
+let reloadScheduled = false;
+
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-accommodation-id]').forEach((card) => {
         const accommodationId = card.dataset.accommodationId;
@@ -78,33 +82,10 @@ document.addEventListener('DOMContentLoaded', () => {
             .listen('.availability.changed', (e) => {
                 console.log('Accommodation availability changed:', e);
 
-                const statusContainer = card.querySelector('.status-container');
-                const badge = card.querySelector('.availability-badge');
-                const selectBox = card.querySelector('.select-box');
-                const checkbox = card.querySelector('input[name="accommodations[]"]');
+                if (reloadScheduled) return;
+                reloadScheduled = true;
 
-                if (statusContainer) {
-                    statusContainer.dataset.available = e.available ? '1' : '0';
-                }
-
-                if (badge) {
-                    if (e.available) {
-                        badge.textContent = '✓ Available';
-                        badge.className = 'availability-badge available';
-                    } else {
-                        badge.textContent = '✕ Already Booked';
-                        badge.className = 'availability-badge booked';
-                    }
-                }
-
-                if (selectBox) {
-                    selectBox.style.display = e.available ? '' : 'none';
-                }
-
-                if (!e.available && checkbox) {
-                    checkbox.checked = false;
-                    checkbox.dispatchEvent(new Event('change', { bubbles: true }));
-                }
+                setTimeout(() => window.location.reload(), 500);
             });
     });
 });

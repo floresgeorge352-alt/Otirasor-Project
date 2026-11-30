@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\AttendanceCorrection;
 use App\Models\User;
+use App\Events\AttendanceUpdated;
 use App\Notifications\AttendanceCorrectionNotification;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -64,6 +65,9 @@ class AttendanceController extends Controller
             'late_minutes' => $lateMinutes,
         ]);
 
+        // REAL-TIME ADMIN ATTENDANCE UPDATE
+        event(new AttendanceUpdated($attendance->id, 'time_in'));
+
         if (!$isWorkDay) {
             return back()->with(
                 'success',
@@ -121,6 +125,9 @@ class AttendanceController extends Controller
             'overtime_status' => $overtimeStatus,
         ]);
 
+        // REAL-TIME ADMIN ATTENDANCE UPDATE
+        event(new AttendanceUpdated($attendance->id, 'time_out'));
+
         if (!$isWorkDay) {
             return back()->with('success', 'Time Out recorded on a rest day.');
         }
@@ -143,10 +150,8 @@ class AttendanceController extends Controller
 
     /**
      * PUBLIC QR SCANNING METHODS
-     * Tinanggal natin ang authorizeEmployeeAccess() para maging public 
-     * at walang 403 Unauthorized error.
      */
-    
+
     public function scan($employee)
     {
         $user = User::findOrFail($employee);

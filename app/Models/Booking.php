@@ -25,38 +25,23 @@ class Booking extends Model
         'payment_rejection_reason',
         'accommodation_total',
         'facility_total',
-
-        // Entrance and Swimming Fee Rates
         'entrance_adult_rate',
         'entrance_child_rate',
         'swimming_adult_rate',
         'swimming_child_rate',
-
-        // Swimming Pool Guest Counts
         'pool_adults',
         'pool_kids',
-
         'status',
         'rejection_reason',
-
-        // Cancellation fields
         'cancellation_requested_at',
         'cancellation_reason',
         'cancellation_status',
-
-        // Electronic receipt fields
         'receipt_number',
         'receipt_generated_at',
-
-        // Promo / discount
         'promo_code',
         'discount_amount',
-
-        // Rewards
         'reward_points_used',
         'reward_discount',
-
-        // Refund fields
         'refund_status',
         'refund_notes',
         'refund_request_reason',
@@ -70,22 +55,15 @@ class Booking extends Model
         'cancellation_requested_at' => 'datetime',
         'receipt_generated_at' => 'datetime',
         'refunded_at' => 'datetime',
-
         'accommodation_total' => 'decimal:2',
         'facility_total' => 'decimal:2',
-
-        // Entrance and Swimming Fee Rates
         'entrance_adult_rate' => 'decimal:2',
         'entrance_child_rate' => 'decimal:2',
         'swimming_adult_rate' => 'decimal:2',
         'swimming_child_rate' => 'decimal:2',
-
         'pool_adults' => 'integer',
         'pool_kids' => 'integer',
-
         'discount_amount' => 'decimal:2',
-
-        // Rewards
         'reward_points_used' => 'integer',
         'reward_discount' => 'decimal:2',
     ];
@@ -112,18 +90,11 @@ class Booking extends Model
         return $this->hasOne(Review::class);
     }
 
-    // Payment Logs Relationship
     public function paymentLogs()
     {
         return $this->hasMany(PaymentLog::class)->latest();
     }
 
-    // Net Total Accessor
-    /**
-     * Compute the net total after discount and reward discount.
-     * Formula: (accommodation_total + facility_total)
-     *          - discount_amount - reward_discount
-     */
     public function getNetTotalAttribute(): float
     {
         $subtotal = (float) ($this->accommodation_total ?? 0)
@@ -135,26 +106,29 @@ class Booking extends Model
         return $subtotal - $discount - $rewardDiscount;
     }
 
-    // Accommodations Accessor (Legacy Support)
-    /**
-     * Fallback accessor para sa accommodations attribute.
-     * Kung may laman ang pivot table, doon kukuha ng NAME at TYPE.
-     * Kung wala, ibabalik ang lumang comma-separated string.
-     */
+    // FIXED ACCESSOR: Iniiwasan ang "Room Room 2"
     public function getAccommodationsAttribute($value)
     {
-        // Helper function para pagsamahin ang type at name
         $formatNames = function ($accommodations) {
             return $accommodations->map(function ($acc) {
-                // Kung may 'type' column at hindi empty, isama sa display
-                if (!empty($acc->type)) {
-                    return $acc->type . ' ' . $acc->name;
+                $type = trim($acc->type ?? '');
+                $name = trim($acc->name ?? '');
+
+                // Kung ang name ay nagsisimula na sa type (e.g. "Room 2" at type ay "Room")
+                // ibalik lang ang name para hindi maging "Room Room 2"
+                if ($type && str_starts_with(strtolower($name), strtolower($type))) {
+                    return $name;
                 }
-                return $acc->name;
+
+                // Kung may type at hindi nagsisimula sa type ang name, pagsamahin
+                if ($type) {
+                    return $type . ' ' . $name;
+                }
+
+                return $name;
             })->filter()->implode(', ');
         };
 
-        // 1. Check if relationship is already loaded
         if ($this->relationLoaded('accommodations')) {
             $names = $formatNames($this->relations['accommodations']);
             if (!empty($names)) {
@@ -162,7 +136,6 @@ class Booking extends Model
             }
         }
 
-        // 2. Check if may laman ang pivot table (fresh query)
         if ($this->accommodations()->exists()) {
             $names = $formatNames($this->accommodations()->get());
             if (!empty($names)) {
@@ -170,7 +143,6 @@ class Booking extends Model
             }
         }
 
-        // 3. Fallback sa lumang string column
         return $value;
     }
 }

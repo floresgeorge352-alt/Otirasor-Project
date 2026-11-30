@@ -14,7 +14,8 @@
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Poppins', Arial, sans-serif; background: #f4f6f8; color: #1f2937; }
+        body { font-family: 'Poppins', Arial, sans-serif; background: #f4f6f8; color: #1f2937; overflow-x: hidden; }
+        
         nav { background: #ffffff; border-bottom: 1px solid #e5e7eb; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; gap: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03); position: sticky; top: 0; z-index: 100; }
         .nav-brand { display: flex; align-items: center; gap: 12px; }
         .nav-brand img { width: 48px; height: 48px; object-fit: contain; }
@@ -24,59 +25,62 @@
         .nav-links { display: flex; align-items: center; gap: 8px; }
         nav a { color: #374151; text-decoration: none; padding: 9px 13px; border-radius: 8px; font-size: 14px; font-weight: 600; transition: 0.2s; position: relative; display: inline-flex; align-items: center; }
         nav a:hover { background: #eff6ff; color: #0077b6; }
-
         .notification-badge { background: #e63946; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: bold; margin-left: 5px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; }
-
         .logout-btn { background: none; border: none; color: #374151; padding: 9px 13px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; transition: 0.2s; }
         .logout-btn:hover { background: #fff1f2; color: #c62828; }
-
-        .container { max-width: 1150px; margin: 35px auto; padding: 0 20px 40px; }
-
+        
+        .container { max-width: 1200px; margin: 35px auto; padding: 0 20px 40px; }
+        
         .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 18px; flex-wrap: wrap; }
         .page-header-left h1 { color: #023e8a; font-size: 30px; margin-bottom: 7px; font-family: 'Montserrat', sans-serif; }
         .page-header-left p { color: #6b7280; font-size: 14px; }
-
         .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-        .back-btn { display: inline-flex; align-items: center; gap: 7px; background: #ffffff; color: #0077b6; border: 1px solid #dbeafe; text-decoration: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .back-btn, .export-csv-btn, .export-pdf-btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; transition: 0.2s; text-decoration: none; }
+        .back-btn { background: #ffffff; color: #0077b6; border: 1px solid #dbeafe; }
         .back-btn:hover { background: #eff6ff; }
-
-        .export-csv-btn { display: inline-flex; align-items: center; gap: 7px; background: #10b981; color: white; text-decoration: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; transition: 0.2s; }
+        .export-csv-btn { background: #10b981; color: white; }
         .export-csv-btn:hover { background: #059669; }
-
-        .export-pdf-btn { display: inline-flex; align-items: center; gap: 7px; background: #ef4444; color: white; text-decoration: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; transition: 0.2s; }
+        .export-pdf-btn { background: #ef4444; color: white; }
         .export-pdf-btn:hover { background: #dc2626; }
 
         .booking-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; padding: 5px 0; }
         .filter-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 15px; border-radius: 9px; border: 1px solid #e5e7eb; background: #ffffff; color: #374151; text-decoration: none; font-size: 13px; font-weight: 700; transition: 0.2s ease; }
         .filter-btn:hover { background: #f8fafc; border-color: #bfdbfe; color: #023e8a; }
-        .filter-btn.active { background: #023e8a; color: #ffffff; border-color: #023e8a; box-shadow: 0 4px 10px rgba(2, 62, 138, 0.2); }
-
-        .pending-filter.active { background: #856404; border-color: #856404; box-shadow: 0 4px 10px rgba(133, 100, 4, 0.2); }
-        .confirmed-filter.active { background: #2e7d32; border-color: #2e7d32; box-shadow: 0 4px 10px rgba(46, 125, 50, 0.2); }
-        .checkedin-filter.active { background: #084298; border-color: #084298; box-shadow: 0 4px 10px rgba(8, 66, 152, 0.2); }
-        .rejected-filter.active { background: #c62828; border-color: #c62828; box-shadow: 0 4px 10px rgba(198, 40, 40, 0.2); }
-        .cancelled-filter.active { background: #555b61; border-color: #555b61; box-shadow: 0 4px 10px rgba(85, 91, 97, 0.2); }
-        .checkedout-filter.active { background: #8b5cf6; border-color: #8b5cf6; box-shadow: 0 4px 10px rgba(139, 92, 246, 0.2); }
-        .completed-filter.active { background: #059669; border-color: #059669; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.2); }
-        .refundpending-filter.active { background: #ea580c; border-color: #ea580c; box-shadow: 0 4px 10px rgba(234, 88, 12, 0.2); }
-        .pendingcancellation-filter.active { background: #d97706; border-color: #d97706; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.2); }
+        .filter-btn.active { background: #023e8a; color: #ffffff; border-color: #023e8a; }
+        .pending-filter.active { background: #856404; }
+        .confirmed-filter.active { background: #2e7d32; }
+        .checkedin-filter.active { background: #084298; }
+        .rejected-filter.active { background: #c62828; }
+        .cancelled-filter.active { background: #555b61; }
+        .checkedout-filter.active { background: #8b5cf6; }
+        .completed-filter.active { background: #059669; }
+        .refundpending-filter.active { background: #ea580c; }
+        .pendingcancellation-filter.active { background: #d97706; }
 
         .booking-search { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 12px 16px; background: #ffffff; border: 1px solid #dbe5ef; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
         .booking-search input { width: 100%; min-width: 0; padding: 4px 0; border: none; outline: none; background: transparent; color: #183b60; font-family: 'Poppins', sans-serif; font-size: 15px; }
         .search-count { margin: 0 0 14px; color: #718096; font-size: 13px; }
 
-        .booking { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); overflow: hidden; transition: all 0.3s ease; }
-        .booking:hover { border-color: #bfdbfe; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06); transform: translateY(-2px); }
-
-        .booking-summary { padding: 22px; cursor: pointer; user-select: none; }
+        /* TABLE LAYOUT */
+        .bookings-table-container { background: #ffffff; border-radius: 12px; border: 1px solid #e5e7eb; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 20px; }
+        .bookings-table-header { display: grid; grid-template-columns: 1.2fr 1.5fr 2fr 1fr 1fr 1.5fr 1.5fr; background: #f8fafc; padding: 15px 20px; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; border-bottom: 1px solid #e5e7eb; }
+        
+        .booking { display: contents; }
+        
+        .booking-summary { display: grid; grid-template-columns: 1.2fr 1.5fr 2fr 1fr 1fr 1.5fr 1.5fr; padding: 20px; border-bottom: 1px solid #f1f5f9; align-items: center; transition: 0.2s; cursor: pointer; }
         .booking-summary:hover { background: #fafcff; }
-        .booking-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
-        .guest-info h2 { color: #023e8a; font-size: 20px; margin-bottom: 5px; font-family: 'Montserrat', sans-serif; }
+        
+        .guest-info h2 { color: #023e8a; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
         .booking-id { color: #9ca3af; font-size: 12px; font-weight: 600; }
-        .summary-status { flex-shrink: 0; display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-
-        .status { display: inline-block; font-weight: bold; padding: 6px 12px; border-radius: 20px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .summary-item { display: flex; flex-direction: column; }
+        .summary-label { display: none; }
+        .summary-value { color: #1e293b; font-size: 13px; font-weight: 600; }
+        .summary-total { color: #0077b6; font-size: 14px; font-weight: 800; }
+        
+        .summary-status { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+        
+        .status { display: inline-block; font-weight: bold; padding: 4px 10px; border-radius: 20px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
         .pending { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
         .confirmed { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .rejected { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
@@ -88,58 +92,78 @@
         .refund-pending { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
         .pending-cancellation { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
 
-        .booking-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
-        .summary-item { background: #f8fafc; border-radius: 10px; padding: 12px; min-width: 0; border: 1px solid #f1f5f9; }
-        .summary-label { display: block; color: #64748b; font-size: 11px; margin-bottom: 4px; text-transform: uppercase; font-weight: 700; }
-        .summary-value { color: #1e293b; font-size: 14px; font-weight: 700; word-break: break-word; }
-        .summary-total { color: #0077b6; font-size: 16px; font-weight: 800; }
+        .booking-click-hint { display: inline-flex; align-items: center; justify-content: center; padding: 8px 15px; border: 1px solid #dbeafe; border-radius: 8px; color: #0077b6; font-size: 12px; font-weight: 600; background: #ffffff; }
+        .booking-click-hint:hover { background: #eff6ff; }
+        .booking-click-hint span { display: none; }
 
-        .booking-click-hint { margin-top: 15px; color: #94a3b8; font-size: 12px; text-align: right; font-weight: 500; }
-        .booking-click-hint span { color: #0077b6; font-weight: bold; }
+        /* --- SLIDE OVER DRAWER (PROFESSIONAL LOOK) --- */
+        .booking-details { position: fixed; top: 0; right: -100%; width: 100%; max-width: 650px; height: 100vh; background: #ffffff; z-index: 9999; box-shadow: -5px 0 25px rgba(0,0,0,0.1); transition: right 0.3s ease-in-out; overflow-y: auto; padding: 30px; border-left: 1px solid #e5e7eb; }
+        .booking.open .booking-details { right: 0; }
+        
+        .drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9998; opacity: 0; visibility: hidden; transition: 0.3s; backdrop-filter: blur(2px); }
+        .booking.open .drawer-overlay { opacity: 1; visibility: visible; }
 
-        .booking-details { display: none; padding: 0 22px 22px; border-top: 1px solid #e5e7eb; background: #fafbfc; }
-        .booking.open .booking-details { display: block; }
-        .booking.open .booking-click-hint { display: none; }
+        .drawer-close-btn { position: absolute; top: 20px; right: 20px; background: #f1f5f9; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #64748b; transition: 0.2s; z-index: 10000; }
+        .drawer-close-btn:hover { background: #e2e8f0; color: #1e293b; }
+        
+        .drawer-header { margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #f1f5f9; }
+        .drawer-header h2 { color: #023e8a; font-size: 22px; font-family: 'Montserrat', sans-serif; }
+        .drawer-header p { color: #64748b; font-size: 14px; margin-top: 5px; }
 
-        .detail-section { margin-top: 20px; padding: 20px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-        .detail-section h3 { grid-column: 1 / -1; color: #023e8a; font-size: 16px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #f1f5f9; display: flex; align-items: center; gap: 8px; font-family: 'Montserrat', sans-serif; }
-        .detail-row { display: flex; align-items: flex-start; gap: 15px; padding: 10px 0; border-bottom: 1px dashed #e2e8f0; }
-        .detail-row:last-child { border-bottom: none; }
-        .detail-row strong { color: #64748b; font-size: 13px; min-width: 110px; font-weight: 600; }
-        .detail-row span { color: #1e293b; font-size: 14px; font-weight: 600; text-align: left; flex: 1; }
+        .detail-section { margin-bottom: 20px; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .detail-section h3 { grid-column: 1 / -1; color: #023e8a; font-size: 15px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #cbd5e1; display: flex; align-items: center; gap: 8px; }
+        .detail-row { display: flex; flex-direction: column; gap: 4px; padding: 5px 0; }
+        .detail-row strong { color: #64748b; font-size: 12px; font-weight: 600; }
+        .detail-row span { color: #1e293b; font-size: 14px; font-weight: 600; }
         .single-column { grid-template-columns: 1fr; }
 
-        .accommodation-total { margin-top: 15px; padding: 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
-        .accommodation-total-label { font-weight: 700; color: #475569; font-size: 13px; text-transform: uppercase; margin-bottom: 5px; }
-        .accommodation-total-value { font-size: 24px; font-weight: 800; color: #334155; }
+        .accommodation-total, .facility-total, .grand-total { margin-top: 15px; padding: 15px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .accommodation-total-label, .facility-total-label, .grand-total-label { font-weight: 700; color: #475569; font-size: 13px; text-transform: uppercase; }
+        .accommodation-total-value, .facility-total-value { font-size: 16px; font-weight: 800; color: #334155; }
+        .grand-total { background: #ecfdf5; border-color: #a7f3d0; }
+        .grand-total-label { color: #065f46; }
+        .grand-total-value { font-size: 22px; color: #059669; }
 
-        .facility-details { margin-top: 15px; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
-        .facility-details h3 { color: #475569; margin-bottom: 12px; font-size: 15px; font-family: 'Montserrat', sans-serif; }
-        .facility-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 8px 0; border-bottom: 1px dashed #cbd5e1; }
-        .facility-row:last-child { border-bottom: none; }
-        .facility-row-label { font-weight: 600; color: #64748b; font-size: 13px; }
-        .facility-row-value { font-weight: 700; color: #334155; text-align: right; font-size: 14px; }
-
-        .facility-total { margin-top: 15px; padding: 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
-        .facility-total-label { font-weight: 700; color: #475569; font-size: 13px; text-transform: uppercase; margin-bottom: 5px; }
-        .facility-total-value { font-size: 24px; font-weight: 800; color: #334155; }
-
-        .facility-not-selected { margin-top: 15px; padding: 15px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; color: #64748b; font-size: 14px; text-align: center; font-style: italic; }
-
-        .grand-total { margin-top: 15px; padding: 22px; background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 1px solid #a7f3d0; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.05); }
-        .grand-total-label { font-size: 18px; font-weight: 800; color: #065f46; text-transform: uppercase; letter-spacing: 1px; }
-        .grand-total-value { font-size: 32px; font-weight: 900; color: #059669; }
-
-        .payment-status { display: inline-block; font-weight: bold; padding: 6px 12px; border-radius: 20px; font-size: 12px; }
+        .payment-status { display: inline-block; font-weight: bold; padding: 4px 10px; border-radius: 20px; font-size: 11px; }
         .payment-for-verification { background: #fff3cd; color: #856404; }
         .payment-verified { background: #d4edda; color: #155724; }
         .payment-rejected { background: #f8d7da; color: #721c24; }
         .payment-not-applicable { background: #e2e3e5; color: #383d41; }
 
+        .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+        .actions form { display: inline; }
+        .approve-btn, .approve-cancellation-btn, .approve-refund-btn, .reject-btn, .reject-cancellation-btn, .reject-refund-btn, .verify-payment-btn, .reject-payment-btn, .reopen-payment-btn, .confirm-reject-btn, .cancel-reject-btn, .checkin-btn, .checkout-btn, .complete-btn, .noshow-btn, .mark-cleaned-btn { padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: white; border: none; font-family: 'Poppins', sans-serif; }
+        .approve-btn, .approve-cancellation-btn, .checkin-btn, .complete-btn, .approve-refund-btn { background: #10b981; }
+        .approve-btn:hover, .approve-cancellation-btn:hover, .checkin-btn:hover, .complete-btn:hover, .approve-refund-btn:hover { background: #059669; }
+        .reject-btn, .reject-cancellation-btn, .reject-refund-btn { background: #ef4444; }
+        .reject-btn:hover, .reject-cancellation-btn:hover, .reject-refund-btn:hover { background: #dc2626; }
+        .verify-payment-btn, .checkout-btn { background: #3b82f6; }
+        .verify-payment-btn:hover, .checkout-btn:hover { background: #2563eb; }
+        .mark-cleaned-btn { background: #8b5cf6; }
+        .mark-cleaned-btn:hover { background: #7c3aed; }
+        .reject-payment-btn, .noshow-btn { background: #f97316; }
+        .reject-payment-btn:hover, .noshow-btn:hover { background: #ea580c; }
+        .reopen-payment-btn { background: #eab308; color: #1f2937; }
+        .reopen-payment-btn:hover { background: #ca8a04; }
+        .cancel-reject-btn { background: #64748b; margin-left: 8px; }
+
+        .empty { background: white; padding: 50px 30px; border-radius: 16px; text-align: center; border: 1px dashed #cbd5e1; }
+        .empty h2 { color: #334155; margin-bottom: 8px; }
+        .empty p { color: #64748b; }
+
+        .proof-modal { display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); justify-content: center; align-items: center; padding: 30px; backdrop-filter: blur(5px); }
+        .proof-modal img { max-width: 90%; max-height: 90%; width: auto; height: auto; object-fit: contain; border-radius: 12px; }
+        .proof-modal-close { position: absolute; top: 20px; right: 30px; color: white; font-size: 42px; font-weight: bold; cursor: pointer; line-height: 1; z-index: 100000; opacity: 0.7; transition: 0.2s; }
+        .proof-modal-close:hover { opacity: 1; transform: scale(1.1); }
+        
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 12px 18px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 12px 18px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; }
+        .search-empty { display: none; }
+        
         .receipt-info { margin-top: 15px; padding: 20px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; }
         .receipt-info h3 { color: #166534; margin-bottom: 12px; }
         .receipt-number { display: inline-block; background: #dcfce7; color: #14532d; font-weight: 800; padding: 6px 12px; border-radius: 20px; letter-spacing: 1px; }
-
+        
         .rejection-reason { background: #fff1f2; border-left: 4px solid #e11d48; padding: 15px; margin-top: 15px; border-radius: 8px; }
         .rejection-reason strong { color: #be123c; }
         .rejection-form { margin-top: 15px; }
@@ -156,108 +180,36 @@
 
         .cancellation-request { margin-top: 20px; padding: 20px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; }
         .cancellation-request h3 { color: #b45309; margin-bottom: 10px; }
-        .cancellation-status { display: inline-block; padding: 6px 12px; border-radius: 20px; font-weight: bold; background: #fef3c7; color: #92400e; }
-        .cancellation-rejected { margin-top: 15px; padding: 12px 15px; background: #f8d7da; color: #721c24; border-left: 4px solid #c62828; border-radius: 5px; }
-
+        
         .refund-section { margin-top: 20px; padding: 20px; border-radius: 10px; }
         .refund-section.pending-refund { background: #fef2f2; border: 1px solid #fecaca; }
         .refund-section.approved-refund { background: #ecfdf3; border: 1px solid #bbf7d0; }
         .refund-section.rejected-refund { background: #f8d7da; border: 1px solid #f5c6cb; }
         .refund-section h3 { margin-bottom: 15px; font-size: 16px; font-family: 'Montserrat', sans-serif; }
-        .refund-section.pending-refund h3 { color: #991b1b; }
-        .refund-section.approved-refund h3 { color: #166534; }
-        .refund-section.rejected-refund h3 { color: #721c24; }
-
+        
         .refund-forms-wrapper { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px; }
         .refund-form-box { flex: 1; min-width: 250px; padding: 15px; background: white; border-radius: 8px; border: 1px solid #e5e7eb; }
         .refund-form-box input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-bottom: 10px; font-family: 'Poppins', sans-serif; font-size: 13px; }
 
-        .actions { margin-top: 25px; display: flex; flex-wrap: wrap; gap: 10px; }
-        .actions form { display: inline; }
+        .facility-details { margin-top: 15px; padding: 20px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; }
+        .facility-details h3 { color: #475569; margin-bottom: 12px; font-size: 15px; font-family: 'Montserrat', sans-serif; }
+        .facility-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 8px 0; border-bottom: 1px dashed #cbd5e1; }
+        .facility-row:last-child { border-bottom: none; }
+        .facility-row-label { font-weight: 600; color: #64748b; font-size: 13px; }
+        .facility-row-value { font-weight: 700; color: #334155; text-align: right; font-size: 14px; }
+        .facility-not-selected { margin-top: 15px; padding: 15px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; color: #64748b; font-size: 14px; text-align: center; font-style: italic; }
+        .gcash-proof { margin-top: 15px; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
+        .gcash-proof img { max-width: 100%; border-radius: 8px; margin-bottom: 15px; cursor: pointer; border: 1px solid #cbd5e1; }
+        .view-proof-btn { background: #0ea5e9; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
 
-        .approve-btn, .approve-cancellation-btn, .approve-refund-btn,
-        .reject-btn, .reject-cancellation-btn, .reject-refund-btn,
-        .verify-payment-btn, .reject-payment-btn, .reopen-payment-btn,
-        .confirm-reject-btn, .cancel-reject-btn,
-        .checkin-btn, .checkout-btn, .complete-btn, .noshow-btn, .mark-cleaned-btn {
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 700;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            color: white;
-            border: none;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        .approve-btn, .approve-cancellation-btn, .checkin-btn, .complete-btn, .approve-refund-btn { background: #10b981; }
-        .approve-btn:hover, .approve-cancellation-btn:hover, .checkin-btn:hover, .complete-btn:hover, .approve-refund-btn:hover { background: #059669; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); transform: translateY(-1px); }
-
-        .reject-btn, .reject-cancellation-btn, .reject-refund-btn { background: #ef4444; }
-        .reject-btn:hover, .reject-cancellation-btn:hover, .reject-refund-btn:hover { background: #dc2626; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); transform: translateY(-1px); }
-
-        .verify-payment-btn, .checkout-btn { background: #3b82f6; }
-        .verify-payment-btn:hover, .checkout-btn:hover { background: #2563eb; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); transform: translateY(-1px); }
-
-        .mark-cleaned-btn { background: #8b5cf6; }
-        .mark-cleaned-btn:hover { background: #7c3aed; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3); transform: translateY(-1px); }
-
-        .reject-payment-btn, .noshow-btn { background: #f97316; }
-        .reject-payment-btn:hover, .noshow-btn:hover { background: #ea580c; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); transform: translateY(-1px); }
-
-        .reopen-payment-btn { background: #eab308; color: #1f2937; }
-        .reopen-payment-btn:hover { background: #ca8a04; box-shadow: 0 4px 12px rgba(234, 179, 8, 0.3); transform: translateY(-1px); }
-
-        .confirm-reject-btn { background: #ef4444; }
-        .confirm-reject-btn:hover { background: #dc2626; }
-
-        .cancel-reject-btn { background: #64748b; margin-left: 8px; }
-        .cancel-reject-btn:hover { background: #475569; }
-
-        .empty { background: white; padding: 50px 30px; border-radius: 16px; text-align: center; border: 1px dashed #cbd5e1; }
-        .empty h2 { color: #334155; margin-bottom: 8px; }
-        .empty p { color: #64748b; }
-
-        .proof-modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); justify-content: center; align-items: center; padding: 30px; backdrop-filter: blur(5px); }
-        .proof-modal img { max-width: 90%; max-height: 90%; width: auto; height: auto; object-fit: contain; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
-        .proof-modal-close { position: absolute; top: 20px; right: 30px; color: white; font-size: 42px; font-weight: bold; cursor: pointer; line-height: 1; z-index: 10000; opacity: 0.7; transition: 0.2s; }
-        .proof-modal-close:hover { opacity: 1; transform: scale(1.1); }
-
-        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 12px 18px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; }
-        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 12px 18px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; }
-        .search-empty { display: none; }
-
-        @media (max-width: 800px) {
-            nav { padding: 14px 20px; flex-direction: column; align-items: flex-start; }
-            .nav-links { width: 100%; flex-wrap: wrap; }
-            .container { margin: 25px auto; padding: 0 15px 30px; }
-            .page-header { flex-direction: column; align-items: flex-start; }
-            .booking-summary-grid { grid-template-columns: repeat(2, 1fr); }
+        @media (max-width: 1024px) {
+            .bookings-table-header { display: none; }
+            .booking-summary { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; }
+            .summary-item { width: 100%; border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px; }
+            .summary-label { display: block; font-size: 11px; color: #64748b; margin-bottom: 4px; }
+            .summary-status { flex-direction: row; flex-wrap: wrap; }
+            .booking-click-hint { width: 100%; text-align: center; }
             .detail-section { grid-template-columns: 1fr; }
-        }
-
-        @media (max-width: 500px) {
-            .booking-top { flex-direction: column; }
-            .summary-status { align-self: flex-start; }
-            .booking-summary-grid { grid-template-columns: 1fr; }
-            .detail-row { flex-direction: column; gap: 4px; }
-            .detail-row span { text-align: left; }
-            .facility-row { align-items: flex-start; flex-direction: column; gap: 3px; }
-            .facility-row-value { text-align: left; }
-            .grand-total { flex-direction: column; align-items: flex-start; }
-            .booking-filters { gap: 7px; }
-            .filter-btn { padding: 9px 11px; font-size: 12px; }
-        }
-
-        /* Animation para sa bagong booking */
-        @keyframes highlight {
-            0% { background-color: #fef3c7; border-color: #f59e0b; }
-            100% { background-color: #ffffff; border-color: #e5e7eb; }
         }
     </style>
 </head>
@@ -323,7 +275,7 @@
                     📋 All Bookings
                 @endif
             </h1>
-            <p>Click a booking card to view complete details.</p>
+            <p>Click a booking row to view complete details.</p>
         </div>
 
         <div class="header-actions">
@@ -372,15 +324,19 @@
             <p>There are currently no bookings in this category.</p>
         </div>
     @else
+        <div class="bookings-table-container">
+            <div class="bookings-table-header">
+                <div>Guest / ID</div>
+                <div>Accommodation</div>
+                <div>Check-in / Check-out</div>
+                <div>Guests</div>
+                <div>Total</div>
+                <div>Status</div>
+                <div>Details</div>
+            </div>
         @foreach($bookings as $booking)
 
             @php
-                /*
-                 * SAVED RATE SNAPSHOTS
-                 * Use the rates saved when the booking was created.
-                 * Fallback values are only for older bookings without snapshots.
-                 */
-
                 $entranceAdultRate = (float) ($booking->entrance_adult_rate ?? 20);
                 $entranceChildRate = (float) ($booking->entrance_child_rate ?? 10);
                 $swimmingAdultRate = (float) ($booking->swimming_adult_rate ?? 70);
@@ -413,67 +369,73 @@
             <div class="booking" id="booking-{{ $booking->id }}" data-booking-id="{{ $booking->id }}">
 
                 <div class="booking-summary" onclick="toggleBooking({{ $booking->id }})">
-                    <div class="booking-top">
-                        <div class="guest-info">
-                            <h2>{{ $booking->guest_name }}</h2>
-                            <span class="booking-id">Booking #{{ $booking->id }}</span>
-                        </div>
-
-                        <div class="summary-status">
-                            @if($booking->status == 'Pending')
-                                <span class="status pending">Pending</span>
-                            @elseif($booking->status == 'Confirmed')
-                                <span class="status confirmed">Confirmed</span>
-                            @elseif($booking->status == 'Checked In')
-                                <span class="status checked-in">Checked In</span>
-                            @elseif($booking->status == 'Checked Out')
-                                <span class="status checked-out">Checked Out</span>
-                            @elseif($booking->status == 'Completed')
-                                <span class="status completed">Completed</span>
-                            @elseif($booking->status == 'No Show')
-                                <span class="status no-show">No Show</span>
-                            @elseif($booking->status == 'Rejected')
-                                <span class="status rejected">Rejected</span>
-                            @elseif($booking->status == 'Cancelled')
-                                <span class="status cancelled">Cancelled</span>
-                            @elseif($booking->status == 'Pending Cancellation')
-                                <span class="status pending-cancellation">Pending Cancellation</span>
-                            @else
-                                <span class="status">{{ $booking->status }}</span>
-                            @endif
-
-                            @if($booking->refund_status === 'Pending')
-                                <span class="status refund-pending">Refund Pending</span>
-                            @endif
-                        </div>
+                    <div class="guest-info">
+                        <h2>{{ $booking->guest_name }}</h2>
+                        <span class="booking-id">Booking #{{ $booking->id }}</span>
                     </div>
 
-                    <div class="booking-summary-grid">
-                        <div class="summary-item">
-                            <span class="summary-label">📅 Check-in</span>
-                            <span class="summary-value">{{ $booking->check_in }}</span>
-                        </div>
-
-                        <div class="summary-item">
-                            <span class="summary-label">📅 Check-out</span>
-                            <span class="summary-value">{{ $booking->check_out }}</span>
-                        </div>
-
-                        <div class="summary-item">
-                            <span class="summary-label">👥 Guests</span>
-                            <span class="summary-value">{{ $booking->number_of_guests }}</span>
-                        </div>
-
-                        <div class="summary-item">
-                            <span class="summary-label">💰 Total</span>
-                            <span class="summary-total">₱{{ number_format($grandTotal, 2) }}</span>
-                        </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Accommodation</span>
+                        <span class="summary-value">{{ $booking->accommodations }}</span>
                     </div>
 
-                    <div class="booking-click-hint">Click this booking to view details <span>→</span></div>
+                    <div class="summary-item">
+                        <span class="summary-label">Check-in / Check-out</span>
+                        <span class="summary-value">{{ $booking->check_in }} → {{ $booking->check_out }}</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span class="summary-label">Guests</span>
+                        <span class="summary-value">{{ $booking->number_of_guests }}</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span class="summary-label">Total</span>
+                        <span class="summary-total">₱{{ number_format($grandTotal, 2) }}</span>
+                    </div>
+
+                    <div class="summary-status">
+                        @if($booking->status == 'Pending')
+                            <span class="status pending">Pending</span>
+                        @elseif($booking->status == 'Confirmed')
+                            <span class="status confirmed">Confirmed</span>
+                        @elseif($booking->status == 'Checked In')
+                            <span class="status checked-in">Checked In</span>
+                        @elseif($booking->status == 'Checked Out')
+                            <span class="status checked-out">Checked Out</span>
+                        @elseif($booking->status == 'Completed')
+                            <span class="status completed">Completed</span>
+                        @elseif($booking->status == 'No Show')
+                            <span class="status no-show">No Show</span>
+                        @elseif($booking->status == 'Rejected')
+                            <span class="status rejected">Rejected</span>
+                        @elseif($booking->status == 'Cancelled')
+                            <span class="status cancelled">Cancelled</span>
+                        @elseif($booking->status == 'Pending Cancellation')
+                            <span class="status pending-cancellation">Pending Cancellation</span>
+                        @else
+                            <span class="status">{{ $booking->status }}</span>
+                        @endif
+
+                        @if($booking->refund_status === 'Pending')
+                            <span class="status refund-pending">Refund Pending</span>
+                        @endif
+                    </div>
+
+                    <div>
+                        <span class="booking-click-hint">View details <span>→</span></span>
+                    </div>
                 </div>
 
+                <div class="drawer-overlay" onclick="toggleBooking({{ $booking->id }})"></div>
+
                 <div class="booking-details">
+                    <button class="drawer-close-btn" onclick="event.stopPropagation(); toggleBooking({{ $booking->id }})">&times;</button>
+                    
+                    <div class="drawer-header">
+                        <h2>Reservation Details</h2>
+                        <p>Booking Reference #{{ $booking->id }}</p>
+                    </div>
 
                     <div class="detail-section">
                         <h3>👤 Guest Information</h3>
@@ -486,7 +448,6 @@
                     <div class="detail-section">
                         <h3>📅 Booking Information</h3>
                         <div class="detail-row"><strong>Accommodation</strong><span>{{ $booking->accommodations }}</span></div>
-
                         <div class="detail-row">
                             <strong>Status</strong>
                             <span>
@@ -515,7 +476,7 @@
                         </div>
                     </div>
 
-                    <div class="accommodation-total">
+                    <div class="accommodation-total single-column">
                         <div class="accommodation-total-label">Accommodation Total</div>
                         <div class="accommodation-total-value">₱{{ number_format($accommodationTotal, 2) }}</div>
                     </div>
@@ -603,7 +564,7 @@
                         <div class="grand-total-value">₱{{ number_format($grandTotal, 2) }}</div>
                     </div>
 
-                    <div class="detail-section">
+                    <div class="detail-section single-column">
                         <h3>💳 Payment Information</h3>
                         <div class="detail-row"><strong>Payment Method</strong><span>{{ $booking->payment_method }}</span></div>
 
@@ -841,6 +802,7 @@
                 </div>
             </div>
         @endforeach
+        </div>
     @endif
 </div>
 
@@ -926,13 +888,9 @@
     document.addEventListener('DOMContentLoaded', function () {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
-        // =====================================================
-        // 1. AJAX for Verify Payment (para hindi mag-reload)
-        //    Hiwalay ito sa Echo para gumana kahit hindi loaded ang Echo
-        // =====================================================
         document.querySelectorAll('form[action$="/verify-payment"]').forEach(form => {
             form.addEventListener('submit', function (e) {
-                e.preventDefault(); // Pigilan ang page reload
+                e.preventDefault();
 
                 const button = this.querySelector('button[type="submit"]');
                 const originalText = button.innerHTML;
@@ -959,14 +917,12 @@
 
                     const card = this.closest('.booking');
 
-                    // Palitan ang "For Verification" badge ng "Verified"
                     const statusBadge = card.querySelector('.payment-for-verification');
                     if (statusBadge) {
                         statusBadge.className = 'payment-status payment-verified';
                         statusBadge.textContent = 'Verified';
                     }
 
-                    // Itago ang lumang verification actions (Verify + Reject Payment)
                     const actionSection = this.closest('.actions');
                     if (actionSection) {
                         actionSection.remove();
@@ -982,9 +938,6 @@
             });
         });
 
-        // =====================================================
-        // 2. Realtime notifications (Echo)
-        // =====================================================
         if (!window.Echo) {
             console.warn('Echo is not loaded.');
             return;
@@ -992,7 +945,6 @@
 
         const userId = {{ auth()->id() }};
 
-        // New Booking Notifications
         window.Echo.private('admin.bookings')
             .listen('BookingCreated', (e) => {
                 console.log('New Booking received:', e);
@@ -1011,7 +963,6 @@
                 }, 3000);
             });
 
-        // Cancellation & Refund Notifications
         window.Echo.private(`App.Models.User.${userId}`)
             .notification((notification) => {
                 console.log('New Notification:', notification);

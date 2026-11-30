@@ -178,6 +178,12 @@
             padding: 25px;
             text-align: center;
             box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.1);
         }
 
         .stat-card .icon { font-size: 30px; margin-bottom: 10px; }
@@ -453,36 +459,46 @@
         $totalReviews = App\Models\Review::count();
     @endphp
 
-    <!-- STATS CARDS -->
+    <!-- STATS CARDS (CLICKABLE) -->
     <div class="stats-grid">
-        <div class="stat-card">
-            <div class="icon">📊</div>
-            <h3>Total Bookings</h3>
-            <div class="value">{{ $totalBookings }}</div>
-        </div>
+        <!-- Total Bookings Card -->
+        <a href="{{ url('/my-bookings') }}" style="text-decoration:none; color:inherit; display:block;">
+            <div class="stat-card">
+                <div class="icon">📊</div>
+                <h3>Total Bookings</h3>
+                <div class="value">{{ $totalBookings }}</div>
+            </div>
+        </a>
         
-        <div class="stat-card">
-            <div class="icon">✅</div>
-            <h3>Confirmed</h3>
-            <div class="value">{{ $confirmedBookings }}</div>
-        </div>
+        <!-- Confirmed Card -->
+        <a href="{{ url('/my-bookings?status=Confirmed') }}" style="text-decoration:none; color:inherit; display:block;">
+            <div class="stat-card">
+                <div class="icon">✅</div>
+                <h3>Confirmed</h3>
+                <div class="value">{{ $confirmedBookings }}</div>
+            </div>
+        </a>
 
+        <!-- Reward Points Card (Hindi clickable, info lang) -->
         <div class="stat-card">
             <div class="icon">⭐</div>
             <h3>Reward Points</h3>
             <div class="value">{{ number_format($user->reward_points ?? 0) }}</div>
         </div>
 
-        <div class="stat-card" style="border: 2px solid #fbbf24; background: #fffbeb;">
-            <div class="icon">🏖️</div>
-            <h3>Resort Rating</h3>
-            <div class="value" style="color: #d97706; font-size: 26px;">
-                {{ number_format($averageRating, 1) }} / 5
+        <!-- Resort Rating Card -->
+        <a href="{{ url('/my-bookings?tab=reviews') }}" style="text-decoration:none; color:inherit; display:block;">
+            <div class="stat-card" style="border: 2px solid #fbbf24; background: #fffbeb;">
+                <div class="icon">🏖️</div>
+                <h3>Resort Rating</h3>
+                <div class="value" style="color: #d97706; font-size: 26px;">
+                    {{ number_format($averageRating, 1) }} / 5
+                </div>
+                <div style="font-size: 12px; color: #92400e; margin-top: 5px;">
+                    {{ $totalReviews }} reviews
+                </div>
             </div>
-            <div style="font-size: 12px; color: #92400e; margin-top: 5px;">
-                {{ $totalReviews }} reviews
-            </div>
-        </div>
+        </a>
     </div>
 
     <!-- LATEST BOOKING & QUICK ACTIONS -->

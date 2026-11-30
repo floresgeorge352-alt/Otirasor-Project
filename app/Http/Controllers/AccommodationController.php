@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Accommodation;
+use App\Models\ReservationHold;
 use App\Services\AvailabilityService;
 use Illuminate\Http\Request;
 
@@ -48,7 +49,6 @@ class AccommodationController extends Controller
 
         $databaseAccommodations = $query->paginate(12)->withQueryString();
 
-        // Build availability map via service (booked + held + status)
         $availabilityMap = [];
 
         if ($checkIn && $checkOut) {
@@ -61,10 +61,14 @@ class AccommodationController extends Controller
 
         $accommodations = $databaseAccommodations->through(
             function ($accommodation) use ($availabilityMap) {
-                if (! empty($availabilityMap[$accommodation->id])) {
-                    $available = $availabilityMap[$accommodation->id]['available'];
+                $info = $availabilityMap[$accommodation->id] ?? null;
+
+                if (! empty($info)) {
+                    $available = $info['available'];
+                    $onHold = ! $available && ! empty($info['on_hold']);
                 } else {
                     $available = $accommodation->status === 'available';
+                    $onHold = false;
                 }
 
                 return [
@@ -77,6 +81,7 @@ class AccommodationController extends Controller
                     'type' => $accommodation->type,
                     'image' => $accommodation->image,
                     'available' => $available,
+                    'on_hold' => $onHold,
                     'status' => $accommodation->status,
                 ];
             }
@@ -87,5 +92,52 @@ class AccommodationController extends Controller
             'checkIn',
             'checkOut'
         ));
+    }
+
+    public function availabilityCheck(Request $request)
+    {
+        $checkIn = $request->query('check_in', '');
+        $checkOut = $request->query('check_out', '');
+
+        if (!$checkIn || !$checkOut) {
+            return response()->json(['rooms' => []]);
+        }
+
+        if (strtotime($checkOut) <= strtotime($checkIn)) {
+            return response()->json(['rooms' => []]);
+        }
+
+        $accommodations = Accommodation::all();
+        $map = $this->availability->map($checkIn, $checkOut, $accommodations);
+
+        $activeHolds = ReservationHold::active()
+            ->where('check_in', '<', $checkOut)
+            ->where('check_out', '>', $checkIn)
+            ->get();
+
+        $rooms = $accommodations->map(function ($acc) use ($map, $activeHolds) {
+            $info = $map[$acc->id] ?? null;
+            $isHeld = !empty($info['on_hold']);
+            $expiresAt = null;
+
+            if ($isHeld) {
+                $hold = $activeHolds->first(function ($h) use ($acc) {
+                    return in_array($acc->id, (array) $h->accommodation_ids);
+                });
+                if ($hold) {
+                    $expiresAt = $hold->expires_at->toIso8601String();
+                }
+            }
+
+            return [
+                'id' => $acc->id,
+                'available' => $info['available'] ?? ($acc->status === 'available'),
+                'on_hold' => $isHeld,
+                'status' => $acc->status,
+                'hold_expires_at' => $expiresAt,
+            ];
+        });
+
+        return response()->json(['rooms' => $rooms]);
     }
 }
