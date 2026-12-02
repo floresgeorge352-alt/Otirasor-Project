@@ -204,11 +204,42 @@
             .notification((notification) => {
                 console.log('New Realtime Notification:', notification);
                 
-                // Mag-reload after 1.5 seconds para lumabas sa listahan
                 setTimeout(() => {
                     window.location.reload();
                 }, 1500);
             });
+    });
+    </script>
+
+    <!-- 🚀 SMART LIVE AUTO-SYNC SCRIPT FOR ADMIN NOTIFICATIONS (Every 3 seconds) -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        setInterval(function () {
+            fetch(window.location.href, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(html, 'text/html');
+
+                const newContainer = newDoc.querySelector('.container');
+                const currentContainer = document.querySelector('.container');
+
+                if (newContainer && currentContainer && newContainer.innerHTML !== currentContainer.innerHTML) {
+                    currentContainer.innerHTML = newContainer.innerHTML;
+                }
+
+                const newNav = newDoc.querySelector('.nav-links');
+                const currentNav = document.querySelector('.nav-links');
+                if (newNav && currentNav && newNav.innerHTML !== currentNav.innerHTML) {
+                    currentNav.innerHTML = newNav.innerHTML;
+                }
+            })
+            .catch(err => console.log('Admin notifications live sync error:', err));
+        }, 3000); // 3 seconds
     });
     </script>
 

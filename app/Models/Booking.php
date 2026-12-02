@@ -40,6 +40,11 @@ class Booking extends Model
         'receipt_generated_at',
         'promo_code',
         'discount_amount',
+        'is_senior_pwd',
+        'senior_pwd_count',
+        'senior_pwd_id',
+        'senior_pwd_id_proof',
+        'senior_pwd_others',
         'reward_points_used',
         'reward_discount',
         'refund_status',
@@ -66,6 +71,9 @@ class Booking extends Model
         'discount_amount' => 'decimal:2',
         'reward_points_used' => 'integer',
         'reward_discount' => 'decimal:2',
+        'is_senior_pwd' => 'boolean',
+        'senior_pwd_count' => 'integer',
+        'senior_pwd_others' => 'array',
     ];
 
     public function user(): BelongsTo
@@ -95,15 +103,116 @@ class Booking extends Model
         return $this->hasMany(PaymentLog::class)->latest();
     }
 
+    /**
+     * ✅ IISANG COMPUTATION — ginagamit ng store, confirmation, print, PDF, at admin.
+     *
+     * VAT treatment (RA 9994 & RA 10754):
+     *   1. Hatiin muna sa 1.12 ang senior share (VAT-exempt na portion).
+     *   2. Bawas 20% discount sa net (VAT-exempt) amount.
+     *   3. Ang natitirang regular guests = VATable sales.
+     *
+     * Promo at Senior/PWD: isa lang ang ilalapat (promo > 0 = promo ang nanalo).
+     */
+    public static function computeBreakdown(array $d): array
+    {
+        $acc        = (float) ($d['accommodation_total'] ?? 0);
+        $adults     = (int)   ($d['adults'] ?? 0);
+        $kids       = (int)   ($d['kids'] ?? 0);
+        $poolAdults = (int)   ($d['pool_adults'] ?? 0);
+        $poolKids   = (int)   ($d['pool_kids'] ?? 0);
+        $entAdult   = (float) ($d['entrance_adult_rate'] ?? 0);
+        $entKid     = (float) ($d['entrance_child_rate'] ?? 0);
+        $poolAdultR = (float) ($d['swimming_adult_rate'] ?? 0);
+        $poolKidR   = (float) ($d['swimming_child_rate'] ?? 0);
+        $promo      = max(0, (float) ($d['promo'] ?? 0));
+        $reward     = max(0, (float) ($d['reward'] ?? 0));
+
+        $entranceTotal = ($adults * $entAdult) + ($kids * $entKid);
+        $poolTotal     = ($poolAdults * $poolAdultR) + ($poolKids * $poolKidR);
+        $subtotal      = $acc + $entranceTotal + $poolTotal;
+        $guests        = max(1, $adults + $kids);
+
+        // Senior/PWD: hindi pwedeng lumampas sa bilang ng adults
+        $seniorCount = $promo > 0
+            ? 0
+            : min((int) ($d['senior_count'] ?? 0), $adults);
+
+        // ------------------------------------------------------------
+        // SENIOR / PWD SHARE
+        // ------------------------------------------------------------
+        // Gross share ng senior: bahagi sa accommodation + entrance + pool
+        $seniorGross = 0.0;
+        if ($seniorCount > 0) {
+            $seniorGross = ($seniorCount * $acc / $guests)
+                         + ($seniorCount * $entAdult)
+                         + (min($seniorCount, $poolAdults) * $poolAdultR);
+        }
+
+        // VAT-exempt na net amount ng senior (hatiin sa 1.12)
+        $seniorNet = $seniorGross / 1.12;
+
+        // 20% statutory discount sa net amount
+        $seniorPays = $seniorNet * 0.80;
+
+        // Total benefit ng senior (VAT portion + 20% discount)
+        $seniorBenefit = $seniorGross - $seniorPays;
+
+        // ------------------------------------------------------------
+        // REGULAR GUESTS (VATable)
+        // ------------------------------------------------------------
+        $regularGross  = max(0, $subtotal - $seniorGross - $promo);
+        $rewardApplied = min($reward, $regularGross);
+        $regular       = $regularGross - $rewardApplied;
+
+        // VATable sales = regular / 1.12
+        $vatable = $regular / 1.12;
+        $vat     = $regular - $vatable;
+
+        // ------------------------------------------------------------
+        // GRAND TOTAL = regular (VATable) + senior pays (VAT-exempt net of 20%)
+        // ------------------------------------------------------------
+        $grandTotal = $regular + $seniorPays;
+
+        return [
+            'entrance_total'   => round($entranceTotal, 2),
+            'pool_total'       => round($poolTotal, 2),
+            'subtotal'         => round($subtotal, 2),
+            'senior_applied'   => $seniorCount > 0,
+            'senior_count'     => $seniorCount,
+            'senior_gross'     => round($seniorGross, 2),
+            'senior_net'       => round($seniorNet, 2),
+            'senior_pays'      => round($seniorPays, 2),
+            'senior_benefit'   => round($seniorBenefit, 2),
+            'vat_exempt_sales' => round($seniorNet, 2),
+            'promo'            => round($promo, 2),
+            'reward'           => round($rewardApplied, 2),
+            'vatable_sales'    => round($vatable, 2),
+            'vat'              => round($vat, 2),
+            'total'            => round($grandTotal, 2),
+        ];
+    }
+
+    public function getBreakdownAttribute(): array
+    {
+        return self::computeBreakdown([
+            'accommodation_total' => $this->accommodation_total,
+            'adults'              => $this->number_of_adults,
+            'kids'                => $this->number_of_kids,
+            'pool_adults'         => $this->pool_adults,
+            'pool_kids'           => $this->pool_kids,
+            'entrance_adult_rate' => $this->entrance_adult_rate ?? 100,
+            'entrance_child_rate' => $this->entrance_child_rate ?? 20,
+            'swimming_adult_rate' => $this->swimming_adult_rate ?? 60,
+            'swimming_child_rate' => $this->swimming_child_rate ?? 60,
+            'promo'               => $this->discount_amount,
+            'reward'              => $this->reward_discount,
+            'senior_count'        => $this->is_senior_pwd ? max(1, (int) $this->senior_pwd_count) : 0,
+        ]);
+    }
+
     public function getNetTotalAttribute(): float
     {
-        $subtotal = (float) ($this->accommodation_total ?? 0)
-                  + (float) ($this->facility_total ?? 0);
-
-        $discount = (float) ($this->discount_amount ?? 0);
-        $rewardDiscount = (float) ($this->reward_discount ?? 0);
-
-        return $subtotal - $discount - $rewardDiscount;
+        return (float) $this->breakdown['total'];
     }
 
     // FIXED ACCESSOR: Iniiwasan ang "Room Room 2"
@@ -114,13 +223,10 @@ class Booking extends Model
                 $type = trim($acc->type ?? '');
                 $name = trim($acc->name ?? '');
 
-                // Kung ang name ay nagsisimula na sa type (e.g. "Room 2" at type ay "Room")
-                // ibalik lang ang name para hindi maging "Room Room 2"
                 if ($type && str_starts_with(strtolower($name), strtolower($type))) {
                     return $name;
                 }
 
-                // Kung may type at hindi nagsisimula sa type ang name, pagsamahin
                 if ($type) {
                     return $type . ' ' . $name;
                 }

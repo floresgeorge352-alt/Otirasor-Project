@@ -91,21 +91,15 @@
         .pool-summary-row span:first-child { color: var(--muted); font-size: 14px; }
         .pool-summary-row strong { color: var(--dark); font-size: 15px; }
         .pool-total-row strong { color: var(--primary); font-size: 20px; }
-        
-        /* NEW SUMMARY TABLE */
-        .summary-table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin-top: 10px; 
-            margin-bottom: 20px; 
-            table-layout: fixed; 
-            word-wrap: break-word; 
-        }
+
+        .summary-table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; table-layout: fixed; word-wrap: break-word; }
         .summary-table th { text-align: left; padding: 10px 0; color: var(--primary-dark); font-size: 13px; text-transform: uppercase; border-bottom: 2px solid var(--primary); }
         .summary-table td { padding: 12px 0; border-bottom: 1px dashed #edf1f5; font-size: 14px; color: var(--text); }
         .summary-table td:last-child { text-align: right; font-weight: 600; }
         .summary-table .subtotal-row td { background: #f8fbfd; font-weight: 700; color: var(--primary-dark); padding: 15px 10px; border-bottom: none; }
-        .summary-table .discount-row td { color: #e63946; }
+        .summary-table .discount-row td { color: #16a34a; }
+        .summary-table .info-row td { color: var(--muted); font-size: 13px; }
+        .discount-note { display: none; margin-bottom: 15px; padding: 12px 15px; background: #fff8e6; border: 1px solid #f0d58a; border-radius: 10px; color: #725600; font-size: 13px; line-height: 1.5; }
 
         .grand-total-preview { margin-top: 20px; padding: 25px; background: linear-gradient(135deg, var(--primary), #00a4cc); border-radius: 16px; display: flex; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 8px 25px rgba(0,119,182,0.25); color: white; }
         .grand-total-preview span { font-size: 18px; font-weight: 800; font-family: 'Montserrat', sans-serif; }
@@ -132,22 +126,22 @@
         .back-btn { display: block; width: 100%; height: 52px; margin-top: 15px; padding: 15px; text-align: center; background: #f1f5f7; color: #52636d; text-decoration: none; border-radius: 12px; font-size: 15px; font-weight: 700; transition: 0.3s; }
         .back-btn:hover { background: #e5ecef; color: #263b45; }
         footer { text-align: center; color: #84939b; font-size: 13px; padding: 10px 20px 40px; }
-        
-        @media (max-width: 768px) { 
-            nav { padding: 12px 20px; flex-direction: column; gap: 15px; text-align: center; } 
-            .brand { justify-content: center; } 
-            nav .nav-links { width: 100%; justify-content: center; flex-wrap: wrap; } 
-            .page-header { margin-top: 30px; } 
-            .page-header h1 { font-size: 30px; } 
-            .card { padding: 20px; border-radius: 15px; } 
-            .form-grid { grid-template-columns: 1fr; } 
-            .full-width, .guest-section, .facility-section, .payment-section, .note, .button-area, .grand-total-preview { grid-column: auto; } 
-            .guest-grid { grid-template-columns: 1fr; } 
-            .pool-count-grid { grid-template-columns: 1fr; } 
-            .date-grid { grid-template-columns: 1fr; } 
-            .section-heading h2 { font-size: 19px; } 
-            .gcash-row { align-items: flex-start; flex-direction: column; gap: 3px; } 
-            .entrance-header, .facility-total-preview, .accommodation-total-preview, .grand-total-preview, .selected-item { align-items: flex-start; flex-direction: column; } 
+
+        @media (max-width: 768px) {
+            nav { padding: 12px 20px; flex-direction: column; gap: 15px; text-align: center; }
+            .brand { justify-content: center; }
+            nav .nav-links { width: 100%; justify-content: center; flex-wrap: wrap; }
+            .page-header { margin-top: 30px; }
+            .page-header h1 { font-size: 30px; }
+            .card { padding: 20px; border-radius: 15px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width, .guest-section, .facility-section, .payment-section, .note, .button-area, .grand-total-preview { grid-column: auto; }
+            .guest-grid { grid-template-columns: 1fr; }
+            .pool-count-grid { grid-template-columns: 1fr; }
+            .date-grid { grid-template-columns: 1fr; }
+            .section-heading h2 { font-size: 19px; }
+            .gcash-row { align-items: flex-start; flex-direction: column; gap: 3px; }
+            .entrance-header, .facility-total-preview, .accommodation-total-preview, .grand-total-preview, .selected-item { align-items: flex-start; flex-direction: column; }
             .summary-table td, .summary-table th { font-size: 13px; padding: 10px 0; }
             .grand-total-preview strong { font-size: 24px; }
         }
@@ -175,7 +169,7 @@
     <div class="page-badge">🌴 RESERVATION</div>
     <h1>Complete Your Booking</h1>
     <p>Provide your details below to submit your reservation at Otirasor Beach and Resort.</p>
-    
+
     <div id="hold-timer-banner" style="display: none; margin: 20px auto 0; max-width: 500px; background: #fff3cd; border: 1px solid #ffc107; padding: 15px; border-radius: 12px; font-weight: 600; color: #856404;">
         ⏳ Your slots are reserved for: <span id="hold-countdown" style="font-family: monospace; font-size: 18px; font-weight: bold; color: #d93025;">15:00</span>
     </div>
@@ -306,7 +300,7 @@
                     <div class="facility-title">🏖️ Beach / Swimming Pool</div>
                     <div class="facility-box">
                         <p class="facility-description">Beach entrance is automatically included based on the number of guests. Swimming pool use is optional.</p>
-                        
+
                         <div class="entrance-box">
                             <div class="entrance-header">
                                 <div>
@@ -316,7 +310,7 @@
                                 <div class="entrance-total">₱<span id="entrance_total">0.00</span></div>
                             </div>
                         </div>
-                        
+
                         <label class="pool-option">
                             <input type="checkbox" name="swimming_pool" value="1" id="swimming_pool" {{ old('swimming_pool') ? 'checked' : '' }}>
                             <span>
@@ -324,7 +318,7 @@
                                 <small>Adult ₱{{ number_format($swimmingAdultFee, 2) }} • Kids ₱{{ number_format($swimmingChildFee, 2) }}</small>
                             </span>
                         </label>
-                        
+
                         <div id="pool-controls" class="pool-controls {{ old('swimming_pool') ? 'active' : '' }}">
                             <div class="pool-controls-title">👥 Who will use the swimming pool?</div>
                             <div class="pool-count-grid">
@@ -356,9 +350,9 @@
                     <div class="payment-title">🎟️ Have a Promo Code?</div>
                     <div style="display: flex; gap: 10px; align-items: flex-start;">
                         <div style="flex: 1;">
-                            <input type="text" name="promo_code" id="promo_code" value="{{ old('promo_code') }}" 
-                                   onkeydown="if(event.key === 'Enter'){ event.preventDefault(); applyPromo(); }" 
-                                   placeholder="Enter promo code (e.g., OTIRASOR)" 
+                            <input type="text" name="promo_code" id="promo_code" value="{{ old('promo_code') }}"
+                                   onkeydown="if(event.key === 'Enter'){ event.preventDefault(); applyPromo(); }"
+                                   placeholder="Enter promo code (e.g., OTIRASOR)"
                                    style="width: 100%; height: 50px; padding: 0 15px; border: 1px solid var(--border); border-radius: 12px; font-family: 'Poppins', sans-serif;">
                         </div>
                         <button type="button" onclick="applyPromo()" style="height: 50px; padding: 0 25px; background: #0077b6; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,119,182,0.2);">
@@ -382,7 +376,35 @@
                 </div>
                 @endif
 
-                <!-- 4. BOOKING SUMMARY (Dito makikita ang final amount bago magbayad) -->
+                <!-- 3.5 SENIOR CITIZEN / PWD DISCOUNT SECTION -->
+                <div class="payment-section" style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 25px; border-radius: 16px; margin-bottom: 25px;">
+                    <div class="payment-title" style="color: #166534; margin-bottom: 12px;">🧓 Senior Citizen / PWD Discount (VAT-Exempt + 20% Off)</div>
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; color: #166534; margin-bottom: 15px;">
+                        <input type="checkbox" name="is_senior_pwd" id="is_senior_pwd" value="1" {{ old('is_senior_pwd') ? 'checked' : '' }} onchange="toggleSeniorFields()" style="width: 22px; height: 22px; accent-color: #16a34a;">
+                        There is a Senior Citizen or PWD in my group
+                    </label>
+
+                    <div id="senior-pwd-fields" style="display: {{ old('is_senior_pwd') ? 'block' : 'none' }}; margin-top: 15px; padding-top: 15px; border-top: 1px solid #bbf7d0;">
+                        <div class="form-group" style="margin-bottom: 15px;">
+                            <label for="senior_pwd_count">Number of Senior / PWD guests <span class="required">*</span></label>
+                            <select id="senior_pwd_count" name="senior_pwd_count" style="background: white;"></select>
+                            <div class="upload-help">The discount applies only to each Senior / PWD guest's own share. Only one of Senior/PWD discount or Promo code is applied (whichever is higher). Each Senior / PWD needs an ID number and ID photo, and must present the ID upon check-in.</div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 15px;">
+                            <label for="senior_pwd_id">Senior / PWD #1 ID Number <span class="required">*</span></label>
+                            <input type="text" id="senior_pwd_id" name="senior_pwd_id" value="{{ old('senior_pwd_id') }}" placeholder="Enter ID number (e.g. SC-123456)" style="background: white;">
+                        </div>
+                        <div class="form-group">
+                            <label for="senior_pwd_id_proof">Senior / PWD #1 ID Photo <span class="required">*</span></label>
+                            <input type="file" id="senior_pwd_id_proof" name="senior_pwd_id_proof" accept=".jpg,.jpeg,.png,.webp" style="background: white;">
+                            <div class="upload-help">Clear photo of the front & back of the ID. Max: 5MB.</div>
+                        </div>
+
+                        <div id="extra-senior-fields"></div>
+                    </div>
+                </div>
+
+                <!-- 4. BOOKING SUMMARY -->
                 <div class="full-width" style="margin-top: 10px; background: #f8fbfd; padding: 25px; border-radius: 16px; border: 1px solid #dce8ed;">
                     <div class="section-heading" style="margin-bottom: 15px; border-bottom: none; padding-bottom: 0;">
                         <div class="section-icon">🧾</div>
@@ -391,7 +413,9 @@
                             <p>Review your total amount before proceeding to payment</p>
                         </div>
                     </div>
-                    
+
+                    <div class="discount-note" id="summary_discount_note"></div>
+
                     <table class="summary-table">
                         <thead>
                             <tr>
@@ -423,6 +447,10 @@
                                 <td>₱<span id="summary_subtotal">0.00</span></td>
                             </tr>
 
+                            <tr class="discount-row" id="summary_senior_row" style="display: none;">
+                                <td>🧓 Senior / PWD (<span id="summary_senior_count">0</span> guest, VAT-exempt + 20% off)</td>
+                                <td>- ₱<span id="summary_senior_discount">0.00</span></td>
+                            </tr>
                             <tr class="discount-row" id="summary_promo_row" style="display: none;">
                                 <td>🎟️ Promo Discount</td>
                                 <td>- ₱<span id="summary_promo_discount">0.00</span></td>
@@ -430,6 +458,19 @@
                             <tr class="discount-row" id="summary_rewards_row" style="display: none;">
                                 <td>⭐ Rewards Discount</td>
                                 <td>- ₱<span id="summary_rewards_discount">0.00</span></td>
+                            </tr>
+
+                            <tr class="info-row">
+                                <td>VATable Sales</td>
+                                <td>₱<span id="summary_vatable">0.00</span></td>
+                            </tr>
+                            <tr class="info-row" id="summary_vat_exempt_row" style="display: none;">
+                                <td>VAT-Exempt Sales (Senior / PWD)</td>
+                                <td>₱<span id="summary_vat_exempt">0.00</span></td>
+                            </tr>
+                            <tr class="info-row">
+                                <td>VAT (12% included)</td>
+                                <td>₱<span id="summary_vat">0.00</span></td>
                             </tr>
                         </tbody>
                     </table>
@@ -440,10 +481,10 @@
                     </div>
                 </div>
 
-                <!-- 5. GCASH PAYMENT (Huling step) -->
+                <!-- 5. GCASH PAYMENT -->
                 <div class="payment-section" style="margin-top: 20px;">
                     <div class="payment-title">💳 Payment Method</div>
-                    
+
                     <input type="hidden" name="payment_method" id="payment_method" value="GCash">
 
                     <div class="gcash-box" style="display: block;">
@@ -473,7 +514,7 @@
 
                 <div class="button-area">
                     <button type="submit" class="submit-btn">Continue Booking</button>
-                    
+
                     <button type="button" id="cancel-hold-btn" onclick="cancelHold()" style="display: none; width: 100%; height: 52px; margin-top: 10px; background: #fff0f0; color: #c0392b; border: 1px solid #f2b8b5; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;">
                         Cancel & Release Slot
                     </button>
@@ -495,7 +536,7 @@
     const beachKidRate = {{ (float) $entranceChildFee }};
     const poolAdultRate = {{ (float) $swimmingAdultFee }};
     const poolKidRate = {{ (float) $swimmingChildFee }};
-    
+
     const userRewardPoints = {{ auth()->check() ? ($userRewardPoints ?? 0) : 0 }};
     const useRewardsCheckbox = document.getElementById('use_rewards');
 
@@ -518,10 +559,76 @@
     const promoMessage = document.getElementById('promo_message');
     let appliedDiscountPercent = 0;
 
+    const seniorCountSel = document.getElementById('senior_pwd_count');
+    const seniorCountPref = {{ (int) old('senior_pwd_count', 1) }};
+
+    const extraSeniorBox = document.getElementById('extra-senior-fields');
+    let extraBuiltFor = 0;
+
     function formatMoney(n) {
         return Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function setText(id, value) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    }
+
+    function showRow(id, show) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = show ? 'table-row' : 'none';
+    }
+
+    // Senior/PWD count dropdown: hanggang bilang lang ng adults
+    function buildSeniorOptions() {
+        if (!seniorCountSel) return;
+        const adults = parseInt(adultsSelect?.value || 1);
+        const current = parseInt(seniorCountSel.value || seniorCountPref || 1);
+
+        seniorCountSel.innerHTML = '';
+        for (let i = 1; i <= adults; i++) {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = i;
+            seniorCountSel.appendChild(opt);
+        }
+        seniorCountSel.value = Math.min(Math.max(current, 1), adults);
+    }
+
+    // Isang ID number + ID photo bawat Senior/PWD (#2 pataas dito)
+    function buildExtraSeniorFields(count) {
+        if (!extraSeniorBox) return;
+        const needed = Math.max(0, count - 1);
+        if (needed === extraBuiltFor) return;
+
+        extraSeniorBox.innerHTML = '';
+        for (let i = 1; i <= needed; i++) {
+            const wrap = document.createElement('div');
+            wrap.style.cssText = 'margin-top:15px;padding-top:15px;border-top:1px dashed #bbf7d0;';
+            wrap.innerHTML =
+                '<div class="form-group" style="margin-bottom:15px;">' +
+                    '<label>Senior / PWD #' + (i + 1) + ' ID Number <span class="required">*</span></label>' +
+                    '<input type="text" name="senior_pwd_others[' + i + '][id]" placeholder="Enter ID number" required style="background:white;">' +
+                '</div>' +
+                '<div class="form-group">' +
+                    '<label>Senior / PWD #' + (i + 1) + ' ID Photo <span class="required">*</span></label>' +
+                    '<input type="file" name="senior_pwd_others[' + i + '][proof]" accept=".jpg,.jpeg,.png,.webp" required style="background:white;">' +
+                '</div>';
+            extraSeniorBox.appendChild(wrap);
+        }
+        extraBuiltFor = needed;
+    }
+
+    function toggleSeniorFields() {
+        const checkbox = document.getElementById('is_senior_pwd');
+        const fields = document.getElementById('senior-pwd-fields');
+        if (checkbox && fields) {
+            fields.style.display = checkbox.checked ? 'block' : 'none';
+        }
+        recalc();
+    }
+
+    // Kapareho ng Booking::computeBreakdown() sa server
     function recalc() {
         const adults = parseInt(adultsSelect?.value || 0);
         const kids   = parseInt(kidsSelect?.value || 0);
@@ -549,35 +656,80 @@
         if (poolTotalEl)      poolTotalEl.textContent      = formatMoney(poolTotal);
 
         const subtotal = accommodationTotal + beachTotal + poolTotal;
-        const promoDiscount = subtotal * (appliedDiscountPercent / 100);
-        
-        let rewardsDiscount = 0;
+        const guests   = Math.max(1, total);
+
+        // Senior / PWD (share lang nila)
+        const isSenior = document.getElementById('is_senior_pwd')?.checked || false;
+        let seniorCount = isSenior
+            ? Math.min(Math.max(1, parseInt(seniorCountSel?.value || 1)), adults)
+            : 0;
+
+        buildExtraSeniorFields(seniorCount);
+
+        let seniorGross = 0;
+        if (seniorCount > 0) {
+            seniorGross = (seniorCount * accommodationTotal / guests)
+                        + (seniorCount * beachAdultRate)
+                        + (Math.min(seniorCount, poolAdults) * poolAdultRate);
+        }
+        let seniorNet     = seniorGross / 1.12;
+        let seniorPays    = seniorNet * 0.80;
+        let seniorBenefit = seniorGross - seniorPays;
+
+        // Promo
+        let promoDiscount = subtotal * (appliedDiscountPercent / 100);
+
+        // Isa lang: promo o senior/PWD, ang mas mataas na benefit
+        let note = '';
+        if (promoDiscount > 0 && seniorCount > 0) {
+            if (promoDiscount > seniorBenefit) {
+                seniorCount = 0; seniorGross = 0; seniorNet = 0; seniorPays = 0; seniorBenefit = 0;
+                note = 'Promo code applied because it gives a higher discount. Only one of Promo or Senior/PWD discount can be used.';
+            } else {
+                promoDiscount = 0;
+                note = 'Senior / PWD discount applied because it gives a higher discount. Only one of Promo or Senior/PWD discount can be used.';
+            }
+        }
+
+        // Rewards (sa regular guests lang)
+        let rawReward = 0;
         if (useRewardsCheckbox && useRewardsCheckbox.checked && userRewardPoints >= 100) {
-            rewardsDiscount = (userRewardPoints / 100) * 5;
+            rawReward = (userRewardPoints / 100) * 5;
         }
 
-        const totalDiscount = Math.min(promoDiscount + rewardsDiscount, subtotal);
-        const grandTotal = subtotal - totalDiscount;
+        const regularGross    = Math.max(0, subtotal - seniorGross - promoDiscount);
+        const rewardsDiscount = Math.min(rawReward, regularGross);
+        const regular         = regularGross - rewardsDiscount;
+        const vatable         = regular / 1.12;
+        const vat             = regular - vatable;
+        const grandTotal      = regular + seniorPays;
 
-        document.getElementById('summary_beach_entrance').textContent = formatMoney(beachTotal);
-        document.getElementById('summary_pool_total').textContent = formatMoney(poolTotal);
-        document.getElementById('summary_subtotal').textContent = formatMoney(subtotal);
-        
-        if (promoDiscount > 0) {
-            document.getElementById('summary_promo_row').style.display = 'table-row';
-            document.getElementById('summary_promo_discount').textContent = formatMoney(promoDiscount);
-        } else {
-            document.getElementById('summary_promo_row').style.display = 'none';
+        setText('summary_beach_entrance', formatMoney(beachTotal));
+        setText('summary_pool_total', formatMoney(poolTotal));
+        setText('summary_subtotal', formatMoney(subtotal));
+
+        showRow('summary_senior_row', seniorCount > 0);
+        setText('summary_senior_count', seniorCount);
+        setText('summary_senior_discount', formatMoney(seniorBenefit));
+
+        showRow('summary_promo_row', promoDiscount > 0);
+        setText('summary_promo_discount', formatMoney(promoDiscount));
+
+        showRow('summary_rewards_row', rewardsDiscount > 0);
+        setText('summary_rewards_discount', formatMoney(rewardsDiscount));
+
+        setText('summary_vatable', formatMoney(vatable));
+        showRow('summary_vat_exempt_row', seniorCount > 0);
+        setText('summary_vat_exempt', formatMoney(seniorNet));
+        setText('summary_vat', formatMoney(vat));
+
+        setText('summary_grand_total', formatMoney(grandTotal));
+
+        const noteEl = document.getElementById('summary_discount_note');
+        if (noteEl) {
+            noteEl.textContent = note;
+            noteEl.style.display = note ? 'block' : 'none';
         }
-
-        if (rewardsDiscount > 0) {
-            document.getElementById('summary_rewards_row').style.display = 'table-row';
-            document.getElementById('summary_rewards_discount').textContent = formatMoney(rewardsDiscount);
-        } else {
-            document.getElementById('summary_rewards_row').style.display = 'none';
-        }
-
-        document.getElementById('summary_grand_total').textContent = formatMoney(grandTotal);
     }
 
     function applyPromo() {
@@ -617,7 +769,9 @@
             });
     }
 
-    [adultsSelect, kidsSelect, poolAdultsSel, poolKidsSel].forEach(el => {
+    if (adultsSelect) adultsSelect.addEventListener('change', buildSeniorOptions);
+
+    [adultsSelect, kidsSelect, poolAdultsSel, poolKidsSel, seniorCountSel].forEach(el => {
         if (el) el.addEventListener('change', recalc);
     });
 
@@ -636,6 +790,7 @@
 
     if (useRewardsCheckbox) useRewardsCheckbox.addEventListener('change', recalc);
 
+    buildSeniorOptions();
     recalc();
     if (promoInput && promoInput.value.trim() !== '') applyPromo();
 
@@ -654,7 +809,7 @@
                     if (cancelBtn) cancelBtn.style.display = 'block';
 
                     const expiresAt = new Date(data.hold.expires_at).getTime();
-                    
+
                     function updateTimer() {
                         const now = new Date().getTime();
                         const distance = expiresAt - now;

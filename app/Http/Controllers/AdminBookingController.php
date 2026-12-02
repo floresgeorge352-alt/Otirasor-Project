@@ -13,12 +13,14 @@ use App\Notifications\CancellationRejectedNotification;
 use App\Notifications\PaymentVerifiedNotification;
 use App\Notifications\PaymentRejectedNotification;
 use App\Notifications\PaymentReopenedNotification;
+use App\Notifications\PaymentUnverifiedNotification;
 use App\Notifications\RefundApprovedNotification;
 use App\Notifications\RefundRejectedNotification;
 use App\Mail\ReservationApproved;
 use App\Mail\ReservationRejected;
 use App\Mail\PaymentRejected;
 use App\Mail\PaymentReopened;
+use App\Mail\PaymentUnverifiedMail;
 use App\Mail\RefundProcessedMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -239,7 +241,7 @@ class AdminBookingController extends Controller
                 try {
                     Mail::to($booking->user->email)->send(new \App\Mail\BookingReceiptMail($booking));
                 } catch (\Exception $e) {
-                    \Log::error('Receipt email failed to send: ' . $e->getMessage());
+                    Log::error('Receipt email failed to send: ' . $e->getMessage());
                 }
             }
         });
@@ -249,6 +251,80 @@ class AdminBookingController extends Controller
         return $request->wantsJson()
             ? response()->json(['success' => $msg])
             : redirect('/admin/bookings')->with('success', $msg);
+    }
+
+    // UPDATED: ibalik ang Verified payment sa "For Verification" + REAL-TIME BROADCAST + NOTIF AT EMAIL
+    public function unverifyPayment(Request $request, Booking $booking)
+    {
+        if ($booking->payment_status !== 'Verified') {
+            $msg = 'Only verified payments can be undone.';
+
+            return $request->wantsJson()
+                ? response()->json(['error' => $msg], 400)
+                : back()->with('error', $msg);
+        }
+
+        // Kapag Confirmed na ang booking at may receipt na, hindi na pwedeng i-undo
+        if ($booking->status === 'Confirmed') {
+            $msg = 'This booking is already confirmed. You can no longer undo the payment verification.';
+
+            return $request->wantsJson()
+                ? response()->json(['error' => $msg], 400)
+                : back()->with('error', $msg);
+        }
+
+        $oldPaymentStatus = $booking->payment_status;
+
+        DB::transaction(function () use ($booking, $oldPaymentStatus) {
+            $booking->update([
+                'payment_status' => 'For Verification',
+            ]);
+
+            AuditLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'unverify_payment',
+                'model_type' => Booking::class,
+                'model_id' => $booking->id,
+                'old_values' => ['payment_status' => $oldPaymentStatus],
+                'new_values' => ['payment_status' => 'For Verification'],
+                'ip_address' => request()->ip(),
+            ]);
+
+            \App\Models\PaymentLog::create([
+                'booking_id' => $booking->id,
+                'user_id' => auth()->id(),
+                'payment_method' => $booking->payment_method,
+                'status' => 'For Verification',
+                'reference_number' => $booking->gcash_reference,
+                'remarks' => 'Payment verification was undone by admin.',
+            ]);
+
+            // 1. Mag-send ng In-App Notification sa Customer
+            if ($booking->user) {
+                $booking->user->notify(new PaymentUnverifiedNotification($booking));
+            }
+
+            $booking->load('user');
+
+            // 2. Mag-send ng Email sa Customer
+            if ($booking->user && $booking->user->email) {
+                try {
+                    Mail::to($booking->user->email)->send(new PaymentUnverifiedMail($booking));
+                } catch (\Exception $e) {
+                    Log::error('Payment unverified email failed to send: ' . $e->getMessage());
+                }
+            }
+
+            // 3. REAL-TIME BROADCAST (Mag-u-update agad sa screen ng customer at admin dashboard)
+            \App\Events\BookingStatusUpdated::dispatch($booking);
+            \App\Events\DashboardStatsUpdated::dispatch();
+        });
+
+        $msg = 'Payment verification undone. Notification and email sent to the guest.';
+
+        return $request->wantsJson()
+            ? response()->json(['success' => $msg])
+            : back()->with('success', $msg);
     }
 
     public function rejectPayment(Request $request, Booking $booking)

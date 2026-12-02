@@ -57,11 +57,29 @@
         .refundpending-filter.active { background: #ea580c; }
         .pendingcancellation-filter.active { background: #d97706; }
 
+        /* ✅ Filter Badges */
+        .filter-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-left: 4px;
+            color: white;
+            line-height: 1;
+        }
+        .bg-pending { background: #e63946; }
+        .bg-pending-cancel { background: #d97706; }
+        .bg-refund { background: #ea580c; }
+
         .booking-search { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 12px 16px; background: #ffffff; border: 1px solid #dbe5ef; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
         .booking-search input { width: 100%; min-width: 0; padding: 4px 0; border: none; outline: none; background: transparent; color: #183b60; font-family: 'Poppins', sans-serif; font-size: 15px; }
         .search-count { margin: 0 0 14px; color: #718096; font-size: 13px; }
 
-        /* TABLE LAYOUT */
         .bookings-table-container { background: #ffffff; border-radius: 12px; border: 1px solid #e5e7eb; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 20px; }
         .bookings-table-header { display: grid; grid-template-columns: 1.2fr 1.5fr 2fr 1fr 1fr 1.5fr 1.5fr; background: #f8fafc; padding: 15px 20px; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; border-bottom: 1px solid #e5e7eb; }
         
@@ -96,7 +114,6 @@
         .booking-click-hint:hover { background: #eff6ff; }
         .booking-click-hint span { display: none; }
 
-        /* --- SLIDE OVER DRAWER (PROFESSIONAL LOOK) --- */
         .booking-details { position: fixed; top: 0; right: -100%; width: 100%; max-width: 650px; height: 100vh; background: #ffffff; z-index: 9999; box-shadow: -5px 0 25px rgba(0,0,0,0.1); transition: right 0.3s ease-in-out; overflow-y: auto; padding: 30px; border-left: 1px solid #e5e7eb; }
         .booking.open .booking-details { right: 0; }
         
@@ -132,11 +149,11 @@
 
         .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
         .actions form { display: inline; }
-        .approve-btn, .approve-cancellation-btn, .approve-refund-btn, .reject-btn, .reject-cancellation-btn, .reject-refund-btn, .verify-payment-btn, .reject-payment-btn, .reopen-payment-btn, .confirm-reject-btn, .cancel-reject-btn, .checkin-btn, .checkout-btn, .complete-btn, .noshow-btn, .mark-cleaned-btn { padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: white; border: none; font-family: 'Poppins', sans-serif; }
+        .approve-btn, .approve-cancellation-btn, .approve-refund-btn, .reject-btn, .reject-cancellation-btn, .reject-refund-btn, .verify-payment-btn, .reject-payment-btn, .reopen-payment-btn, .confirm-reject-btn, .cancel-reject-btn, .checkin-btn, .checkout-btn, .complete-btn, .noshow-btn, .mark-cleaned-btn, .undo-verify-btn { padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: white; border: none; font-family: 'Poppins', sans-serif; }
         .approve-btn, .approve-cancellation-btn, .checkin-btn, .complete-btn, .approve-refund-btn { background: #10b981; }
         .approve-btn:hover, .approve-cancellation-btn:hover, .checkin-btn:hover, .complete-btn:hover, .approve-refund-btn:hover { background: #059669; }
-        .reject-btn, .reject-cancellation-btn, .reject-refund-btn { background: #ef4444; }
-        .reject-btn:hover, .reject-cancellation-btn:hover, .reject-refund-btn:hover { background: #dc2626; }
+        .reject-btn, .reject-cancellation-btn, .reject-refund-btn, .confirm-reject-btn { background: #ef4444; }
+        .reject-btn:hover, .reject-cancellation-btn:hover, .reject-refund-btn:hover, .confirm-reject-btn:hover { background: #dc2626; }
         .verify-payment-btn, .checkout-btn { background: #3b82f6; }
         .verify-payment-btn:hover, .checkout-btn:hover { background: #2563eb; }
         .mark-cleaned-btn { background: #8b5cf6; }
@@ -145,7 +162,10 @@
         .reject-payment-btn:hover, .noshow-btn:hover { background: #ea580c; }
         .reopen-payment-btn { background: #eab308; color: #1f2937; }
         .reopen-payment-btn:hover { background: #ca8a04; }
+        .undo-verify-btn { background: #f59e0b; color: #1f2937; }
+        .undo-verify-btn:hover { background: #d97706; }
         .cancel-reject-btn { background: #64748b; margin-left: 8px; }
+        .cancel-reject-btn:hover { background: #475569; }
 
         .empty { background: white; padding: 50px 30px; border-radius: 16px; text-align: center; border: 1px dashed #cbd5e1; }
         .empty h2 { color: #334155; margin-bottom: 8px; }
@@ -229,9 +249,7 @@
         <a href="/admin/dashboard">🏠 Dashboard</a>
         <a href="/admin/bookings">
             📋 Bookings
-            @if(auth()->user()->unreadNotifications->count() > 0)
-                <span class="notification-badge">{{ auth()->user()->unreadNotifications->count() }}</span>
-            @endif
+            {{-- ✅ WALANG BADGE DITO --}}
         </a>
         <a href="/admin/notifications">
             🔔 Notifications
@@ -245,6 +263,13 @@
         </form>
     </div>
 </nav>
+
+@php
+    // ✅ COUNT QUERIES PARA SA BADGES SA FILTERS
+    $countPending = \App\Models\Booking::where('status', 'Pending')->count();
+    $countPendingCancel = \App\Models\Booking::where('status', 'Pending Cancellation')->count();
+    $countRefundPending = \App\Models\Booking::where('refund_status', 'Pending')->count();
+@endphp
 
 <div class="container">
 
@@ -287,15 +312,34 @@
 
     <div class="booking-filters">
         <a href="/admin/bookings" class="filter-btn {{ ($filter == 'all' && !$month) ? 'active' : '' }}">📋 All</a>
-        <a href="/admin/bookings?filter=pending" class="filter-btn pending-filter {{ $filter == 'pending' ? 'active' : '' }}">⏳ Pending</a>
+        
+        <a href="/admin/bookings?filter=pending" class="filter-btn pending-filter {{ $filter == 'pending' ? 'active' : '' }}">
+            ⏳ Pending
+            @if($countPending > 0)
+                <span class="filter-badge bg-pending">{{ $countPending }}</span>
+            @endif
+        </a>
+        
         <a href="/admin/bookings?filter=confirmed" class="filter-btn confirmed-filter {{ $filter == 'confirmed' ? 'active' : '' }}">✅ Confirmed</a>
         <a href="/admin/bookings?filter=checked_in" class="filter-btn checkedin-filter {{ $filter == 'checked_in' ? 'active' : '' }}">🔑 Checked In</a>
         <a href="/admin/bookings?filter=checked_out" class="filter-btn checkedout-filter {{ $filter == 'checked_out' ? 'active' : '' }}">🚪 Checked Out</a>
         <a href="/admin/bookings?filter=completed" class="filter-btn completed-filter {{ $filter == 'completed' ? 'active' : '' }}">🏁 Completed</a>
         <a href="/admin/bookings?filter=rejected" class="filter-btn rejected-filter {{ $filter == 'rejected' ? 'active' : '' }}">❌ Rejected</a>
         <a href="/admin/bookings?filter=cancelled" class="filter-btn cancelled-filter {{ $filter == 'cancelled' ? 'active' : '' }}">🚫 Cancelled</a>
-        <a href="/admin/bookings?filter=pending_cancellation" class="filter-btn pendingcancellation-filter {{ $filter == 'pending_cancellation' ? 'active' : '' }}">⏳ Pending Cancellation</a>
-        <a href="/admin/bookings?filter=refund_pending" class="filter-btn refundpending-filter {{ $filter == 'refund_pending' ? 'active' : '' }}">💸 Refund Pending</a>
+        
+        <a href="/admin/bookings?filter=pending_cancellation" class="filter-btn pendingcancellation-filter {{ $filter == 'pending_cancellation' ? 'active' : '' }}">
+            ⏳ Pending Cancellation
+            @if($countPendingCancel > 0)
+                <span class="filter-badge bg-pending-cancel">{{ $countPendingCancel }}</span>
+            @endif
+        </a>
+        
+        <a href="/admin/bookings?filter=refund_pending" class="filter-btn refundpending-filter {{ $filter == 'refund_pending' ? 'active' : '' }}">
+            💸 Refund Pending
+            @if($countRefundPending > 0)
+                <span class="filter-badge bg-refund">{{ $countRefundPending }}</span>
+            @endif
+        </a>
     </div>
 
     <div class="booking-search">
@@ -337,6 +381,19 @@
         @foreach($bookings as $booking)
 
             @php
+                // ✅ Iisang computation — pareho sa Customer View (Booking::computeBreakdown)
+                $breakdown = $booking->breakdown;
+
+                $accommodationTotal = (float) ($booking->accommodation_total ?? 0);
+                $facilityTotal = (float) ($booking->facility_total ?? 0);
+                $subtotal = $breakdown['subtotal'] ?? ($accommodationTotal + $facilityTotal);
+
+                $grandTotal = $breakdown['total'] ?? 0;
+                $seniorDisc = $breakdown['senior_benefit'] ?? 0;
+                $discount = (float) ($booking->discount_amount ?? 0);
+                $rewardDiscount = (float) ($booking->reward_discount ?? 0);
+
+                // Para sa facility breakdown display
                 $entranceAdultRate = (float) ($booking->entrance_adult_rate ?? 20);
                 $entranceChildRate = (float) ($booking->entrance_child_rate ?? 10);
                 $swimmingAdultRate = (float) ($booking->swimming_adult_rate ?? 70);
@@ -344,26 +401,11 @@
 
                 $entranceAdults = (int) ($booking->number_of_adults ?? 0);
                 $entranceKids = (int) ($booking->number_of_kids ?? 0);
-
                 $poolAdults = (int) ($booking->pool_adults ?? 0);
                 $poolKids = (int) ($booking->pool_kids ?? 0);
 
-                $entranceTotal =
-                    ($entranceAdults * $entranceAdultRate) +
-                    ($entranceKids * $entranceChildRate);
-
-                $poolTotal =
-                    ($poolAdults * $swimmingAdultRate) +
-                    ($poolKids * $swimmingChildRate);
-
-                $accommodationTotal = (float) ($booking->accommodation_total ?? 0);
-                $facilityTotal = (float) ($booking->facility_total ?? 0);
-
-                $subtotal = $accommodationTotal + $facilityTotal;
-                $discount = (float) ($booking->discount_amount ?? 0);
-                $rewardDiscount = (float) ($booking->reward_discount ?? 0);
-
-                $grandTotal = max(0, $subtotal - $discount - $rewardDiscount);
+                $entranceTotal = ($entranceAdults * $entranceAdultRate) + ($entranceKids * $entranceChildRate);
+                $poolTotal = ($poolAdults * $swimmingAdultRate) + ($poolKids * $swimmingChildRate);
             @endphp
 
             <div class="booking" id="booking-{{ $booking->id }}" data-booking-id="{{ $booking->id }}">
@@ -444,6 +486,66 @@
                         <div class="detail-row"><strong>Adults</strong><span>{{ $booking->number_of_adults }}</span></div>
                         <div class="detail-row"><strong>Kids</strong><span>{{ $booking->number_of_kids }}</span></div>
                     </div>
+
+                    {{-- ✨ SENIOR / PWD SECTION — LOOP PARA SA LAHAT NG IDs/PROOFS --}}
+                    @if($booking->is_senior_pwd)
+                        <div class="detail-section single-column" style="background: #f0fdf4; border-color: #bbf7d0;">
+                            <h3 style="color: #166534;">🧓 Senior Citizen / PWD Verification</h3>
+                            
+                            <div class="detail-row">
+                                <strong>Status</strong>
+                                <span style="color: #166534; font-weight: bold;">
+                                    Applied for 20% Statutory Discount ({{ $booking->senior_pwd_count ?? 1 }} guest/s)
+                                </span>
+                            </div>
+                            
+                            {{-- 1st Senior / PWD --}}
+                            <div class="detail-row" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #bbf7d0;">
+                                <strong>ID Number #1</strong>
+                                <span>{{ $booking->senior_pwd_id ?? 'Not provided' }}</span>
+                            </div>
+                            @if($booking->senior_pwd_id_proof)
+                                <div style="margin-top: 5px; margin-bottom: 15px;">
+                                    <strong>ID Proof #1:</strong><br>
+                                    <img src="{{ asset('storage/' . $booking->senior_pwd_id_proof) }}" 
+                                         alt="Senior/PWD ID Proof #1" 
+                                         onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $booking->senior_pwd_id_proof) }}')" 
+                                         style="max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 8px; cursor: pointer; border: 1px solid #cbd5e1;">
+                                    <br>
+                                    <button type="button" class="view-proof-btn" 
+                                            onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $booking->senior_pwd_id_proof) }}')" 
+                                            style="margin-top: 8px;">
+                                        View Full ID Proof #1
+                                    </button>
+                                </div>
+                            @endif
+
+                            {{-- 2nd, 3rd, etc. Senior / PWD --}}
+                            @if(!empty($booking->senior_pwd_others) && is_array($booking->senior_pwd_others))
+                                @foreach($booking->senior_pwd_others as $index => $other)
+                                    <div class="detail-row" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #bbf7d0;">
+                                        <strong>ID Number #{{ $index + 2 }}</strong>
+                                        <span>{{ $other['id'] ?? 'Not provided' }}</span>
+                                    </div>
+                                    @if(!empty($other['proof']))
+                                        <div style="margin-top: 5px; margin-bottom: 15px;">
+                                            <strong>ID Proof #{{ $index + 2 }}:</strong><br>
+                                            <img src="{{ asset('storage/' . $other['proof']) }}" 
+                                                 alt="Senior/PWD ID Proof #{{ $index + 2 }}" 
+                                                 onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $other['proof']) }}')" 
+                                                 style="max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 8px; cursor: pointer; border: 1px solid #cbd5e1;">
+                                            <br>
+                                            <button type="button" class="view-proof-btn" 
+                                                    onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $other['proof']) }}')" 
+                                                    style="margin-top: 8px;">
+                                                View Full ID Proof #{{ $index + 2 }}
+                                            </button>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            @endif
+                        </div>
+                    @endif
 
                     <div class="detail-section">
                         <h3>📅 Booking Information</h3>
@@ -545,6 +647,13 @@
                         </div>
                     @endif
 
+                    @if($breakdown['senior_applied'] ?? false)
+                        <div class="facility-total single-column" style="background: #f0fdf4; border-color: #bbf7d0;">
+                            <div class="facility-total-label" style="color: #166534;">🧓 Senior / PWD Discount ({{ $breakdown['senior_count'] }} guest)</div>
+                            <div class="facility-total-value" style="color: #16a34a;">- ₱{{ number_format($breakdown['senior_benefit'], 2) }}</div>
+                        </div>
+                    @endif
+
                     @if($discount > 0)
                         <div class="facility-total single-column" style="background: #fef2f2; border-color: #fecaca;">
                             <div class="facility-total-label" style="color: #991b1b;">🎟️ Promo Discount ({{ $booking->promo_code }})</div>
@@ -558,6 +667,24 @@
                             <div class="facility-total-value" style="color: #8b5cf6;">- ₱{{ number_format($rewardDiscount, 2) }}</div>
                         </div>
                     @endif
+
+                    {{-- VAT Breakdown (pareho sa Customer View) --}}
+                    <div class="facility-total single-column" style="background: #f8fafc;">
+                        <div class="facility-total-label">VATable Sales</div>
+                        <div class="facility-total-value">₱{{ number_format($breakdown['vatable_sales'], 2) }}</div>
+                    </div>
+
+                    @if($breakdown['senior_applied'] ?? false)
+                        <div class="facility-total single-column" style="background: #f8fafc;">
+                            <div class="facility-total-label">VAT-Exempt Sales (Senior / PWD)</div>
+                            <div class="facility-total-value">₱{{ number_format($breakdown['vat_exempt_sales'], 2) }}</div>
+                        </div>
+                    @endif
+
+                    <div class="facility-total single-column" style="background: #f8fafc;">
+                        <div class="facility-total-label">VAT (12% included)</div>
+                        <div class="facility-total-value">₱{{ number_format($breakdown['vat'], 2) }}</div>
+                    </div>
 
                     <div class="grand-total single-column">
                         <div class="grand-total-label">Grand Total</div>
@@ -623,6 +750,15 @@
                                     <small>Please explain why the submitted GCash payment proof was rejected.</small>
                                     <textarea id="payment-rejection-{{ $booking->id }}" name="payment_rejection_reason" rows="3" placeholder="Example: The GCash reference number does not match the uploaded payment proof." required></textarea>
                                     <button type="submit" class="reject-payment-btn">Reject Payment</button>
+                                </form>
+                            </div>
+                        @endif
+
+                        @if($booking->payment_status == 'Verified' && $booking->status == 'Pending')
+                            <div class="actions undo-verify-actions" onclick="event.stopPropagation()">
+                                <form method="POST" action="{{ route('admin.bookings.unverify-payment', $booking->id) }}">
+                                    @csrf
+                                    <button type="submit" class="undo-verify-btn">↩️ Undo Verification</button>
                                 </form>
                             </div>
                         @endif
@@ -916,6 +1052,7 @@
                     }
 
                     const card = this.closest('.booking');
+                    const bookingId = card.dataset.bookingId;
 
                     const statusBadge = card.querySelector('.payment-for-verification');
                     if (statusBadge) {
@@ -925,9 +1062,16 @@
 
                     const actionSection = this.closest('.actions');
                     if (actionSection) {
-                        actionSection.remove();
+                        const undoActions = document.createElement('div');
+                        undoActions.className = 'actions undo-verify-actions';
+                        undoActions.setAttribute('onclick', 'event.stopPropagation()');
+                        undoActions.innerHTML =
+                            '<form method="POST" action="/admin/bookings/' + bookingId + '/unverify-payment">' +
+                            '<input type="hidden" name="_token" value="' + csrfToken + '">' +
+                            '<button type="submit" class="undo-verify-btn">↩️ Undo Verification</button>' +
+                            '</form>';
+                        actionSection.replaceWith(undoActions);
                     }
-
                 })
                 .catch(error => {
                     console.error('Error:', error);
@@ -981,6 +1125,42 @@
                     setTimeout(() => window.location.reload(), 3000);
                 }
             });
+    });
+</script>
+
+{{-- 🚀 SMART LIVE AUTO-SYNC SCRIPT FOR ADMIN BOOKINGS (Every 3 seconds) --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        setInterval(function () {
+            const isDrawerOpen = document.querySelector('.booking.open');
+            const isModalOpen = document.getElementById('proofModal') && document.getElementById('proofModal').style.display === 'flex';
+
+            if (isDrawerOpen || isModalOpen) {
+                return;
+            }
+
+            fetch(window.location.href, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(html, 'text/html');
+
+                const newContainer = newDoc.querySelector('.bookings-table-container') || newDoc.querySelector('.container');
+                const currentContainer = document.querySelector('.bookings-table-container') || document.querySelector('.container');
+
+                if (newContainer && currentContainer && newContainer.innerHTML !== currentContainer.innerHTML) {
+                    currentContainer.innerHTML = newContainer.innerHTML;
+                    if (typeof initializeBookingSearch === 'function') {
+                        initializeBookingSearch();
+                    }
+                }
+            })
+            .catch(err => console.log('Admin live sync error:', err));
+        }, 3000);
     });
 </script>
 

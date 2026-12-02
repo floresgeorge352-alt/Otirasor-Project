@@ -864,7 +864,14 @@ async function refreshAvailability() {
 
 document.addEventListener('DOMContentLoaded', function () {
     refreshAvailability();
-    setInterval(refreshAvailability, 15000);
+    setInterval(refreshAvailability, 3000); // 🚀 Real-time Auto-Refresh every 3 seconds
+
+    // 🚀 Real-time WebSockets Broadcast Listener (Instant Update)
+    if (window.Echo) {
+        window.Echo.channel('availability')
+            .listen('.AvailabilityUpdated', () => refreshAvailability())
+            .listen('AvailabilityUpdated', () => refreshAvailability());
+    }
 });
 </script>
 

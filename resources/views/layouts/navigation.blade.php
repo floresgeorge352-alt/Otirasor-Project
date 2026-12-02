@@ -20,6 +20,19 @@
                         :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+
+                    <!-- 🔔 REAL-TIME NOTIFICATIONS LINK & RED BADGE -->
+                    <x-nav-link
+                        :href="route('customer.notifications')"
+                        :active="request()->routeIs('customer.notifications')"
+                        style="position: relative; display: inline-flex; align-items: center;">
+                        🔔 {{ __('Notifications') }}
+                        @if(auth()->check() && auth()->user()->unreadNotifications->count() > 0)
+                            <span class="notification-badge" style="background: #e63946; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: bold; margin-left: 5px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px;">
+                                {{ auth()->user()->unreadNotifications->count() }}
+                            </span>
+                        @endif
+                    </x-nav-link>
                 </div>
 
             </div>
@@ -118,6 +131,19 @@
                 :href="route('dashboard')"
                 :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+
+            <!-- 🔔 RESPONSIVE NOTIFICATIONS LINK -->
+            <x-responsive-nav-link
+                :href="route('customer.notifications')"
+                :active="request()->routeIs('customer.notifications')"
+                style="display: inline-flex; align-items: center; width: 100%;">
+                🔔 {{ __('Notifications') }}
+                @if(auth()->check() && auth()->user()->unreadNotifications->count() > 0)
+                    <span class="notification-badge" style="background: #e63946; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: bold; margin-left: 8px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px;">
+                        {{ auth()->user()->unreadNotifications->count() }}
+                    </span>
+                @endif
             </x-responsive-nav-link>
 
         </div>

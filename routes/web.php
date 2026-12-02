@@ -24,6 +24,7 @@ use App\Http\Controllers\EmployeeNotificationController;
 use App\Http\Controllers\AdminBackupController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\AdminFeeController;
+use App\Http\Controllers\ChatController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -65,7 +66,6 @@ Route::get('/reviews', [PublicReviewController::class, 'index'])
 Route::get('/api/availability', [AvailabilityController::class, 'index'])
     ->name('api.availability');
 
-// BAGONG ROUTE: auto-refresh ng availability badges sa accommodations page
 Route::get('/api/availability-check', [AccommodationController::class, 'availabilityCheck'])
     ->name('accommodations.availability-check');
 
@@ -105,7 +105,7 @@ Route::get('/accommodations', [AccommodationController::class, 'index']);
 
 /*
 |--------------------------------------------------------------------------
-| Customer Booking Routes
+| Customer Booking Routes (Verified)
 |--------------------------------------------------------------------------
 */
 
@@ -114,7 +114,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/booking', [BookingController::class, 'create']);
     Route::post('/booking', [BookingController::class, 'store']);
 
-    // Booking Status Route
     Route::get('/booking/{booking}/status', [BookingController::class, 'status'])
         ->name('booking.status');
 
@@ -144,7 +143,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/my-bookings/{booking}/request-refund', [CustomerBookingController::class, 'requestRefund'])
         ->name('customer.bookings.request-refund');
 
-    // BAGONG ROUTE PARA SA CUSTOMER RESUBMIT PAYMENT PROOF
     Route::post('/my-bookings/{booking}/resubmit-payment', [CustomerBookingController::class, 'resubmitPayment'])
         ->name('customer.payment.resubmit');
 
@@ -158,6 +156,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('customer.notifications.mark-all-read');
 
     Route::get('/notifications/{notification}/open', [CustomerBookingController::class, 'openNotification']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Customer Live Chat Routes (Auth only, no verified block)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/customer/chat/unread-count', [ChatController::class, 'getUnreadCount'])->name('customer.chat.unread-count');
+    Route::get('/customer/chat/messages', [ChatController::class, 'getCustomerMessages'])->name('customer.chat.messages');
+    Route::post('/customer/chat/send', [ChatController::class, 'sendCustomerMessage'])->name('customer.chat.send');
 });
 
 /*
@@ -215,18 +225,16 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Customer Account Routes (Combined with Dashboard)
+| Customer Account Routes
 |--------------------------------------------------------------------------
 */
 
 Route::middleware('auth')->prefix('account')->group(function () {
 
-    // Redirect old /account link to the combined dashboard
     Route::get('/', function () {
         return redirect()->route('dashboard');
     })->name('customer.account');
 
-    // Form submission routes (these remain the same)
     Route::put('/profile', [AccountController::class, 'updateProfile'])
         ->name('customer.account.profile');
 
@@ -288,6 +296,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ->name('admin.notifications.mark-all-read');
 
     Route::get('/admin/reports', [AdminReportController::class, 'index']);
+
+    // ADMIN LIVE CHAT ROUTES
+    Route::get('/admin/chat', [ChatController::class, 'adminIndex'])->name('admin.chat.index');
+    Route::get('/admin/chat/messages/{userId}', [ChatController::class, 'adminGetMessages'])->name('admin.chat.messages');
+    Route::post('/admin/chat/send/{userId}', [ChatController::class, 'adminSendMessage'])->name('admin.chat.send');
 
     // Promotions
     Route::get('/admin/promotions', [AdminPromotionController::class, 'index']);
@@ -396,9 +409,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::post('/admin/bookings/{booking}/verify-payment', [AdminBookingController::class, 'verifyPayment']);
 
+    Route::post('/admin/bookings/{booking}/unverify-payment', [AdminBookingController::class, 'unverifyPayment'])
+        ->name('admin.bookings.unverify-payment');
+
     Route::post('/admin/bookings/{booking}/reject-payment', [AdminBookingController::class, 'rejectPayment']);
 
-    // BAGONG ROUTE PARA SA RE-OPEN PAYMENT
     Route::post('/admin/bookings/{booking}/reopen-payment', [AdminBookingController::class, 'reopenPayment'])
         ->name('admin.bookings.reopen-payment');
 
@@ -570,7 +585,6 @@ Route::post('/two-factor-challenge', function (\Illuminate\Http\Request $request
         return redirect('/login');
     }
 
-    // Recovery code
     if ($request->filled('recovery_code')) {
 
         $request->validate([
@@ -602,7 +616,6 @@ Route::post('/two-factor-challenge', function (\Illuminate\Http\Request $request
         ]);
     }
 
-    // Authenticator code
     $request->validate([
         'code' => 'required',
     ]);

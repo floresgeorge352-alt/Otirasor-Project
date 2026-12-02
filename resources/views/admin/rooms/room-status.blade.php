@@ -482,5 +482,31 @@
     });
     </script>
 
+    <!-- 🚀 SMART LIVE AUTO-SYNC SCRIPT FOR ROOM STATUS OVERVIEW (Every 3 seconds) -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        setInterval(function () {
+            fetch(window.location.href, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(html, 'text/html');
+
+                const newSummary = newDoc.querySelector('.summary');
+                const currentSummary = document.querySelector('.summary');
+
+                if (newSummary && currentSummary && newSummary.innerHTML !== currentSummary.innerHTML) {
+                    currentSummary.innerHTML = newSummary.innerHTML;
+                }
+            })
+            .catch(err => console.log('Room Status live sync error:', err));
+        }, 3000); // 3 seconds
+    });
+    </script>
+
 </body>
 </html>

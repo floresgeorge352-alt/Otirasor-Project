@@ -9,7 +9,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    @vite(['resources/js/app.js'])
 
     <style>
         * {
@@ -21,12 +23,15 @@
         body {
             font-family: 'Poppins', sans-serif;
             background: #f4fbfd;
-            color: #333;
+            color: #243b4a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* NAVIGATION (Updated) */
+        /* NAVIGATION */
         nav {
-            background: #023e8a;
+            background: linear-gradient(135deg, #023e8a, #0077b6);
             padding: 15px 6%;
             display: flex;
             justify-content: space-between;
@@ -34,7 +39,7 @@
             position: sticky;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
         }
 
         .brand {
@@ -42,7 +47,7 @@
             align-items: center;
             gap: 12px;
             color: white;
-            font-size: 18px;
+            font-size: 19px;
             font-weight: bold;
             font-family: 'Montserrat', sans-serif;
         }
@@ -63,7 +68,7 @@
         }
 
         nav a {
-            color: rgba(255,255,255,0.8);
+            color: rgba(255,255,255,0.85);
             text-decoration: none;
             font-size: 14px;
             font-weight: 500;
@@ -72,6 +77,21 @@
 
         nav a:hover, nav a.active {
             color: #fbbf24;
+        }
+
+        .notification-badge {
+            background: #e63946;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 18px;
         }
 
         /* AUTH BUTTONS */
@@ -107,95 +127,118 @@
 
         /* PAGE CONTENT */
         .page {
-            max-width: 1000px;
-            margin: 60px auto;
-            padding: 20px;
+            max-width: 1020px;
+            margin: 50px auto 60px;
+            padding: 0 20px;
+            flex: 1;
         }
 
         .card {
             background: white;
-            padding: 50px;
-            border-radius: 22px;
-            box-shadow: 0 8px 30px rgba(0, 100, 140, 0.10);
+            padding: 55px;
+            border-radius: 24px;
+            box-shadow: 0 10px 35px rgba(0, 100, 140, 0.08);
             text-align: center;
+            border: 1px solid #e2f2f7;
         }
 
         .card h1 {
-            color: #0077b6;
-            font-size: 38px;
+            color: #023e8a;
+            font-size: 36px;
             margin-bottom: 15px;
             font-family: 'Montserrat', sans-serif;
+            letter-spacing: -0.5px;
         }
 
         .card > p {
-            color: #666;
-            line-height: 1.7;
-            margin-bottom: 35px;
+            color: #475569;
+            line-height: 1.75;
+            font-size: 16px;
+            margin-bottom: 40px;
+            max-width: 780px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .contact-container {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
         }
 
-        .contact-box {
-            background: #eef9fd;
-            padding: 25px;
-            border-radius: 16px;
-            width: 250px;
-        }
-
-        .contact-box .icon {
-            font-size: 35px;
-            margin-bottom: 12px;
-        }
-
-        .contact-box h3 {
-            color: #0077b6;
-            margin-bottom: 10px;
-            font-family: 'Montserrat', sans-serif;
-        }
-
-        .contact-box p {
-            color: #555;
-            line-height: 1.6;
-        }
-
-        /* CLICKABLE LOCATION */
-        .location-link {
+        /* CLICKABLE CONTACT CARDS */
+        .contact-box-link {
             display: block;
             text-decoration: none;
             color: inherit;
-            transition: 0.25s;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            padding: 30px 20px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            position: relative;
         }
 
-        .location-link:hover {
-            transform: translateY(-4px);
+        .contact-box-link:hover {
+            transform: translateY(-6px);
+            border-color: #38bdf8;
+            background: #f0f9ff;
+            box-shadow: 0 12px 28px rgba(3, 105, 161, 0.12);
         }
 
-        .location-link:hover h3 {
-            color: #005f91;
+        .contact-box-link .icon {
+            font-size: 42px;
+            margin-bottom: 14px;
+            display: inline-block;
         }
 
-        .location-link:hover p {
-            color: #0077b6;
+        .contact-box-link h3 {
+            color: #023e8a;
+            font-size: 20px;
+            margin-bottom: 8px;
+            font-family: 'Montserrat', sans-serif;
         }
 
-        .map-text {
-            display: block;
-            margin-top: 8px;
-            color: #777;
-            font-size: 12px;
+        .contact-box-link .number-text {
+            color: #0284c7;
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .action-tag {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid #bae6fd;
+        }
+
+        .contact-box-link:hover .action-tag {
+            background: #fbbf24;
+            color: #111827;
+            border-color: #f59e0b;
         }
 
         footer {
-            margin-top: 80px;
+            margin-top: auto;
             background: linear-gradient(135deg, #023e8a, #0077b6);
             color: white;
             text-align: center;
             padding: 24px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 700px) {
@@ -205,10 +248,6 @@
                 gap: 15px;
             }
 
-            .brand {
-                font-size: 18px;
-            }
-
             .nav-links {
                 gap: 16px;
                 flex-wrap: wrap;
@@ -216,16 +255,11 @@
             }
 
             .card {
-                padding: 30px 20px;
+                padding: 32px 20px;
             }
 
             .card h1 {
-                font-size: 30px;
-            }
-
-            .contact-box {
-                width: 100%;
-                max-width: 320px;
+                font-size: 28px;
             }
         }
     </style>
@@ -246,9 +280,19 @@
         <a href="/reviews">Reviews</a>
         <a href="/contact" class="active">Contact</a>
 
-        {{-- AUTH LOGIC --}}
+        {{-- AUTH LOGIC WITH NOTIFICATION BELL --}}
         @auth
             <a href="/dashboard">Dashboard</a>
+            
+            <a href="{{ route('customer.notifications') }}" style="position: relative; display: inline-flex; align-items: center;">
+                🔔 Notifications
+                @if(auth()->user()->unreadNotifications->count() > 0)
+                    <span class="notification-badge">
+                        {{ auth()->user()->unreadNotifications->count() }}
+                    </span>
+                @endif
+            </a>
+
             <form method="POST" action="/logout" style="display:inline; margin: 0;">
                 @csrf
                 <button type="submit" class="btn-logout">Logout</button>
@@ -260,51 +304,50 @@
     </div>
 </nav>
 
-
 <div class="page">
     <div class="card">
         <h1>Contact Otirasor Beach and Resort</h1>
 
         <p>
-            If you have questions about reservations, accommodations, or the resort, 
-            you may contact Otirasor Beach and Resort through the following contact details.
+            Have questions about resort reservations, room availability, or amenities? 
+            Reach out directly or tap below to call us instantly from your phone!
         </p>
 
         <div class="contact-container">
 
-            <!-- LOCATION -->
-            <div class="contact-box">
-                <a href="https://maps.app.goo.gl/hS6jGNXAiYBQpSdCA" target="_blank" rel="noopener noreferrer" class="location-link">
-                    <div class="icon">📍</div>
-                    <h3>Location</h3>
-                    <p>Talaban, Negros Occidental, Philippines</p>
-                    <small class="map-text">Click to open Google Maps</small>
-                </a>
-            </div>
+            <!-- LOCATION (CLICKABLE MAPS) -->
+            <a href="https://maps.app.goo.gl/hS6jGNXAiYBQpSdCA" target="_blank" rel="noopener noreferrer" class="contact-box-link">
+                <div class="icon">📍</div>
+                <h3>Resort Address</h3>
+                <div class="number-text" style="font-size: 14px; font-weight: 600; color: #475569; margin-bottom: 12px;">
+                    Brgy. Talaban, Negros Occidental, Philippines
+                </div>
+                <span class="action-tag">🗺️ Open in Google Maps</span>
+            </a>
 
-            <!-- GLOBE -->
-            <div class="contact-box">
+            <!-- GLOBE (CLICKABLE DIRECT PHONE CALL) -->
+            <a href="tel:09971154140" class="contact-box-link">
                 <div class="icon">📞</div>
-                <h3>Globe</h3>
-                <p>09971154140</p>
-            </div>
+                <h3>Globe Hotline</h3>
+                <div class="number-text">09971154140</div>
+                <span class="action-tag">📱 Tap to Call Globe</span>
+            </a>
 
-            <!-- SMART -->
-            <div class="contact-box">
+            <!-- SMART (CLICKABLE DIRECT PHONE CALL) -->
+            <a href="tel:09089765318" class="contact-box-link">
                 <div class="icon">📞</div>
-                <h3>Smart</h3>
-                <p>09089765318</p>
-            </div>
+                <h3>Smart Hotline</h3>
+                <div class="number-text">09089765318</div>
+                <span class="action-tag">📱 Tap to Call Smart</span>
+            </a>
 
         </div>
     </div>
 </div>
-
 
 <footer>
     <p>&copy; 2026 Otirasor Beach and Resort. All Rights Reserved.</p>
 </footer>
 
 </body>
-
 </html>

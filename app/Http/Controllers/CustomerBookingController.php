@@ -43,15 +43,26 @@ class CustomerBookingController extends Controller
         return view('customer.notifications', compact('notifications'));
     }
 
+    // UPDATED: Dynamic Redirection base sa laman ng notification
     public function openNotification($notification)
     {
         $notification = auth()->user()
             ->notifications()
             ->findOrFail($notification);
 
+        // 1. Markahan bilang Read
         $notification->markAsRead();
 
-        return redirect('/my-bookings');
+        // 2. Kukunin ang URL mula sa notification data
+        $targetUrl = $notification->data['url'] ?? null;
+
+        // 3. Kung walang explicit URL pero may booking_id, pupunta sa specific booking
+        if (!$targetUrl && isset($notification->data['booking_id'])) {
+            $targetUrl = '/my-bookings?booking_id=' . $notification->data['booking_id'];
+        }
+
+        // 4. Fallback: I-redirect sa /my-bookings
+        return redirect($targetUrl ?: '/my-bookings');
     }
 
     // =========================================================

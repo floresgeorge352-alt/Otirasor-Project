@@ -4,40 +4,45 @@ namespace App\Notifications;
 
 use App\Models\Booking;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Notifications\Messages\BroadcastMessage;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 
-class PaymentVerifiedNotification extends Notification implements ShouldQueue
+class PaymentVerifiedNotification extends Notification implements ShouldBroadcast
 {
     use Queueable;
 
-    public function __construct(public Booking $booking)
+    public $booking;
+
+    public function __construct(Booking $booking)
     {
+        $this->booking = $booking;
     }
 
-    public function via($notifiable): array
+    public function via($notifiable)
     {
-        return ['database', 'mail'];
+        return ['database', 'broadcast'];
     }
 
-    public function toMail($notifiable): MailMessage
-    {
-        return (new MailMessage)
-            ->subject('Payment Verified - Booking #' . $this->booking->id)
-            ->greeting('Hello ' . $notifiable->name . '!')
-            ->line('Your ' . $this->booking->payment_method . ' payment has been verified successfully.')
-            ->line('Booking #' . $this->booking->id . ' is now awaiting admin approval.')
-            ->action('View My Bookings', url('/my-bookings'))
-            ->salutation('Thank you, ' . config('app.name'));
-    }
-
-    public function toArray($notifiable): array
+    public function toArray($notifiable)
     {
         return [
             'booking_id' => $this->booking->id,
-            'type' => 'payment_verified',
+            'title' => 'Payment Verified',
             'message' => 'Your payment for Booking #' . $this->booking->id . ' has been verified.',
+            'url' => url('/my-bookings'),
+            'type' => 'payment_verified',
         ];
+    }
+
+    public function toBroadcast($notifiable)
+    {
+        return new BroadcastMessage([
+            'booking_id' => $this->booking->id,
+            'title' => 'Payment Verified',
+            'message' => 'Your payment for Booking #' . $this->booking->id . ' has been verified.',
+            'url' => url('/my-bookings'),
+            'type' => 'payment_verified',
+        ]);
     }
 }

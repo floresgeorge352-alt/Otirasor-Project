@@ -85,6 +85,7 @@
             background: #f8fbfd; font-weight: 700; color: var(--primary-dark);
             padding: 15px 10px; border-bottom: none;
         }
+        .summary-table .info-row td { color: var(--muted); font-size: 13px; }
         .grand-total-box {
             background: linear-gradient(135deg, var(--primary), var(--primary-light));
             color: white; padding: 20px 25px; border-radius: 12px;
@@ -164,7 +165,9 @@
 <body>
 
 @php
-    $subtotal = $booking->accommodation_total + $booking->facility_total;
+    $b = $booking->breakdown;
+    $subtotal = $b['subtotal'];
+    $grandTotal = $b['total'];
     $receiptNumber = $booking->receipt_number ?: 'ER-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT);
     $isConfirmed = $booking->status === 'Confirmed';
     $isPending = $booking->status === 'Pending';
@@ -274,19 +277,43 @@
                     <td>₱{{ number_format($subtotal, 2) }}</td>
                 </tr>
 
-                @if($booking->discount_amount > 0)
-                    <tr style="color: #e63946;">
-                        <td>🎟️ Promo Code ({{ $booking->promo_code }})</td>
-                        <td>- ₱{{ number_format($booking->discount_amount, 2) }}</td>
+                @if($b['senior_applied'])
+                    <tr style="color: #16a34a;">
+                        <td>🧑‍🦳 Senior / PWD ({{ $b['senior_count'] }} guest, VAT-exempt + 20% off) @if($booking->senior_pwd_id) [ID: {{ $booking->senior_pwd_id }}] @endif</td>
+                        <td>- ₱{{ number_format($b['senior_benefit'], 2) }}</td>
                     </tr>
                 @endif
 
-                @if($booking->reward_discount > 0)
+                @if($b['promo'] > 0)
                     <tr style="color: #e63946;">
-                        <td>⭐ Reward Points Discount</td>
-                        <td>- ₱{{ number_format($booking->reward_discount, 2) }}</td>
+                        <td>🎟️ Promo Code ({{ $booking->promo_code }})</td>
+                        <td>- ₱{{ number_format($b['promo'], 2) }}</td>
                     </tr>
                 @endif
+
+                @if($b['reward'] > 0)
+                    <tr style="color: #e63946;">
+                        <td>⭐ Reward Points Discount</td>
+                        <td>- ₱{{ number_format($b['reward'], 2) }}</td>
+                    </tr>
+                @endif
+
+                <tr class="info-row">
+                    <td>VATable Sales</td>
+                    <td>₱{{ number_format($b['vatable_sales'], 2) }}</td>
+                </tr>
+
+                @if($b['senior_applied'])
+                    <tr class="info-row">
+                        <td>VAT-Exempt Sales (Senior / PWD)</td>
+                        <td>₱{{ number_format($b['vat_exempt_sales'], 2) }}</td>
+                    </tr>
+                @endif
+
+                <tr class="info-row">
+                    <td>VAT (12% included)</td>
+                    <td>₱{{ number_format($b['vat'], 2) }}</td>
+                </tr>
             </tbody>
         </table>
 
@@ -356,19 +383,43 @@
                     <td>₱{{ number_format($subtotal, 2) }}</td>
                 </tr>
 
-                @if($booking->discount_amount > 0)
+                @if($b['senior_applied'])
                     <tr>
-                        <td>Promo Code ({{ $booking->promo_code }})</td>
-                        <td>- ₱{{ number_format($booking->discount_amount, 2) }}</td>
+                        <td>Senior / PWD ({{ $b['senior_count'] }} guest, VAT-exempt + 20% off)</td>
+                        <td>- ₱{{ number_format($b['senior_benefit'], 2) }}</td>
                     </tr>
                 @endif
 
-                @if($booking->reward_discount > 0)
+                @if($b['promo'] > 0)
                     <tr>
-                        <td>Reward Points Discount</td>
-                        <td>- ₱{{ number_format($booking->reward_discount, 2) }}</td>
+                        <td>Promo Code ({{ $booking->promo_code }})</td>
+                        <td>- ₱{{ number_format($b['promo'], 2) }}</td>
                     </tr>
                 @endif
+
+                @if($b['reward'] > 0)
+                    <tr>
+                        <td>Reward Points Discount</td>
+                        <td>- ₱{{ number_format($b['reward'], 2) }}</td>
+                    </tr>
+                @endif
+
+                <tr class="info-row">
+                    <td>VATable Sales</td>
+                    <td>₱{{ number_format($b['vatable_sales'], 2) }}</td>
+                </tr>
+
+                @if($b['senior_applied'])
+                    <tr class="info-row">
+                        <td>VAT-Exempt Sales (Senior / PWD)</td>
+                        <td>₱{{ number_format($b['vat_exempt_sales'], 2) }}</td>
+                    </tr>
+                @endif
+
+                <tr class="info-row">
+                    <td>VAT (12% included)</td>
+                    <td>₱{{ number_format($b['vat'], 2) }}</td>
+                </tr>
             </tbody>
         </table>
 
@@ -406,7 +457,7 @@
 <script>
 (function () {
     const STATUS_URL = @json(route('booking.status', $booking->id));
-    const POLL_MS = 5000;
+    const POLL_MS = 3000;
 
     const STATES = {
         'Pending': {
@@ -456,6 +507,7 @@
 
     let timer = null;
     let current = @json($booking->status);
+    let currentPayment = @json($booking->payment_status);
 
     function setTone(node, base, tone) {
         node.className = base + ' ' + tone;
@@ -483,7 +535,10 @@
         el.badge.textContent = state.badge;
         setTone(el.badge, 'badge', state.tone);
 
-        if (data.payment_status) el.payment.textContent = data.payment_status;
+        if (data.payment_status) {
+            el.payment.textContent = data.payment_status;
+            currentPayment = data.payment_status;
+        }
 
         el.noticeTitle.textContent = state.noticeTitle;
         el.noticeText.textContent = state.noticeText;
@@ -507,23 +562,28 @@
     }
 
     async function check() {
-        if (document.hidden) return;
-
         try {
-            const res = await fetch(STATUS_URL, {
+            const res = await fetch(STATUS_URL + '?t=' + Date.now(), {
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin',
                 cache: 'no-store'
             });
 
-            if (!res.ok) return;
+            if (!res.ok) {
+                console.warn('Status check failed:', res.status);
+                return;
+            }
 
             const data = await res.json();
 
-            if (data.status !== current) apply(data);
+            if (data.status !== current || (data.payment_status && data.payment_status !== currentPayment)) {
+                apply(data);
+            }
 
             if (data.status !== 'Pending') stop();
-        } catch (e) {}
+        } catch (e) {
+            console.warn('Status check error:', e);
+        }
     }
 
     function start() {
@@ -538,7 +598,7 @@
 
     apply({
         status: current,
-        payment_status: @json($booking->payment_status),
+        payment_status: currentPayment,
         rejection_reason: @json($booking->rejection_reason),
         receipt_number: @json($receiptNumber),
         updated_at: @json($isConfirmed ? optional($booking->updated_at)->format('F d, Y h:i A') : null)
@@ -546,6 +606,7 @@
 
     if (current === 'Pending') {
         start();
+        check();
         document.addEventListener('visibilitychange', function () {
             if (!document.hidden && timer) check();
         });

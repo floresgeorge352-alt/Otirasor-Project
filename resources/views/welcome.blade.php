@@ -3,18 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Otirasor Beach and Resort</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    @vite(['resources/js/app.js'])
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; }
         body { font-family: 'Poppins', sans-serif; background: #f4fbfd; color: #333; overflow-x: hidden; }
 
-        /* HERO SECTION (Full Screen) */
+        /* HERO SECTION */
         .hero {
             position: relative;
             width: 100%;
@@ -30,7 +33,7 @@
             color: white;
         }
 
-        /* NAVIGATION BAR (Floating Glass) */
+        /* FLOATING GLASS NAVIGATION BAR */
         .navbar {
             position: absolute;
             top: 25px;
@@ -97,6 +100,21 @@
             font-weight: 700;
         }
 
+        .notification-badge {
+            background: #e63946;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 18px;
+        }
+
         .btn-nav {
             background: #fbbf24;
             color: #111827;
@@ -128,9 +146,10 @@
         .location-badge {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             background: rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
             padding: 8px 18px;
             border-radius: 50px;
             font-size: 14px;
@@ -146,6 +165,18 @@
         .location-badge:hover {
             background: rgba(255, 255, 255, 0.25);
             transform: translateY(-2px);
+        }
+
+        .weather-info {
+            background: rgba(251, 191, 36, 0.3);
+            border: 1px solid rgba(251, 191, 36, 0.6);
+            color: #fef08a;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
         .hero-content h1 {
@@ -339,7 +370,7 @@
     <!-- HERO SECTION -->
     <section class="hero">
         
-        <!-- NAVIGATION BAR (Floating) -->
+        <!-- FLOATING GLASS NAVIGATION BAR -->
         <nav class="navbar">
             <div class="brand">
                 <img src="{{ asset('images/otirasor-logo.png') }}?v={{ filemtime(public_path('images/otirasor-logo.png')) }}" alt="Otirasor Logo">
@@ -356,8 +387,16 @@
                 @auth
                     <a href="/dashboard" class="{{ request()->is('dashboard') ? 'active-link' : '' }}">Dashboard</a>
                     
-                    {{-- Tinanggal ang Profile link dahil nasa Dashboard na ito --}}
-                    
+                    <!-- 🔔 REAL-TIME NOTIFICATIONS LINK & RED BADGE -->
+                    <a href="{{ route('customer.notifications') }}" class="{{ request()->routeIs('customer.notifications') ? 'active-link' : '' }}" style="position: relative; display: inline-flex; align-items: center;">
+                        🔔 Notifications
+                        @if(auth()->user()->unreadNotifications->count() > 0)
+                            <span class="notification-badge">
+                                {{ auth()->user()->unreadNotifications->count() }}
+                            </span>
+                        @endif
+                    </a>
+
                     <form method="POST" action="/logout" style="display:inline; margin: 0;">
                         @csrf
                         <button type="submit" class="btn-nav" style="background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3);">Logout</button>
@@ -371,9 +410,12 @@
 
         <!-- HERO CONTENT -->
         <div class="hero-content">
-            <!-- LOCATION BADGE (Clickable to Google Maps) -->
             <a href="https://www.google.com/maps/search/?api=1&query=Brgy+Talaban+Negros+Occidental+Philippines" target="_blank" class="location-badge">
-                📍 Brgy. Talaban, Negros Occidental, Philippines
+                <span>📍 Brgy. Talaban, Negros Occidental, Philippines</span>
+                <span style="opacity: 0.5;">|</span>
+                <span class="weather-info" id="live-weather-hero">
+                    ☀️ 27°C Partly Cloudy • Perfect Beach Day!
+                </span>
             </a>
             
             <h1>Where Waves<br>Meet <span class="highlight">Paradise</span></h1>
@@ -438,6 +480,74 @@
     <footer>
         <p>&copy; 2026 Otirasor Beach and Resort. All Rights Reserved.</p>
     </footer>
+
+    <!-- 🌤️ LIVE WEATHER API FETCH SCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const lat = 10.10;
+            const lon = 122.86;
+            const weatherEl = document.getElementById('live-weather-hero');
+
+            if (!weatherEl) return;
+
+            fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.current_weather) {
+                        const temp = Math.round(data.current_weather.temperature);
+                        const code = data.current_weather.weathercode;
+
+                        let icon = '☀️';
+                        let desc = 'Sunny Day';
+
+                        if (code === 0) { icon = '☀️'; desc = 'Sunny'; }
+                        else if (code >= 1 && code <= 3) { icon = '🌤️'; desc = 'Partly Cloudy'; }
+                        else if (code >= 45 && code <= 48) { icon = '🌫️'; desc = 'Misty'; }
+                        else if (code >= 51 && code <= 67) { icon = '🌧️'; desc = 'Light Rain'; }
+                        else if (code >= 80 && code <= 99) { icon = '⛈️'; desc = 'Thunderstorm'; }
+
+                        weatherEl.innerHTML = `${icon} ${temp}°C ${desc} • Perfect Beach Day!`;
+                    }
+                })
+                .catch(err => {
+                    console.log('Weather API fallback used:', err);
+                });
+        });
+    </script>
+
+    <!-- 🔔 REAL-TIME HOMEPAGE NOTIFICATION BADGE AUTO-SYNC SCRIPT -->
+    @auth
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            setInterval(function () {
+                fetch('/notifications', {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const newDoc = parser.parseFromString(html, 'text/html');
+
+                    const newBadge = newDoc.querySelector('.notification-badge');
+                    const currentBadge = document.querySelector('.notification-badge');
+                    const notifNavBtn = document.querySelector('a[href*="notifications"]');
+
+                    if (newBadge && currentBadge) {
+                        currentBadge.outerHTML = newBadge.outerHTML;
+                    } else if (newBadge && !currentBadge && notifNavBtn) {
+                        notifNavBtn.insertAdjacentHTML('beforeend', newBadge.outerHTML);
+                    } else if (!newBadge && currentBadge) {
+                        currentBadge.remove();
+                    }
+                })
+                .catch(err => console.log('Homepage live sync error:', err));
+            }, 3000); // 3 seconds
+        });
+    </script>
+    @endauth
+
+    {{-- 💬 FLOATING REAL-TIME CUSTOMER LIVE CHAT WIDGET --}}
+    <x-chat-widget />
 
 </body>
 </html>

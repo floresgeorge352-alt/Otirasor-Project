@@ -1,153 +1,140 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>Invoice - {{ $booking->id }}</title>
+    <meta charset="UTF-8">
+    <title>Invoice - #{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</title>
     <style>
-        body { font-family: sans-serif; font-size: 12px; color: #333; }
-        .header { text-align: center; margin-bottom: 30px; }
-        .header h1 { color: #023e8a; margin-bottom: 5px; }
-        .header p { color: #666; }
-        .details { width: 100%; margin-bottom: 20px; }
-        .details td { padding: 5px; vertical-align: top; }
-        .details strong { color: #333; }
-        table.items { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-        table.items th, table.items td { border: 1px solid #ccc; padding: 10px; text-align: left; }
-        table.items th { background: #f4f6f8; color: #023e8a; }
-        .totals { width: 100%; text-align: right; }
-        .totals td { padding: 5px; }
-        .discount-row td { color: #b45309; }
-        .grand-total { font-size: 16px; font-weight: bold; color: #059669; }
-        .footer { margin-top: 40px; text-align: center; font-size: 10px; color: #888; }
-        .status-box { background: #fef3c7; color: #92400e; padding: 10px; text-align: center; border-radius: 5px; margin-bottom: 20px; font-weight: bold; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 20px; background: #ffffff; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #243b4a; font-size: 11px; }
+
+        .invoice { background: white; border-radius: 12px; padding: 25px; border: 1px solid #cbd5e1; }
+        .header { text-align: center; border-bottom: 2px solid #023e8a; padding-bottom: 15px; margin-bottom: 20px; }
+        .header h2 { margin: 0; font-size: 20px; color: #023e8a; font-weight: 800; }
+        .header p { margin: 4px 0 0; color: #64748b; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+
+        .info-grid { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .info-grid td { padding: 6px 0; border-bottom: 1px dashed #e2e8f0; vertical-align: top; }
+        .info-grid td span:first-child { color: #64748b; font-weight: 500; }
+        .info-grid td span:last-child { font-weight: 700; color: #0f172a; text-align: right; display: block; }
+
+        .table-title { font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #023e8a; margin-bottom: 8px; border-bottom: 2px solid #023e8a; padding-bottom: 4px; }
+        table.breakdown-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        table.breakdown-table th { background: #023e8a; color: white; text-align: left; padding: 6px 8px; font-size: 10px; text-transform: uppercase; }
+        table.breakdown-table td { padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 11px; }
+
+        .footer-note { text-align: center; font-size: 10px; color: #64748b; margin-top: 20px; line-height: 1.5; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
     </style>
 </head>
 <body>
 
-    @php
-        // Relationship ang tinatawag (may panaklong) para hindi tamaan ng column na "accommodations"
-        $accommodationList = $booking->accommodations()->get();
-
-        // Lumang data (string) galing sa column, kung mayroon
-        $legacyAccommodation = $booking->getAttributes()['accommodations'] ?? null;
-
-        $accommodationTotal = $booking->accommodation_total ?? 0;
-        $facilityTotal      = $booking->facility_total ?? 0;
-        $promoDiscount      = $booking->discount_amount ?? 0;
-        $rewardDiscount     = $booking->reward_discount ?? 0;
-
-        $subTotal   = $accommodationTotal + $facilityTotal;
-        $grandTotal = $subTotal - $promoDiscount - $rewardDiscount;
-    @endphp
-
+<div class="invoice">
+    
     <div class="header">
-        <h1>Otirasor Beach and Resort</h1>
+        <h2>Otirasor Beach and Resort</h2>
         <p>Billing Statement / Invoice</p>
     </div>
 
-    @if($booking->status !== 'Confirmed')
-        <div class="status-box">
-            STATUS: {{ strtoupper($booking->status) }} - NOT YET CONFIRMED
-        </div>
-    @endif
+    @php
+        $accTotal = (float) ($booking->accommodation_total ?? 0);
+        
+        $adults = (int) ($booking->number_of_adults ?? 0);
+        $kids = (int) ($booking->number_of_kids ?? 0);
+        $adultRate = (float) ($booking->entrance_adult_rate ?? 20);
+        $childRate = (float) ($booking->entrance_child_rate ?? 10);
+        $beachEntranceTotal = ($adults * $adultRate) + ($kids * $childRate);
 
-    <table class="details">
+        $poolAdults = (int) ($booking->pool_adults ?? 0);
+        $poolKids = (int) ($booking->pool_kids ?? 0);
+        $poolAdultRate = (float) ($booking->swimming_adult_rate ?? 70);
+        $poolChildRate = (float) ($booking->swimming_child_rate ?? 50);
+        $poolTotal = ($poolAdults * $poolAdultRate) + ($poolKids * $poolChildRate);
+
+        $subtotal = $accTotal + $beachEntranceTotal + $poolTotal;
+        $tax = $subtotal * 0.12; // 12% VAT Example
+        $discount = (float) ($booking->discount_amount ?? 0);
+        $rewardDisc = (float) ($booking->reward_discount ?? 0);
+        $netTotal = ($subtotal + $tax) - $discount - $rewardDisc;
+    @endphp
+
+    <table class="info-grid">
         <tr>
-            <td>
-                <strong>Invoice No:</strong> INV-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}<br>
-                <strong>Date Issued:</strong> {{ now()->format('F j, Y') }}<br>
-                <strong>Booking Ref:</strong> #{{ $booking->id }}
-            </td>
-            <td>
-                <strong>Billed To:</strong><br>
-                {{ $booking->guest_name }}<br>
-                {{ $booking->contact_number }}
-            </td>
-            <td>
-                <strong>Check-in:</strong> {{ \Carbon\Carbon::parse($booking->check_in)->format('M d, Y') }}<br>
-                <strong>Check-out:</strong> {{ \Carbon\Carbon::parse($booking->check_out)->format('M d, Y') }}<br>
-                <strong>Guests:</strong> {{ $booking->number_of_guests }}
-            </td>
+            <td width="50%"><span>Invoice No.:</span> <strong>INV-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</strong></td>
+            <td width="50%" style="text-align: right;"><span>Booking Ref.:</span> <strong>#{{ $booking->id }}</strong></td>
+        </tr>
+        <tr>
+            <td><span>Date Issued:</span> <strong>{{ $booking->created_at ? $booking->created_at->format('F d, Y h:i A') : now()->format('F d, Y h:i A') }}</strong></td>
+            <td style="text-align: right;"><span>Billed To:</span> <strong>{{ $booking->guest_name }} ({{ $booking->contact_number }})</strong></td>
+        </tr>
+        <tr>
+            <td><span>Check-in:</span> <strong>{{ $booking->check_in ? \Carbon\Carbon::parse($booking->check_in)->format('M d, Y') : '—' }}</strong></td>
+            <td style="text-align: right;"><span>Check-out:</span> <strong>{{ $booking->check_out ? \Carbon\Carbon::parse($booking->check_out)->format('M d, Y') : '—' }}</strong></td>
+        </tr>
+        <tr>
+            <td colspan="2"><span>Guests:</span> <strong>{{ $booking->number_of_guests }} Guests ({{ $adults }} Adults, {{ $kids }} Kids)</strong></td>
         </tr>
     </table>
 
-    <table class="items">
+    <div class="table-title">Itemized Billing Breakdown & Tax</div>
+    <table class="breakdown-table">
         <thead>
             <tr>
                 <th>Description</th>
-                <th>Amount</th>
+                <th style="text-align: right;">Amount</th>
             </tr>
         </thead>
         <tbody>
-            @if($accommodationList->isNotEmpty())
-                @foreach($accommodationList as $acc)
-                    <tr>
-                        <td>{{ $acc->name ?? 'Accommodation' }}</td>
-                        <td>PHP {{ number_format($acc->pivot->price_at_booking ?? 0, 2) }}</td>
-                    </tr>
-                @endforeach
-            @elseif(is_string($legacyAccommodation) && trim($legacyAccommodation) !== '')
+            <tr>
+                <td>Accommodation / Room ({{ $booking->accommodations ?: 'Standard' }})</td>
+                <td style="text-align: right;">PHP {{ number_format($accTotal, 2) }}</td>
+            </tr>
+            @if($beachEntranceTotal > 0)
                 <tr>
-                    <td>{{ $legacyAccommodation }}</td>
-                    <td>PHP {{ number_format($accommodationTotal, 2) }}</td>
-                </tr>
-            @else
-                <tr>
-                    <td>Accommodation</td>
-                    <td>PHP {{ number_format($accommodationTotal, 2) }}</td>
+                    <td>Beach Entrance ({{ $adults }} Adults, {{ $kids }} Kids)</td>
+                    <td style="text-align: right;">PHP {{ number_format($beachEntranceTotal, 2) }}</td>
                 </tr>
             @endif
-
-            @if($facilityTotal > 0)
+            @if($poolTotal > 0)
                 <tr>
-                    <td>Beach Entrance & Swimming Pool Facilities</td>
-                    <td>PHP {{ number_format($facilityTotal, 2) }}</td>
+                    <td>Swimming Pool Access ({{ $poolAdults }} Adults, {{ $poolKids }} Kids)</td>
+                    <td style="text-align: right;">PHP {{ number_format($poolTotal, 2) }}</td>
+                </tr>
+            @endif
+            <tr style="background: #f0f9ff; font-weight: bold;">
+                <td>Subtotal</td>
+                <td style="text-align: right;">PHP {{ number_format($subtotal, 2) }}</td>
+            </tr>
+            <tr>
+                <td>Value Added Tax (VAT 12%)</td>
+                <td style="text-align: right;">PHP {{ number_format($tax, 2) }}</td>
+            </tr>
+            @if($discount > 0)
+                <tr style="color: #16a34a;">
+                    <td>Promo Discount ({{ $booking->promo_code }})</td>
+                    <td style="text-align: right;">- PHP {{ number_format($discount, 2) }}</td>
+                </tr>
+            @endif
+            @if($rewardDisc > 0)
+                <tr style="color: #16a34a;">
+                    <td>Rewards Discount ({{ $booking->reward_points_used ?? 0 }} pts)</td>
+                    <td style="text-align: right;">- PHP {{ number_format($rewardDisc, 2) }}</td>
                 </tr>
             @endif
         </tbody>
     </table>
 
-    <table class="totals">
+    <table width="100%" style="background: #023e8a; color: white; border-radius: 8px; padding: 12px; margin-top: 15px;">
         <tr>
-            <td>Accommodation Total:</td>
-            <td>PHP {{ number_format($accommodationTotal, 2) }}</td>
-        </tr>
-        <tr>
-            <td>Facility Total:</td>
-            <td>PHP {{ number_format($facilityTotal, 2) }}</td>
-        </tr>
-
-        @if($promoDiscount > 0 || $rewardDiscount > 0)
-            <tr>
-                <td>Subtotal:</td>
-                <td>PHP {{ number_format($subTotal, 2) }}</td>
-            </tr>
-        @endif
-
-        @if($promoDiscount > 0)
-            <tr class="discount-row">
-                <td>Promo Discount @if($booking->promo_code)({{ $booking->promo_code }})@endif:</td>
-                <td>-PHP {{ number_format($promoDiscount, 2) }}</td>
-            </tr>
-        @endif
-
-        @if($rewardDiscount > 0)
-            <tr class="discount-row">
-                <td>Rewards Discount:</td>
-                <td>-PHP {{ number_format($rewardDiscount, 2) }}</td>
-            </tr>
-        @endif
-
-        <tr class="grand-total">
-            <td>Grand Total:</td>
-            <td>PHP {{ number_format($grandTotal, 2) }}</td>
+            <td style="font-size: 14px; font-weight: bold; color: white;">GRAND TOTAL</td>
+            <td style="text-align: right; font-size: 18px; font-weight: bold; color: #fbbf24;">PHP {{ number_format(max(0, $netTotal), 2) }}</td>
         </tr>
     </table>
 
-    <div class="footer">
-        This is a system-generated invoice. Please settle payment via GCash to confirm your booking.<br>
-        GCash: 09945598510 (Otirasor Beach)
+    <div class="footer-note">
+        This is a system-generated invoice for your verified reservation.<br>
+        Thank you for choosing Otirasor Beach and Resort!
     </div>
+
+</div>
 
 </body>
 </html>

@@ -21,7 +21,7 @@
         .brand-title { font-size: 18px; font-weight: 700; line-height: 1.2; }
         .brand-subtitle { font-size: 11px; opacity: 0.8; margin-top: 4px; }
         .nav-links { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-        nav a { color: white; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; transition: 0.2s ease; }
+        nav a { color: white; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; transition: 0.2s ease; position: relative; }
         nav a:hover { background: rgba(255, 255, 255, 0.13); }
         .notification-link { position: relative; }
         .notification-badge { position: absolute; top: 1px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; background: #e63946; color: white; border-radius: 999px; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; line-height: 1; }
@@ -33,7 +33,6 @@
         .welcome h1 { color: #023e8a; font-size: 27px; line-height: 1.3; margin-bottom: 8px; }
         .welcome p { color: #687887; font-size: 14px; line-height: 1.6; }
 
-        /* 3 Columns fixed layout */
         .live-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 30px; }
         
         .stat-card { background: white; border: 1px solid #e3eaf1; border-radius: 14px; padding: 20px; text-align: center; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.045); text-decoration: none; display: block; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; cursor: pointer; }
@@ -55,7 +54,6 @@
         .card-content p { color: #71808e; font-size: 13px; line-height: 1.5; }
         .card-arrow { color: #0077b6; font-size: 21px; font-weight: 700; flex-shrink: 0; }
 
-        /* UNIFIED OTIRASOR CARD THEME */
         .main-card {
             background: #ffffff !important;
             border: 1px solid #D6E5F5 !important;
@@ -115,6 +113,10 @@
 
 <body>
 
+@php
+    $unreadChatsCount = \App\Models\Message::where('sender_type', 'customer')->where('is_read', false)->count();
+@endphp
+
 <nav>
     <div class="brand">
         <div class="brand-logo">
@@ -128,6 +130,12 @@
 
     <div class="nav-links">
         <a href="{{ route('admin.dashboard') }}">🏠 Dashboard</a>
+        <a href="{{ route('admin.chat.index') }}" style="position: relative;">
+            💬 Live Chat
+            @if($unreadChatsCount > 0)
+                <span class="notification-badge" style="background: #e63946;">{{ $unreadChatsCount }}</span>
+            @endif
+        </a>
         <a href="/admin/bookings" style="position: relative; display: inline-flex; align-items: center;">
             📋 Bookings
             @if(($pendingBookings ?? 0) > 0)
@@ -189,6 +197,19 @@
         </div>
 
         <div class="main-grid">
+            <!-- LIVE SUPPORT CHAT CARD FOR ADMIN -->
+            <a href="{{ route('admin.chat.index') }}" class="main-card" style="border: 2px solid #0284c7; background: #f0f9ff; position: relative;">
+                <div class="card-icon" style="background: #e0f2fe;">💬</div>
+                <div class="card-content">
+                    <h3>Live Support Chat</h3>
+                    <p>Chat directly with resort guests and reply to booking inquiries in real-time.</p>
+                </div>
+                <div class="card-arrow" style="color: #0284c7;">→</div>
+                @if($unreadChatsCount > 0)
+                    <span style="position: absolute; top: 15px; right: 15px; background: #e63946; color: white; font-size: 11px; font-weight: bold; padding: 3px 9px; border-radius: 10px;">{{ $unreadChatsCount }} New</span>
+                @endif
+            </a>
+
             <a href="/admin/room-status" class="main-card">
                 <div class="card-icon">🏨</div>
                 <div class="card-content">
@@ -396,7 +417,6 @@
                 }
             });
 
-        // DITO ANG TAMANG LISTENER
         window.Echo.private('admin.dashboard')
             .listen('.stats.updated', (e) => {
                 console.log('Dashboard Stats Updated:', e.stats);
@@ -414,6 +434,43 @@
                     document.getElementById('total-guests').textContent = e.stats.totalGuests;
                 }
             });
+    });
+</script>
+
+{{-- 🚀 SMART LIVE AUTO-SYNC SCRIPT FOR ADMIN DASHBOARD (Every 3 seconds) --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        setInterval(function () {
+            fetch(window.location.href, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(html, 'text/html');
+
+                const newStats = newDoc.querySelector('.live-stats-grid');
+                const currentStats = document.querySelector('.live-stats-grid');
+                if (newStats && currentStats && newStats.innerHTML !== currentStats.innerHTML) {
+                    currentStats.innerHTML = newStats.innerHTML;
+                }
+
+                const newRecent = newDoc.querySelector('.recent-card');
+                const currentRecent = document.querySelector('.recent-card');
+                if (newRecent && currentRecent && newRecent.innerHTML !== currentRecent.innerHTML) {
+                    currentRecent.innerHTML = newRecent.innerHTML;
+                }
+
+                const newNav = newDoc.querySelector('.nav-links');
+                const currentNav = document.querySelector('.nav-links');
+                if (newNav && currentNav && newNav.innerHTML !== currentNav.innerHTML) {
+                    currentNav.innerHTML = newNav.innerHTML;
+                }
+            })
+            .catch(err => console.log('Admin Dashboard live sync error:', err));
+        }, 3000); // 3 seconds
     });
 </script>
 

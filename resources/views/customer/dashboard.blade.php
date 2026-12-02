@@ -11,7 +11,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-    {{-- Load Vite and Echo for Real-Time --}}
     @vite(['resources/js/app.js'])
 
     <style>
@@ -193,7 +192,7 @@
         /* QUICK ACTIONS & LATEST BOOKING GRID */
         .main-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1.2fr 0.8fr;
             gap: 25px;
             margin-bottom: 30px;
         }
@@ -212,23 +211,45 @@
             margin-bottom: 15px;
             border-bottom: 1px solid #edf1f5;
             padding-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .booking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
         .booking-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 0;
+            padding: 12px 14px;
+            border: 1px solid #eef4f8;
+            border-radius: 12px;
+            background: #fbfdff;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s ease;
         }
 
-        .booking-info h4 { color: #1f2937; font-size: 15px; margin-bottom: 5px; }
-        .booking-info p { color: var(--muted); font-size: 13px; }
+        .booking-item:hover {
+            background: #f0f7fc;
+            border-color: #bcdbe8;
+            transform: translateX(4px);
+        }
+
+        .booking-info h4 { color: #1f2937; font-size: 14px; margin-bottom: 3px; }
+        .booking-info p { color: var(--muted); font-size: 12px; }
 
         .status {
-            padding: 5px 12px;
+            padding: 4px 10px;
             border-radius: 20px;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
+            text-transform: uppercase;
         }
         .status-pending { background: #fff4d8; color: #a36a00; }
         .status-confirmed { background: #e6f7ef; color: #147a4b; }
@@ -238,26 +259,38 @@
         .quick-actions {
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 12px;
         }
 
         .action-btn {
-            display: block;
-            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px;
             background: linear-gradient(135deg, var(--primary), var(--primary-light));
             color: white;
             text-decoration: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-weight: 700;
             text-align: center;
             transition: 0.3s;
             box-shadow: 0 4px 15px rgba(0, 119, 182, 0.25);
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
         }
         .action-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 119, 182, 0.35); }
         .action-btn.orange { background: linear-gradient(135deg, #f59e0b, #fbbf24); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25); }
+        .action-btn.green { background: linear-gradient(135deg, #10b981, #34d399); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25); }
 
-        /* SETTINGS TABS */
-        .settings-section { margin-top: 40px; }
+        /* SETTINGS TABS (HIDDEN BY DEFAULT) */
+        .settings-section {
+            margin-top: 40px;
+            display: none;
+            animation: fadeIn .3s ease;
+        }
         
         .tabs {
             display: flex;
@@ -379,7 +412,7 @@
 </head>
 <body>
 
-<!-- NAVIGATION -->
+<!-- NAVIGATION (CLEANED) -->
 <nav>
     <div class="nav-brand">
         <img src="{{ asset('images/otirasor-logo.png') }}" alt="Logo">
@@ -389,8 +422,6 @@
     <div class="nav-links">
         <a href="/">Home</a>
         <a href="/dashboard" style="font-weight: 800;">Dashboard</a>
-        <a href="/accommodations">Book Now</a>
-        <a href="/my-bookings">My Bookings</a>
         <a href="/my-requests">My Requests</a>
         
         <!-- NOTIFICATION BELL -->
@@ -437,14 +468,14 @@
             </div>
         </div>
         <div>
-            <a href="#settings" class="btn gray" style="text-decoration: none; font-size: 13px;">⚙ Edit Profile</a>
+            <!-- TOGGLE EDIT PROFILE BUTTON -->
+            <button type="button" onclick="toggleSettingsSection()" class="btn gray" style="font-size: 13px; cursor: pointer;">⚙ Edit Profile</button>
         </div>
     </div>
 
     @php
         $user = Auth::user();
         
-        // Kunin lahat ng bookings kasama ang accommodations relationship
         $userBookings = App\Models\Booking::with('accommodations')
             ->where('user_id', $user->id)
             ->orderBy('created_at', 'desc')
@@ -452,9 +483,9 @@
         
         $totalBookings = $userBookings->count();
         $confirmedBookings = $userBookings->where('status', 'Confirmed')->count();
-        $latestBooking = $userBookings->first(); // Pinakabago na agad
         
-        // Get average rating and total reviews for the Resort
+        $recentBookings = $userBookings->take(5);
+        
         $averageRating = App\Models\Review::avg('rating') ?? 0;
         $totalReviews = App\Models\Review::count();
     @endphp
@@ -479,7 +510,7 @@
             </div>
         </a>
 
-        <!-- Reward Points Card (Hindi clickable, info lang) -->
+        <!-- Reward Points Card -->
         <div class="stat-card">
             <div class="icon">⭐</div>
             <h3>Reward Points</h3>
@@ -501,56 +532,69 @@
         </a>
     </div>
 
-    <!-- LATEST BOOKING & QUICK ACTIONS -->
+    <!-- RECENT BOOKINGS (LAST 5) & QUICK ACTIONS GRID -->
     <div class="main-grid">
-        <!-- Latest Booking Status -->
+        <!-- Recent Bookings (Last 5) -->
         <div class="card">
-            <h2>📌 Latest Booking Status</h2>
-            @if($latestBooking)
-                <div class="booking-item">
-                    <div class="booking-info">
-                        <h4>Booking #{{ $latestBooking->id }}</h4>
-                        <p>
-                            @php
-                                // Direkta nang gamitin ang accessor (string na ang ibinabalik nito)
-                                $accNames = $latestBooking->accommodations;
-                            @endphp
-                            @if($accNames)
-                                {{ $accNames }}
-                            @else
-                                <em style="color: #9ca3af;">No accommodation details</em>
-                            @endif
-                        </p>
-                    </div>
-                    <div>
-                        @if($latestBooking->status === 'Pending')
-                            <span class="status status-pending">Pending</span>
-                        @elseif($latestBooking->status === 'Confirmed')
-                            <span class="status status-confirmed">Confirmed</span>
-                        @elseif($latestBooking->status === 'Rejected')
-                            <span class="status status-rejected">Rejected</span>
-                        @else
-                            <span class="status status-cancelled">{{ $latestBooking->status }}</span>
-                        @endif
-                    </div>
+            <h2>
+                📌 Recent Bookings
+                <a href="/my-bookings" style="font-size: 12px; color: var(--primary); text-decoration: none; font-weight: 600;">View All →</a>
+            </h2>
+            
+            @if($recentBookings->count() > 0)
+                <div class="booking-list">
+                    @foreach($recentBookings as $booking)
+                        <a href="/my-bookings?booking_id={{ $booking->id }}" class="booking-item">
+                            <div class="booking-info">
+                                <h4>Booking #{{ $booking->id }}</h4>
+                                <p>
+                                    @php
+                                        $accNames = $booking->accommodations;
+                                    @endphp
+                                    @if($accNames)
+                                        {{ $accNames }}
+                                    @else
+                                        <em style="color: #9ca3af;">No accommodation details</em>
+                                    @endif
+                                </p>
+                            </div>
+                            <div>
+                                @if($booking->status === 'Pending')
+                                    <span class="status status-pending">Pending</span>
+                                @elseif($booking->status === 'Confirmed')
+                                    <span class="status status-confirmed">Confirmed</span>
+                                @elseif($booking->status === 'Rejected')
+                                    <span class="status status-rejected">Rejected</span>
+                                @else
+                                    <span class="status status-cancelled">{{ $booking->status }}</span>
+                                @endif
+                            </div>
+                        </a>
+                    @endforeach
                 </div>
             @else
                 <p style="color: var(--muted); font-size: 14px;">You haven't made any bookings yet. <a href="/accommodations" style="color: var(--primary); font-weight: bold; text-decoration: none;">Book your first stay!</a></p>
             @endif
         </div>
 
-        <!-- Quick Actions -->
+        <!-- Quick Actions (Professional Live Chat Support Button Added) -->
         <div class="card">
             <h2>⚡ Quick Actions</h2>
             <div class="quick-actions">
                 <a href="/accommodations" class="action-btn">🏖️ Book Now</a>
                 <a href="/my-bookings" class="action-btn orange">📋 View All My Bookings</a>
+                
+                <!-- 💬 PROFESSIONAL LIVE CHAT SUPPORT BUTTON -->
+                <button type="button" onclick="if(typeof toggleCustomerChat === 'function'){ toggleCustomerChat(); } else { window.location.href='/contact'; }" class="action-btn green">
+                    💬 Live Chat Support
+                </button>
+
                 <a href="/reviews" class="action-btn" style="background: linear-gradient(135deg, #64748b, #94a3b8); box-shadow: 0 4px 15px rgba(100, 116, 139, 0.25);">⭐ View Reviews</a>
             </div>
         </div>
     </div>
 
-    <!-- SETTINGS SECTION (Tabs) -->
+    <!-- SETTINGS SECTION (Toggles on Edit Profile Click) -->
     <div class="settings-section" id="settings">
         <div class="tabs" role="tablist">
             <button type="button" class="tab-btn active" data-tab="profile" role="tab">👤 Profile</button>
@@ -695,7 +739,18 @@
 
 {{-- SCRIPTS --}}
 <script>
-    // Tabs Logic
+    function toggleSettingsSection() {
+        const settings = document.getElementById('settings');
+        if (!settings) return;
+
+        if (settings.style.display === 'block') {
+            settings.style.display = 'none';
+        } else {
+            settings.style.display = 'block';
+            settings.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const tabs = document.querySelectorAll('.tab-btn');
         const panels = document.querySelectorAll('.panel');
@@ -715,12 +770,14 @@
             tab.addEventListener('click', () => show(tab.dataset.tab));
         });
 
-        // Auto-open tab if there's a session flash
-        @if(session('tab'))
-            show('{{ session('tab') }}');
+        @if(session('tab') || $errors->any())
+            const settings = document.getElementById('settings');
+            if (settings) settings.style.display = 'block';
+            @if(session('tab'))
+                show('{{ session('tab') }}');
+            @endif
         @endif
 
-        // Avatar Preview Logic
         const avatarInput = document.getElementById('avatarInput');
         const avatarPreview = document.getElementById('avatarPreview');
         const avatarInitial = document.getElementById('avatarInitial');
@@ -752,7 +809,6 @@
             });
         }
 
-        // Real-time Notification Listener
         if (window.Echo) {
             const userId = {{ auth()->id() }};
             const badge = document.getElementById('customer-notification-badge');
@@ -778,6 +834,9 @@
         }
     });
 </script>
+
+{{-- 💬 FLOATING REAL-TIME CUSTOMER LIVE CHAT WIDGET --}}
+<x-chat-widget />
 
 </body>
 </html>
