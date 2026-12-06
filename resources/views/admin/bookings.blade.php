@@ -29,13 +29,13 @@
         .logout-btn { background: none; border: none; color: #374151; padding: 9px 13px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; transition: 0.2s; }
         .logout-btn:hover { background: #fff1f2; color: #c62828; }
         
-        .container { max-width: 1200px; margin: 35px auto; padding: 0 20px 40px; }
+        .container { max-width: 1240px; margin: 35px auto; padding: 0 20px 40px; }
         
         .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 18px; flex-wrap: wrap; }
         .page-header-left h1 { color: #023e8a; font-size: 30px; margin-bottom: 7px; font-family: 'Montserrat', sans-serif; }
         .page-header-left p { color: #6b7280; font-size: 14px; }
         .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-        .back-btn, .export-csv-btn, .export-pdf-btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; transition: 0.2s; text-decoration: none; }
+        .back-btn, .export-csv-btn, .export-pdf-btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 99px; font-weight: 600; font-size: 14px; transition: 0.2s; text-decoration: none; }
         .back-btn { background: #ffffff; color: #0077b6; border: 1px solid #dbeafe; }
         .back-btn:hover { background: #eff6ff; }
         .export-csv-btn { background: #10b981; color: white; }
@@ -48,6 +48,7 @@
         .filter-btn:hover { background: #f8fafc; border-color: #bfdbfe; color: #023e8a; }
         .filter-btn.active { background: #023e8a; color: #ffffff; border-color: #023e8a; }
         .pending-filter.active { background: #856404; }
+        .resubmission-filter.active { background: #d97706; color: white; }
         .confirmed-filter.active { background: #2e7d32; }
         .checkedin-filter.active { background: #084298; }
         .rejected-filter.active { background: #c62828; }
@@ -57,7 +58,6 @@
         .refundpending-filter.active { background: #ea580c; }
         .pendingcancellation-filter.active { background: #d97706; }
 
-        /* ✅ Filter Badges */
         .filter-badge {
             display: inline-flex;
             align-items: center;
@@ -80,20 +80,49 @@
         .booking-search input { width: 100%; min-width: 0; padding: 4px 0; border: none; outline: none; background: transparent; color: #183b60; font-family: 'Poppins', sans-serif; font-size: 15px; }
         .search-count { margin: 0 0 14px; color: #718096; font-size: 13px; }
 
-        .bookings-table-container { background: #ffffff; border-radius: 12px; border: 1px solid #e5e7eb; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 20px; }
-        .bookings-table-header { display: grid; grid-template-columns: 1.2fr 1.5fr 2fr 1fr 1fr 1.5fr 1.5fr; background: #f8fafc; padding: 15px 20px; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; border-bottom: 1px solid #e5e7eb; }
+        .bookings-table-container { 
+            background: #ffffff; 
+            border-radius: 12px; 
+            border: 1px solid #e5e7eb; 
+            overflow-x: auto; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); 
+            margin-bottom: 20px; 
+        }
+
+        .bookings-table-header { 
+            display: grid; 
+            grid-template-columns: 1.8fr 2.2fr 2fr 0.8fr 1.2fr 1.6fr 1.2fr; 
+            min-width: 1080px;
+            background: #f8fafc; 
+            padding: 15px 20px; 
+            font-size: 11px; 
+            font-weight: 700; 
+            color: #64748b; 
+            text-transform: uppercase; 
+            border-bottom: 1px solid #e5e7eb; 
+        }
         
         .booking { display: contents; }
         
-        .booking-summary { display: grid; grid-template-columns: 1.2fr 1.5fr 2fr 1fr 1fr 1.5fr 1.5fr; padding: 20px; border-bottom: 1px solid #f1f5f9; align-items: center; transition: 0.2s; cursor: pointer; }
+        .booking-summary { 
+            display: grid; 
+            grid-template-columns: 1.8fr 2.2fr 2fr 0.8fr 1.2fr 1.6fr 1.2fr; 
+            min-width: 1080px;
+            padding: 20px; 
+            border-bottom: 1px solid #f1f5f9; 
+            align-items: center; 
+            transition: 0.2s; 
+            cursor: pointer; 
+        }
         .booking-summary:hover { background: #fafcff; }
         
-        .guest-info h2 { color: #023e8a; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .guest-info { padding-right: 15px; overflow-wrap: break-word; }
+        .guest-info h2 { color: #023e8a; font-size: 15px; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
         .booking-id { color: #9ca3af; font-size: 12px; font-weight: 600; }
         
-        .summary-item { display: flex; flex-direction: column; }
+        .summary-item { display: flex; flex-direction: column; padding-right: 12px; overflow-wrap: break-word; }
         .summary-label { display: none; }
-        .summary-value { color: #1e293b; font-size: 13px; font-weight: 600; }
+        .summary-value { color: #1e293b; font-size: 13px; font-weight: 600; line-height: 1.3; }
         .summary-total { color: #0077b6; font-size: 14px; font-weight: 800; }
         
         .summary-status { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
@@ -109,37 +138,62 @@
         .no-show { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
         .refund-pending { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
         .pending-cancellation { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .needs-resubmission { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
 
         .booking-click-hint { display: inline-flex; align-items: center; justify-content: center; padding: 8px 15px; border: 1px solid #dbeafe; border-radius: 8px; color: #0077b6; font-size: 12px; font-weight: 600; background: #ffffff; }
         .booking-click-hint:hover { background: #eff6ff; }
         .booking-click-hint span { display: none; }
 
-        .booking-details { position: fixed; top: 0; right: -100%; width: 100%; max-width: 650px; height: 100vh; background: #ffffff; z-index: 9999; box-shadow: -5px 0 25px rgba(0,0,0,0.1); transition: right 0.3s ease-in-out; overflow-y: auto; padding: 30px; border-left: 1px solid #e5e7eb; }
-        .booking.open .booking-details { right: 0; }
+        /* 🏛️ CENTERED LARGE POPUP MODAL FOR RESERVATION DETAILS (SA GITNA AT MALAKI) */
+        .booking-details { 
+            position: fixed; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%) scale(0.95); 
+            width: 92%; 
+            max-width: 880px; 
+            max-height: 90vh; 
+            background: #ffffff; 
+            z-index: 9999; 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3); 
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+            overflow-y: auto; 
+            padding: 35px; 
+            border-radius: 20px;
+            opacity: 0;
+            visibility: hidden;
+            border: 1px solid #cbd5e1;
+        }
+
+        .booking.open .booking-details { 
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
         
-        .drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9998; opacity: 0; visibility: hidden; transition: 0.3s; backdrop-filter: blur(2px); }
+        .drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9998; opacity: 0; visibility: hidden; transition: 0.3s; backdrop-filter: blur(4px); }
         .booking.open .drawer-overlay { opacity: 1; visibility: visible; }
 
-        .drawer-close-btn { position: absolute; top: 20px; right: 20px; background: #f1f5f9; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #64748b; transition: 0.2s; z-index: 10000; }
-        .drawer-close-btn:hover { background: #e2e8f0; color: #1e293b; }
+        .drawer-close-btn { position: absolute; top: 20px; right: 20px; background: #f1f5f9; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #64748b; transition: 0.2s; z-index: 10000; font-weight: bold; }
+        .drawer-close-btn:hover { background: #fee2e2; color: #ef4444; }
         
         .drawer-header { margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #f1f5f9; }
-        .drawer-header h2 { color: #023e8a; font-size: 22px; font-family: 'Montserrat', sans-serif; }
+        .drawer-header h2 { color: #023e8a; font-size: 24px; font-family: 'Montserrat', sans-serif; }
         .drawer-header p { color: #64748b; font-size: 14px; margin-top: 5px; }
 
-        .detail-section { margin-bottom: 20px; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .detail-section h3 { grid-column: 1 / -1; color: #023e8a; font-size: 15px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #cbd5e1; display: flex; align-items: center; gap: 8px; }
+        .detail-section { margin-bottom: 20px; padding: 22px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .detail-section h3 { grid-column: 1 / -1; color: #023e8a; font-size: 16px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #cbd5e1; display: flex; align-items: center; gap: 8px; }
         .detail-row { display: flex; flex-direction: column; gap: 4px; padding: 5px 0; }
         .detail-row strong { color: #64748b; font-size: 12px; font-weight: 600; }
         .detail-row span { color: #1e293b; font-size: 14px; font-weight: 600; }
         .single-column { grid-template-columns: 1fr; }
 
-        .accommodation-total, .facility-total, .grand-total { margin-top: 15px; padding: 15px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .accommodation-total, .facility-total, .grand-total { margin-top: 15px; padding: 16px 20px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
         .accommodation-total-label, .facility-total-label, .grand-total-label { font-weight: 700; color: #475569; font-size: 13px; text-transform: uppercase; }
-        .accommodation-total-value, .facility-total-value { font-size: 16px; font-weight: 800; color: #334155; }
+        .accommodation-total-value, .facility-total-value { font-size: 17px; font-weight: 800; color: #334155; }
         .grand-total { background: #ecfdf5; border-color: #a7f3d0; }
         .grand-total-label { color: #065f46; }
-        .grand-total-value { font-size: 22px; color: #059669; }
+        .grand-total-value { font-size: 24px; color: #059669; }
 
         .payment-status { display: inline-block; font-weight: bold; padding: 4px 10px; border-radius: 20px; font-size: 11px; }
         .payment-for-verification { background: #fff3cd; color: #856404; }
@@ -147,9 +201,44 @@
         .payment-rejected { background: #f8d7da; color: #721c24; }
         .payment-not-applicable { background: #e2e3e5; color: #383d41; }
 
+        .proof-preview {
+            display: block;
+            max-width: 280px;
+            max-height: 220px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            margin-top: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        .proof-preview:hover {
+            transform: scale(1.03);
+        }
+
+        .view-proof-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .view-proof-btn:hover {
+            background: #bae6fd;
+        }
+
         .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
         .actions form { display: inline; }
-        .approve-btn, .approve-cancellation-btn, .approve-refund-btn, .reject-btn, .reject-cancellation-btn, .reject-refund-btn, .verify-payment-btn, .reject-payment-btn, .reopen-payment-btn, .confirm-reject-btn, .cancel-reject-btn, .checkin-btn, .checkout-btn, .complete-btn, .noshow-btn, .mark-cleaned-btn, .undo-verify-btn { padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: white; border: none; font-family: 'Poppins', sans-serif; }
+        .approve-btn, .approve-cancellation-btn, .approve-refund-btn, .reject-btn, .reject-cancellation-btn, .reject-refund-btn, .verify-payment-btn, .reject-payment-btn, .reopen-payment-btn, .confirm-reject-btn, .cancel-reject-btn, .checkin-btn, .checkout-btn, .complete-btn, .noshow-btn, .mark-cleaned-btn, .undo-verify-btn, .reject-senior-btn { padding: 12px 22px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: white; border: none; font-family: 'Poppins', sans-serif; }
         .approve-btn, .approve-cancellation-btn, .checkin-btn, .complete-btn, .approve-refund-btn { background: #10b981; }
         .approve-btn:hover, .approve-cancellation-btn:hover, .checkin-btn:hover, .complete-btn:hover, .approve-refund-btn:hover { background: #059669; }
         .reject-btn, .reject-cancellation-btn, .reject-refund-btn, .confirm-reject-btn { background: #ef4444; }
@@ -158,14 +247,22 @@
         .verify-payment-btn:hover, .checkout-btn:hover { background: #2563eb; }
         .mark-cleaned-btn { background: #8b5cf6; }
         .mark-cleaned-btn:hover { background: #7c3aed; }
-        .reject-payment-btn, .noshow-btn { background: #f97316; }
-        .reject-payment-btn:hover, .noshow-btn:hover { background: #ea580c; }
+        .reject-payment-btn, .noshow-btn, .reject-senior-btn { background: #f97316; }
+        .reject-payment-btn:hover, .noshow-btn:hover, .reject-senior-btn:hover { background: #ea580c; }
+        .reject-senior-btn { padding: 8px 14px; font-size: 12px; }
         .reopen-payment-btn { background: #eab308; color: #1f2937; }
         .reopen-payment-btn:hover { background: #ca8a04; }
         .undo-verify-btn { background: #f59e0b; color: #1f2937; }
         .undo-verify-btn:hover { background: #d97706; }
         .cancel-reject-btn { background: #64748b; margin-left: 8px; }
         .cancel-reject-btn:hover { background: #475569; }
+
+        .proof-badge { display: inline-block; font-weight: 700; padding: 3px 10px; border-radius: 20px; font-size: 11px; margin-left: 6px; }
+        .proof-badge-rejected { background: #f8d7da; color: #721c24; }
+        .proof-badge-resubmitted { background: #cfe2ff; color: #084298; }
+        .senior-reject-reason { margin-top: 8px; padding: 10px 12px; background: #fff1f2; border: 1px solid #fecaca; border-radius: 8px; color: #991b1b; font-size: 13px; }
+        .senior-reject-form textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 13px; margin: 8px 0; }
+        .proof-issue-note { align-self: center; color: #b45309; font-size: 12px; font-weight: 600; }
 
         .empty { background: white; padding: 50px 30px; border-radius: 16px; text-align: center; border: 1px dashed #cbd5e1; }
         .empty h2 { color: #334155; margin-bottom: 8px; }
@@ -183,58 +280,156 @@
         .receipt-info { margin-top: 15px; padding: 20px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; }
         .receipt-info h3 { color: #166534; margin-bottom: 12px; }
         .receipt-number { display: inline-block; background: #dcfce7; color: #14532d; font-weight: 800; padding: 6px 12px; border-radius: 20px; letter-spacing: 1px; }
-        
-        .rejection-reason { background: #fff1f2; border-left: 4px solid #e11d48; padding: 15px; margin-top: 15px; border-radius: 8px; }
-        .rejection-reason strong { color: #be123c; }
-        .rejection-form { margin-top: 15px; }
-        .rejection-form textarea { width: 100%; min-height: 100px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 14px; resize: vertical; margin-bottom: 10px; }
-        .rejection-form textarea:focus { outline: none; border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1); }
 
-        .payment-rejection-form { display: block; margin-top: 15px; padding: 15px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; }
-        .payment-rejection-form label { display: block; font-weight: bold; margin-bottom: 8px; color: #c2410c; }
-        .payment-rejection-form textarea { width: 100%; max-width: 600px; min-height: 90px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 14px; resize: vertical; margin-bottom: 10px; }
-        .payment-rejection-form textarea:focus { outline: none; border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1); }
-        .payment-rejection-form small { display: block; color: #64748b; margin-bottom: 10px; }
-        .payment-rejection-reason { background: #fff7ed; border-left: 4px solid #ea580c; padding: 12px 15px; margin-top: 15px; border-radius: 5px; }
-        .payment-rejection-reason strong { color: #ea580c; }
+        /* 🔔 3-MINUTE FLOATING TOAST NOTIFICATION CARD CONTAINER */
+        #floating-toast-container {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 380px;
+            width: 90%;
+            pointer-events: none;
+        }
 
-        .cancellation-request { margin-top: 20px; padding: 20px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; }
-        .cancellation-request h3 { color: #b45309; margin-bottom: 10px; }
-        
-        .refund-section { margin-top: 20px; padding: 20px; border-radius: 10px; }
-        .refund-section.pending-refund { background: #fef2f2; border: 1px solid #fecaca; }
-        .refund-section.approved-refund { background: #ecfdf3; border: 1px solid #bbf7d0; }
-        .refund-section.rejected-refund { background: #f8d7da; border: 1px solid #f5c6cb; }
-        .refund-section h3 { margin-bottom: 15px; font-size: 16px; font-family: 'Montserrat', sans-serif; }
-        
-        .refund-forms-wrapper { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px; }
-        .refund-form-box { flex: 1; min-width: 250px; padding: 15px; background: white; border-radius: 8px; border: 1px solid #e5e7eb; }
-        .refund-form-box input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-bottom: 10px; font-family: 'Poppins', sans-serif; font-size: 13px; }
+        .toast-card-3min {
+            pointer-events: auto;
+            background: #ffffff;
+            border-left: 6px solid #0077b6;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 12px 35px rgba(0, 119, 182, 0.25);
+            border-top: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
 
-        .facility-details { margin-top: 15px; padding: 20px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; }
-        .facility-details h3 { color: #475569; margin-bottom: 12px; font-size: 15px; font-family: 'Montserrat', sans-serif; }
-        .facility-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 8px 0; border-bottom: 1px dashed #cbd5e1; }
-        .facility-row:last-child { border-bottom: none; }
-        .facility-row-label { font-weight: 600; color: #64748b; font-size: 13px; }
-        .facility-row-value { font-weight: 700; color: #334155; text-align: right; font-size: 14px; }
-        .facility-not-selected { margin-top: 15px; padding: 15px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; color: #64748b; font-size: 14px; text-align: center; font-style: italic; }
-        .gcash-proof { margin-top: 15px; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
-        .gcash-proof img { max-width: 100%; border-radius: 8px; margin-bottom: 15px; cursor: pointer; border: 1px solid #cbd5e1; }
-        .view-proof-btn { background: #0ea5e9; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+        .toast-card-3min:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(0, 119, 182, 0.35);
+        }
 
-        @media (max-width: 1024px) {
+        .toast-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .toast-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            color: #023e8a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toast-close-btn {
+            background: #f1f5f9;
+            border: none;
+            color: #64748b;
+            font-weight: bold;
+            font-size: 14px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toast-body {
+            font-size: 13px;
+            color: #1e293b;
+            line-height: 1.45;
+        }
+
+        .toast-guest-name {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .toast-action {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0077b6;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .toast-timer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: #0077b6;
+            border-bottom-left-radius: 16px;
+            width: 100%;
+            animation: shrinkBar 180s linear forwards;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes shrinkBar {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+
+        /* RESPONSIVE MOBILE FIX FOR ADMIN NAVBAR & LAYOUT */
+        @media (max-width: 850px) {
+            nav {
+                padding: 12px 15px;
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+            .nav-brand {
+                justify-content: center;
+            }
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 8px 10px;
+            }
+            nav a, .logout-btn {
+                font-size: 12px;
+                padding: 6px 12px;
+                background: #f1f5f9;
+                border-radius: 20px;
+            }
             .bookings-table-header { display: none; }
-            .booking-summary { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; }
+            .booking-summary { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; min-width: 100%; }
             .summary-item { width: 100%; border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px; }
             .summary-label { display: block; font-size: 11px; color: #64748b; margin-bottom: 4px; }
             .summary-status { flex-direction: row; flex-wrap: wrap; }
             .booking-click-hint { width: 100%; text-align: center; }
             .detail-section { grid-template-columns: 1fr; }
+            .booking-details { width: 95%; max-width: 100%; padding: 20px; }
+            #floating-toast-container { right: 5vw; left: 5vw; width: 90vw; }
         }
     </style>
 </head>
 
 <body>
+
+<!-- 🔔 FLOATING TOAST CARDS CONTAINER (BOTTOM RIGHT) -->
+<div id="floating-toast-container"></div>
 
 <nav>
     <div class="nav-brand">
@@ -247,9 +442,12 @@
 
     <div class="nav-links">
         <a href="/admin/dashboard">🏠 Dashboard</a>
+        <a href="{{ route('admin.chat.index') }}">💬 Live Chat</a>
         <a href="/admin/bookings">
             📋 Bookings
-            {{-- ✅ WALANG BADGE DITO --}}
+            @if(auth()->user()->unreadNotifications->count() > 0)
+                <span class="notification-badge">{{ auth()->user()->unreadNotifications->count() }}</span>
+            @endif
         </a>
         <a href="/admin/notifications">
             🔔 Notifications
@@ -265,10 +463,17 @@
 </nav>
 
 @php
-    // ✅ COUNT QUERIES PARA SA BADGES SA FILTERS
     $countPending = \App\Models\Booking::where('status', 'Pending')->count();
     $countPendingCancel = \App\Models\Booking::where('status', 'Pending Cancellation')->count();
     $countRefundPending = \App\Models\Booking::where('refund_status', 'Pending')->count();
+    
+    // ✅ COUNT FOR BOOKINGS THAT NEED PROOF RESUBMISSION
+    $countResubmissionNeeded = \App\Models\Booking::where('status', 'Pending')
+        ->where(function ($q) {
+            $q->where('payment_status', 'Rejected')
+              ->orWhere('senior_pwd_status', 'Rejected')
+              ->orWhereJsonContains('senior_pwd_others', ['status' => 'Rejected']);
+        })->count();
 @endphp
 
 <div class="container">
@@ -280,6 +485,8 @@
                     📅 {{ date('F', mktime(0, 0, 0, $month, 1)) }} Bookings
                 @elseif($filter == 'pending')
                     ⏳ Pending Bookings
+                @elseif($filter == 'resubmission_needed')
+                    ⚠️ Bookings Needing Proof Resubmission
                 @elseif($filter == 'confirmed')
                     ✅ Confirmed Bookings
                 @elseif($filter == 'checked_in')
@@ -317,6 +524,14 @@
             ⏳ Pending
             @if($countPending > 0)
                 <span class="filter-badge bg-pending">{{ $countPending }}</span>
+            @endif
+        </a>
+
+        <!-- ⚠️ NEW FILTER BUTTON: NEEDS RESUBMISSION (WITH BADGE) -->
+        <a href="/admin/bookings?filter=resubmission_needed" class="filter-btn resubmission-filter {{ $filter == 'resubmission_needed' ? 'active' : '' }}">
+            ⚠️ Needs Resubmission
+            @if($countResubmissionNeeded > 0)
+                <span class="filter-badge bg-pending-cancel">{{ $countResubmissionNeeded }}</span>
             @endif
         </a>
         
@@ -381,19 +596,9 @@
         @foreach($bookings as $booking)
 
             @php
-                // ✅ Iisang computation — pareho sa Customer View (Booking::computeBreakdown)
-                $breakdown = $booking->breakdown;
-
                 $accommodationTotal = (float) ($booking->accommodation_total ?? 0);
                 $facilityTotal = (float) ($booking->facility_total ?? 0);
-                $subtotal = $breakdown['subtotal'] ?? ($accommodationTotal + $facilityTotal);
 
-                $grandTotal = $breakdown['total'] ?? 0;
-                $seniorDisc = $breakdown['senior_benefit'] ?? 0;
-                $discount = (float) ($booking->discount_amount ?? 0);
-                $rewardDiscount = (float) ($booking->reward_discount ?? 0);
-
-                // Para sa facility breakdown display
                 $entranceAdultRate = (float) ($booking->entrance_adult_rate ?? 20);
                 $entranceChildRate = (float) ($booking->entrance_child_rate ?? 10);
                 $swimmingAdultRate = (float) ($booking->swimming_adult_rate ?? 70);
@@ -406,6 +611,21 @@
 
                 $entranceTotal = ($entranceAdults * $entranceAdultRate) + ($entranceKids * $entranceChildRate);
                 $poolTotal = ($poolAdults * $swimmingAdultRate) + ($poolKids * $swimmingChildRate);
+
+                // ✅ IISANG COMPUTATION — galing sa Booking model (VAT + Senior/PWD + Promo + Rewards)
+                $breakdown = $booking->breakdown;
+                $subtotal = $breakdown['subtotal'];
+                $seniorDisc = $breakdown['senior_benefit'];
+                $discount = (float) ($booking->discount_amount ?? 0);
+                $rewardDiscount = (float) ($booking->reward_discount ?? 0);
+                $grandTotal = $breakdown['total'];
+
+                // ✅ PROOF ISSUES (GCash + Senior/PWD IDs na na-reject)
+                $paymentRejected = $booking->payment_status === 'Rejected';
+                $rejectedSeniorCount = collect($booking->senior_entries ?? [])
+                    ->filter(fn($e) => ($e['status'] ?? null) === 'Rejected')
+                    ->count();
+                $hasProofIssue = $paymentRejected || $rejectedSeniorCount > 0;
             @endphp
 
             <div class="booking" id="booking-{{ $booking->id }}" data-booking-id="{{ $booking->id }}">
@@ -459,6 +679,10 @@
                             <span class="status">{{ $booking->status }}</span>
                         @endif
 
+                        @if($booking->status == 'Pending' && $hasProofIssue)
+                            <span class="status needs-resubmission">Needs Resubmission</span>
+                        @endif
+
                         @if($booking->refund_status === 'Pending')
                             <span class="status refund-pending">Refund Pending</span>
                         @endif
@@ -471,6 +695,7 @@
 
                 <div class="drawer-overlay" onclick="toggleBooking({{ $booking->id }})"></div>
 
+                {{-- 🏛️ CENTERED LARGE POPUP MODAL FOR RESERVATION DETAILS --}}
                 <div class="booking-details">
                     <button class="drawer-close-btn" onclick="event.stopPropagation(); toggleBooking({{ $booking->id }})">&times;</button>
                     
@@ -487,7 +712,7 @@
                         <div class="detail-row"><strong>Kids</strong><span>{{ $booking->number_of_kids }}</span></div>
                     </div>
 
-                    {{-- ✨ SENIOR / PWD SECTION — LOOP PARA SA LAHAT NG IDs/PROOFS --}}
+                    {{-- 🧓 SENIOR / PWD ID SECTION (lahat ng Senior/PWD) --}}
                     @if($booking->is_senior_pwd)
                         <div class="detail-section single-column" style="background: #f0fdf4; border-color: #bbf7d0;">
                             <h3 style="color: #166534;">🧓 Senior Citizen / PWD Verification</h3>
@@ -495,55 +720,74 @@
                             <div class="detail-row">
                                 <strong>Status</strong>
                                 <span style="color: #166534; font-weight: bold;">
-                                    Applied for 20% Statutory Discount ({{ $booking->senior_pwd_count ?? 1 }} guest/s)
+                                    Applied for 20% Statutory Discount
                                 </span>
                             </div>
-                            
-                            {{-- 1st Senior / PWD --}}
-                            <div class="detail-row" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #bbf7d0;">
-                                <strong>ID Number #1</strong>
-                                <span>{{ $booking->senior_pwd_id ?? 'Not provided' }}</span>
-                            </div>
-                            @if($booking->senior_pwd_id_proof)
-                                <div style="margin-top: 5px; margin-bottom: 15px;">
-                                    <strong>ID Proof #1:</strong><br>
-                                    <img src="{{ asset('storage/' . $booking->senior_pwd_id_proof) }}" 
-                                         alt="Senior/PWD ID Proof #1" 
-                                         onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $booking->senior_pwd_id_proof) }}')" 
-                                         style="max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 8px; cursor: pointer; border: 1px solid #cbd5e1;">
-                                    <br>
-                                    <button type="button" class="view-proof-btn" 
-                                            onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $booking->senior_pwd_id_proof) }}')" 
-                                            style="margin-top: 8px;">
-                                        View Full ID Proof #1
-                                    </button>
-                                </div>
-                            @endif
 
-                            {{-- 2nd, 3rd, etc. Senior / PWD --}}
-                            @if(!empty($booking->senior_pwd_others) && is_array($booking->senior_pwd_others))
-                                @foreach($booking->senior_pwd_others as $index => $other)
-                                    <div class="detail-row" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #bbf7d0;">
-                                        <strong>ID Number #{{ $index + 2 }}</strong>
-                                        <span>{{ $other['id'] ?? 'Not provided' }}</span>
+                            <div class="detail-row">
+                                <strong>Number of Senior / PWD</strong>
+                                <span>{{ $booking->senior_pwd_count }}</span>
+                            </div>
+
+                            @foreach($booking->senior_entries as $n => $entry)
+                                @php
+                                    $entryStatus = $entry['status'] ?? null;
+                                @endphp
+                                <div style="margin-top: 10px; padding-top: 12px; border-top: 1px dashed #bbf7d0;">
+                                    <div class="detail-row">
+                                        <strong>
+                                            Senior / PWD #{{ $n + 1 }} ID Number
+                                            @if($entryStatus === 'Rejected')
+                                                <span class="proof-badge proof-badge-rejected">Rejected</span>
+                                            @elseif($entryStatus === 'Resubmitted')
+                                                <span class="proof-badge proof-badge-resubmitted">Resubmitted</span>
+                                            @endif
+                                        </strong>
+                                        <span>{{ $entry['id'] ?? 'Not provided' }}</span>
                                     </div>
-                                    @if(!empty($other['proof']))
-                                        <div style="margin-top: 5px; margin-bottom: 15px;">
-                                            <strong>ID Proof #{{ $index + 2 }}:</strong><br>
-                                            <img src="{{ asset('storage/' . $other['proof']) }}" 
-                                                 alt="Senior/PWD ID Proof #{{ $index + 2 }}" 
-                                                 onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $other['proof']) }}')" 
-                                                 style="max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 8px; cursor: pointer; border: 1px solid #cbd5e1;">
+
+                                    @if(!empty($entry['proof']))
+                                        <div style="margin-top: 10px;">
+                                            <strong>Senior / PWD #{{ $n + 1 }} ID Photo Proof:</strong><br>
+                                            <img src="{{ asset('storage/' . $entry['proof']) }}" 
+                                                 alt="Senior/PWD #{{ $n + 1 }} ID Proof" 
+                                                 onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $entry['proof']) }}')" 
+                                                 class="proof-preview">
                                             <br>
                                             <button type="button" class="view-proof-btn" 
-                                                    onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $other['proof']) }}')" 
-                                                    style="margin-top: 8px;">
-                                                View Full ID Proof #{{ $index + 2 }}
+                                                    onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $entry['proof']) }}')">
+                                                View Full ID Proof Image
                                             </button>
                                         </div>
+                                    @else
+                                        <div style="margin-top: 8px; color: #b91c1c; font-size: 13px; font-weight: 600;">No ID photo uploaded.</div>
                                     @endif
-                                @endforeach
-                            @endif
+
+                                    @if($entryStatus === 'Rejected' && !empty($entry['rejection_reason']))
+                                        <div class="senior-reject-reason">
+                                            <strong>Rejection Reason:</strong> {{ $entry['rejection_reason'] }}
+                                        </div>
+                                    @endif
+
+                                    {{-- Reject ID (per ID) — only while booking is Pending and ID is not yet rejected --}}
+                                    @if($booking->status == 'Pending' && $entryStatus !== 'Rejected')
+                                        <div onclick="event.stopPropagation()" style="margin-top: 10px;">
+                                            <button type="button" class="reject-senior-btn" onclick="showSeniorReject({{ $booking->id }}, {{ $n }})">
+                                                ✖ Reject ID #{{ $n + 1 }}
+                                            </button>
+
+                                            <div id="senior-reject-form-{{ $booking->id }}-{{ $n }}" class="senior-reject-form" style="display: none;">
+                                                <form method="POST" action="/admin/bookings/{{ $booking->id }}/reject-senior-proof/{{ $n }}">
+                                                    @csrf
+                                                    <textarea name="rejection_reason" rows="2" placeholder="Reason (e.g. Blurry ID photo, ID number does not match)" required></textarea>
+                                                    <button type="submit" class="confirm-reject-btn">Confirm Reject &amp; Notify Customer</button>
+                                                    <button type="button" class="cancel-reject-btn" onclick="hideSeniorReject({{ $booking->id }}, {{ $n }})">Cancel</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
                         </div>
                     @endif
 
@@ -573,6 +817,10 @@
                                     <span class="status pending-cancellation">Pending Cancellation</span>
                                 @else
                                     <span class="status">{{ $booking->status }}</span>
+                                @endif
+
+                                @if($booking->status == 'Pending' && $hasProofIssue)
+                                    <span class="status needs-resubmission">Needs Resubmission</span>
                                 @endif
                             </span>
                         </div>
@@ -647,10 +895,10 @@
                         </div>
                     @endif
 
-                    @if($breakdown['senior_applied'] ?? false)
+                    @if($booking->is_senior_pwd)
                         <div class="facility-total single-column" style="background: #f0fdf4; border-color: #bbf7d0;">
-                            <div class="facility-total-label" style="color: #166534;">🧓 Senior / PWD Discount ({{ $breakdown['senior_count'] }} guest)</div>
-                            <div class="facility-total-value" style="color: #16a34a;">- ₱{{ number_format($breakdown['senior_benefit'], 2) }}</div>
+                            <div class="facility-total-label" style="color: #166534;">🧓 Senior / PWD Discount (VAT-exempt + 20%)</div>
+                            <div class="facility-total-value" style="color: #16a34a;">- ₱{{ number_format($seniorDisc, 2) }}</div>
                         </div>
                     @endif
 
@@ -667,24 +915,6 @@
                             <div class="facility-total-value" style="color: #8b5cf6;">- ₱{{ number_format($rewardDiscount, 2) }}</div>
                         </div>
                     @endif
-
-                    {{-- VAT Breakdown (pareho sa Customer View) --}}
-                    <div class="facility-total single-column" style="background: #f8fafc;">
-                        <div class="facility-total-label">VATable Sales</div>
-                        <div class="facility-total-value">₱{{ number_format($breakdown['vatable_sales'], 2) }}</div>
-                    </div>
-
-                    @if($breakdown['senior_applied'] ?? false)
-                        <div class="facility-total single-column" style="background: #f8fafc;">
-                            <div class="facility-total-label">VAT-Exempt Sales (Senior / PWD)</div>
-                            <div class="facility-total-value">₱{{ number_format($breakdown['vat_exempt_sales'], 2) }}</div>
-                        </div>
-                    @endif
-
-                    <div class="facility-total single-column" style="background: #f8fafc;">
-                        <div class="facility-total-label">VAT (12% included)</div>
-                        <div class="facility-total-value">₱{{ number_format($breakdown['vat'], 2) }}</div>
-                    </div>
 
                     <div class="grand-total single-column">
                         <div class="grand-total-label">Grand Total</div>
@@ -721,7 +951,7 @@
                                 <h3>📷 GCash Payment Proof</h3>
                                 <p>Click the image below to view the full payment proof.</p>
                                 <img src="{{ asset('storage/' . $booking->gcash_proof) }}" alt="GCash payment proof" class="proof-preview" onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $booking->gcash_proof) }}')">
-                                <button type="button" class="view-proof-btn" onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $booking->gcash_proof) }}')">Open Full Proof</button>
+                                <button type="button" class="view-proof-btn" onclick="event.stopPropagation(); openProofModal('{{ asset('storage/' . $booking->gcash_proof) }}')">View Full Proof Image</button>
                             </div>
                         @else
                             <div class="gcash-proof single-column">
@@ -737,31 +967,39 @@
                             </div>
                         @endif
 
-                        @if($booking->payment_status == 'For Verification')
-                            <div class="actions" onclick="event.stopPropagation()">
-                                <form method="POST" action="/admin/bookings/{{ $booking->id }}/verify-payment">
-                                    @csrf
-                                    <button type="submit" class="verify-payment-btn">Verify Payment</button>
-                                </form>
+                        <!-- 🛠️ DYNAMIC PAYMENT ACTIONS AREA (HANDLES VERIFY / REJECT / UNDO AJAX WITHOUT CLOSING MODAL) -->
+                        <div class="payment-actions-container-{{ $booking->id }}">
+                            @if($booking->payment_status == 'For Verification')
+                                <div class="actions" onclick="event.stopPropagation()">
+                                    <form method="POST" action="/admin/bookings/{{ $booking->id }}/verify-payment" class="ajax-payment-action">
+                                        @csrf
+                                        <button type="submit" class="verify-payment-btn">Verify Payment</button>
+                                    </form>
 
-                                <form method="POST" action="/admin/bookings/{{ $booking->id }}/reject-payment" class="payment-rejection-form">
-                                    @csrf
-                                    <label for="payment-rejection-{{ $booking->id }}">Reason for Payment Rejection</label>
-                                    <small>Please explain why the submitted GCash payment proof was rejected.</small>
-                                    <textarea id="payment-rejection-{{ $booking->id }}" name="payment_rejection_reason" rows="3" placeholder="Example: The GCash reference number does not match the uploaded payment proof." required></textarea>
-                                    <button type="submit" class="reject-payment-btn">Reject Payment</button>
-                                </form>
-                            </div>
-                        @endif
-
-                        @if($booking->payment_status == 'Verified' && $booking->status == 'Pending')
-                            <div class="actions undo-verify-actions" onclick="event.stopPropagation()">
-                                <form method="POST" action="{{ route('admin.bookings.unverify-payment', $booking->id) }}">
-                                    @csrf
-                                    <button type="submit" class="undo-verify-btn">↩️ Undo Verification</button>
-                                </form>
-                            </div>
-                        @endif
+                                    <form method="POST" action="/admin/bookings/{{ $booking->id }}/reject-payment" class="payment-rejection-form ajax-payment-action">
+                                        @csrf
+                                        <label for="payment-rejection-{{ $booking->id }}">Reason for Payment Rejection</label>
+                                        <small>The customer will be notified and asked to resend a correct payment proof.</small>
+                                        <textarea id="payment-rejection-{{ $booking->id }}" name="payment_rejection_reason" rows="3" placeholder="Example: The GCash reference number does not match the uploaded payment proof." required></textarea>
+                                        <button type="submit" class="reject-payment-btn">Reject Payment Proof</button>
+                                    </form>
+                                </div>
+                            @elseif($booking->payment_status == 'Verified' && $booking->status == 'Pending')
+                                <div class="actions undo-verify-actions" onclick="event.stopPropagation()">
+                                    <form method="POST" action="{{ route('admin.bookings.unverify-payment', $booking->id) }}" class="ajax-payment-action">
+                                        @csrf
+                                        <button type="submit" class="undo-verify-btn">↩️ Undo Verification</button>
+                                    </form>
+                                </div>
+                            @elseif($booking->payment_status == 'Rejected')
+                                <div class="actions" onclick="event.stopPropagation()">
+                                    <form method="POST" action="{{ route('admin.bookings.reopen-payment', $booking->id) }}" class="ajax-payment-action">
+                                        @csrf
+                                        <button type="submit" class="reopen-payment-btn">🔄 Re-open Payment</button>
+                                    </form>
+                                </div>
+                            @endif
+                        </div>
                     @endif
 
                     @if($booking->status == 'Confirmed' && $booking->receipt_number)
@@ -875,10 +1113,15 @@
 
                     @if($booking->status == 'Pending')
                         <div class="actions" onclick="event.stopPropagation()">
-                            <form method="POST" action="/admin/bookings/{{ $booking->id }}/approve">
-                                @csrf
-                                <button type="submit" class="approve-btn">Approve</button>
-                            </form>
+                            @if($hasProofIssue)
+                                <button type="button" class="approve-btn" disabled style="opacity: .5; cursor: not-allowed;">Approve</button>
+                                <span class="proof-issue-note">Waiting for the customer to resend a correct proof.</span>
+                            @else
+                                <form method="POST" action="/admin/bookings/{{ $booking->id }}/approve">
+                                    @csrf
+                                    <button type="submit" class="approve-btn">Approve</button>
+                                </form>
+                            @endif
 
                             <button type="button" class="reject-btn" onclick="showRejectForm({{ $booking->id }})">Reject</button>
 
@@ -926,15 +1169,6 @@
                         </div>
                     @endif
 
-                    @if($booking->payment_status == 'Rejected')
-                        <div class="actions" onclick="event.stopPropagation()">
-                            <form method="POST" action="{{ route('admin.bookings.reopen-payment', $booking->id) }}" onsubmit="return confirm('Re-open this payment for verification? The customer will be asked to resubmit their proof.')">
-                                @csrf
-                                <button type="submit" class="reopen-payment-btn">🔄 Re-open Payment</button>
-                            </form>
-                        </div>
-                    @endif
-
                 </div>
             </div>
         @endforeach
@@ -960,6 +1194,16 @@
 
     function hideRejectForm(bookingId) {
         const form = document.getElementById('reject-form-' + bookingId);
+        if (form) form.style.display = 'none';
+    }
+
+    function showSeniorReject(bookingId, n) {
+        const form = document.getElementById('senior-reject-form-' + bookingId + '-' + n);
+        if (form) form.style.display = 'block';
+    }
+
+    function hideSeniorReject(bookingId, n) {
+        const form = document.getElementById('senior-reject-form-' + bookingId + '-' + n);
         if (form) form.style.display = 'none';
     }
 
@@ -1020,65 +1264,142 @@
     });
 </script>
 
+<!-- 🔔 AUDIO CHIME & 3-MINUTE FLOATING TOAST NOTIFICATION CARD SCRIPT -->
+<script>
+    // Play Chime Sound using Web Audio API
+    function playBookingChime() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+            osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15); // A5
+
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+
+            osc.start(ctx.currentTime);
+            osc.stop(ctx.currentTime + 0.6);
+        } catch(e) {
+            console.log('Audio error:', e);
+        }
+    }
+
+    // Displays Floating 3-Minute Toast Notification Card (Bottom Right)
+    function show3MinBookingToast(guestName, totalAmount, bookingId) {
+        const container = document.getElementById('floating-toast-container');
+        if (!container) return;
+
+        const card = document.createElement('div');
+        card.className = 'toast-card-3min';
+        
+        card.innerHTML = `
+            <div class="toast-header">
+                <div class="toast-title">🆕 New Booking Received!</div>
+                <button type="button" class="toast-close-btn" onclick="event.stopPropagation(); this.closest('.toast-card-3min').remove();">✕</button>
+            </div>
+            <div class="toast-body">
+                <span class="toast-guest-name">${guestName}</span> submitted a new booking request. Total: <strong>₱${Number(totalAmount).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</strong>
+            </div>
+            <div class="toast-action">
+                <span>Click to view booking details</span> →
+            </div>
+            <div class="toast-timer-bar"></div>
+        `;
+
+        // 1-Click Direct Jump to open booking details
+        card.addEventListener('click', function() {
+            window.location.href = `/admin/bookings?booking_id=${bookingId}`;
+        });
+
+        container.appendChild(card);
+        playBookingChime();
+
+        setTimeout(() => {
+            if (card && card.parentNode) {
+                card.style.opacity = '0';
+                card.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => card.remove(), 500);
+            }
+        }, 180000);
+    }
+</script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
-        document.querySelectorAll('form[action$="/verify-payment"]').forEach(form => {
-            form.addEventListener('submit', function (e) {
-                e.preventDefault();
+        // 🚀 SMART AJAX PAYMENT ACTIONS (HANDLES VERIFY, UNDO, REJECT & RE-OPEN WITHOUT CLOSING THE MODAL O RELOADING PAGE)
+        document.body.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!form || !form.matches('.ajax-payment-action')) return;
 
-                const button = this.querySelector('button[type="submit"]');
-                const originalText = button.innerHTML;
-                button.innerHTML = 'Verifying...';
-                button.disabled = true;
+            e.preventDefault();
 
-                fetch(this.action, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': csrfToken,
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: new FormData(this)
+            const button = form.querySelector('button[type="submit"]');
+            if (!button) return;
+
+            const originalText = button.innerHTML;
+            button.innerHTML = 'Processing...';
+            button.disabled = true;
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: new FormData(form)
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Request failed: ' + response.status);
+                return response.json();
+            })
+            .then(data => {
+                if (!data.success) {
+                    throw new Error(data.message || 'Action failed.');
+                }
+
+                const bookingCard = form.closest('.booking');
+                if (!bookingCard) return;
+
+                const bookingId = bookingCard.dataset.bookingId;
+
+                // Dynamically fetch and update the inner content of the open modal WITHOUT closing it
+                fetch(window.location.href, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 })
-                .then(response => {
-                    if (!response.ok) throw new Error('Request failed: ' + response.status);
-                    return response.json();
-                })
-                .then(data => {
-                    if (!data.success) {
-                        throw new Error(data.message || 'Verification failed.');
+                .then(res => res.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const newDoc = parser.parseFromString(html, 'text/html');
+
+                    const newActionsContainer = newDoc.querySelector(`.payment-actions-container-${bookingId}`);
+                    const currentActionsContainer = bookingCard.querySelector(`.payment-actions-container-${bookingId}`);
+
+                    if (newActionsContainer && currentActionsContainer) {
+                        currentActionsContainer.innerHTML = newActionsContainer.innerHTML;
                     }
 
-                    const card = this.closest('.booking');
-                    const bookingId = card.dataset.bookingId;
-
-                    const statusBadge = card.querySelector('.payment-for-verification');
-                    if (statusBadge) {
-                        statusBadge.className = 'payment-status payment-verified';
-                        statusBadge.textContent = 'Verified';
+                    const newStatusBadge = newDoc.querySelector(`#booking-${bookingId} .payment-status`);
+                    const currentStatusBadge = bookingCard.querySelector('.payment-status');
+                    if (newStatusBadge && currentStatusBadge) {
+                        currentStatusBadge.className = newStatusBadge.className;
+                        currentStatusBadge.textContent = newStatusBadge.textContent;
                     }
-
-                    const actionSection = this.closest('.actions');
-                    if (actionSection) {
-                        const undoActions = document.createElement('div');
-                        undoActions.className = 'actions undo-verify-actions';
-                        undoActions.setAttribute('onclick', 'event.stopPropagation()');
-                        undoActions.innerHTML =
-                            '<form method="POST" action="/admin/bookings/' + bookingId + '/unverify-payment">' +
-                            '<input type="hidden" name="_token" value="' + csrfToken + '">' +
-                            '<button type="submit" class="undo-verify-btn">↩️ Undo Verification</button>' +
-                            '</form>';
-                        actionSection.replaceWith(undoActions);
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    button.innerHTML = originalText;
-                    button.disabled = false;
-                    alert('Something went wrong. Please try again.');
                 });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                button.innerHTML = originalText;
+                button.disabled = false;
+                alert('Something went wrong: ' + error.message);
             });
         });
 
@@ -1091,16 +1412,9 @@
 
         window.Echo.private('admin.bookings')
             .listen('BookingCreated', (e) => {
-                console.log('New Booking received:', e);
+                console.log('New Booking received via Echo:', e);
 
-                if (window.showToast) {
-                    window.showToast(
-                        'New Booking!',
-                        `${e.guest_name} (₱${Number(e.total_amount).toLocaleString()})`,
-                        'info',
-                        `/admin/bookings?booking_id=${e.id}`
-                    );
-                }
+                show3MinBookingToast(e.guest_name, e.total_amount, e.id);
 
                 setTimeout(() => {
                     window.location.reload();
@@ -1131,6 +1445,10 @@
 {{-- 🚀 SMART LIVE AUTO-SYNC SCRIPT FOR ADMIN BOOKINGS (Every 3 seconds) --}}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        let existingBookingIds = new Set(
+            Array.from(document.querySelectorAll('.booking')).map(el => el.dataset.bookingId)
+        );
+
         setInterval(function () {
             const isDrawerOpen = document.querySelector('.booking.open');
             const isModalOpen = document.getElementById('proofModal') && document.getElementById('proofModal').style.display === 'flex';
@@ -1149,6 +1467,21 @@
                 const parser = new DOMParser();
                 const newDoc = parser.parseFromString(html, 'text/html');
 
+                // Detect new bookings that weren't on screen before
+                const newBookingElements = Array.from(newDoc.querySelectorAll('.booking'));
+                newBookingElements.forEach(el => {
+                    const id = el.dataset.bookingId;
+                    if (id && !existingBookingIds.has(id)) {
+                        existingBookingIds.add(id);
+                        const nameEl = el.querySelector('.guest-info h2');
+                        const totalEl = el.querySelector('.summary-total');
+                        const guestName = nameEl ? nameEl.textContent.trim() : 'New Guest';
+                        const totalStr = totalEl ? totalEl.textContent.replace('₱', '').replace(/,/g, '').trim() : '0';
+                        
+                        show3MinBookingToast(guestName, parseFloat(totalStr) || 0, id);
+                    }
+                });
+
                 const newContainer = newDoc.querySelector('.bookings-table-container') || newDoc.querySelector('.container');
                 const currentContainer = document.querySelector('.bookings-table-container') || document.querySelector('.container');
 
@@ -1157,6 +1490,13 @@
                     if (typeof initializeBookingSearch === 'function') {
                         initializeBookingSearch();
                     }
+                }
+
+                // Update filter badges live
+                const newFilters = newDoc.querySelector('.booking-filters');
+                const currentFilters = document.querySelector('.booking-filters');
+                if (newFilters && currentFilters && newFilters.innerHTML !== currentFilters.innerHTML) {
+                    currentFilters.innerHTML = newFilters.innerHTML;
                 }
             })
             .catch(err => console.log('Admin live sync error:', err));

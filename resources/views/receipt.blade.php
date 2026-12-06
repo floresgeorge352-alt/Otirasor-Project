@@ -261,6 +261,9 @@
     @php
         $b = $booking->breakdown;
         $accTotal = (float) ($booking->accommodation_total ?? 0);
+        
+        // Compute the gross amount ng regular guests (VATable) para sa transparency
+        $regularGross = $b['vatable_sales'] + $b['vat'];
     @endphp
 
     <table class="items-table">
@@ -297,7 +300,7 @@
 
             @if($b['senior_applied'])
             <tr class="discount-row">
-                <td>Senior / PWD ({{ $b['senior_count'] }} guest, VAT-exempt + 20% off)</td>
+                <td>Senior / PWD Discount ({{ $b['senior_count'] }} guest, VAT-exempt + 20% off)</td>
                 <td class="text-right">- PHP {{ number_format($b['senior_benefit'], 2) }}</td>
             </tr>
             @endif
@@ -316,22 +319,37 @@
             </tr>
             @endif
 
+            <tr class="subtotal-row" style="background-color: #f9f9f9; color: #333;">
+                <td>Amount Payable before VAT</td>
+                <td class="text-right">PHP {{ number_format($b['vatable_sales'] + $b['vat'], 2) }}</td>
+            </tr>
+
             <tr class="info-row">
-                <td>VATable Sales</td>
-                <td class="text-right">PHP {{ number_format($b['vatable_sales'], 2) }}</td>
+                <td>VATable Sales (Gross)</td>
+                <td class="text-right">PHP {{ number_format($regularGross, 2) }}</td>
+            </tr>
+            
+            <tr class="info-row">
+                <td>Less: VAT (12%)</td>
+                <td class="text-right">- PHP {{ number_format($b['vat'], 2) }}</td>
+            </tr>
+
+            <tr class="info-row" style="border-bottom: 2px solid #0056b3;">
+                <td><strong>Amount Net of VAT</strong></td>
+                <td class="text-right"><strong>PHP {{ number_format($b['vatable_sales'], 2) }}</strong></td>
             </tr>
 
             @if($b['senior_applied'])
-            <tr class="info-row">
+            <tr class="info-row" style="margin-top: 10px;">
                 <td>VAT-Exempt Sales (Senior / PWD)</td>
-                <td class="text-right">PHP {{ number_format($b['vat_exempt_sales'], 2) }}</td>
+                <td class="text-right">PHP {{ number_format($b['senior_net'], 2) }}</td>
+            </tr>
+            <tr class="info-row">
+                <td>Senior / PWD Net Amount</td>
+                <td class="text-right">PHP {{ number_format($b['senior_pays'], 2) }}</td>
             </tr>
             @endif
 
-            <tr class="info-row">
-                <td>VAT (12%)</td>
-                <td class="text-right">PHP {{ number_format($b['vat'], 2) }}</td>
-            </tr>
         </tbody>
     </table>
 

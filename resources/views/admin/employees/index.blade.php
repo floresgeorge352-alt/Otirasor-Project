@@ -342,7 +342,7 @@
     <div class="page-header">
         <div>
             <h1>👥 Employee Management</h1>
-            <p>Manage employee accounts, schedules, and attendance QR codes.</p>
+            <p>Manage employee accounts, job roles/positions, schedules, and attendance QR codes.</p>
         </div>
 
         <div class="header-actions">
@@ -375,7 +375,7 @@
         <div class="card-header">
             <div>
                 <h2>👥 Employee Accounts</h2>
-                <p>Search employee names, filter by status, and view attendance QR codes.</p>
+                <p>Search employee names or job roles, filter by status, and view attendance QR codes.</p>
             </div>
 
             <div class="employee-count">
@@ -392,13 +392,13 @@
                 id="employeeFilterForm"
             >
                 <div>
-                    <label for="search">Search by employee name</label>
+                    <label for="search">Search by employee name or job role</label>
                     <input
                         type="search"
                         name="search"
                         id="search"
                         value="{{ $search }}"
-                        placeholder="Enter full or partial name..."
+                        placeholder="Enter name or job position (e.g. Cashier)..."
                         autocomplete="off"
                     >
                 </div>
@@ -437,7 +437,7 @@
                             <th>#</th>
                             <th>Name</th>
                             <th>Email</th>
-                            <th>Role</th>
+                            <th>Job Position / Role</th>
                             <th>Status</th>
                             <th>QR Code</th>
                             <th>Action</th>
@@ -500,6 +500,11 @@
                                 <a href="{{ route('admin.employees.edit', $emp->id) }}" style="color: #023e8a; text-decoration: underline;">
                                     {{ $emp->name }} ✏️
                                 </a>
+                                @if(!empty($emp->position))
+                                    <div style="font-size: 11px; color: #0284c7; font-weight: 700; margin-top: 3px;">
+                                        {{ $emp->position }}
+                                    </div>
+                                @endif
                             </td>
                             @foreach(range(0, 6) as $day)
                                 @php $currentDate = $startOfWeek->copy()->addDays($day); @endphp

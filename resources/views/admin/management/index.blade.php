@@ -207,7 +207,7 @@
 
             gap: 16px;
 
-            max-width: 780px;
+            max-width: 820px;
         }
 
 
@@ -329,6 +329,12 @@
 
             font-weight: bold;
 
+            border: none;
+
+            cursor: pointer;
+
+            font-family: Arial, sans-serif;
+
             transition: 0.2s ease;
         }
 
@@ -339,7 +345,7 @@
 
 
         /* =========================================
-           CARD ACCENTS
+           CARD ACCENTS (UNIFORM NAVY BLUE MATCH)
         ========================================== */
 
         .bookings-card .card-icon {
@@ -367,19 +373,154 @@
         }
 
 
-        /* =========================================
-           BACKUPS ACCENT
-        ========================================== */
         .backups-card .card-icon {
             background: #fef3c7;
         }
 
 
-        /* =========================================
-           FEES ACCENT (NEW)
-        ========================================== */
         .fees-card .card-icon {
             background: #dcfce7;
+        }
+
+        .profile-card .card-icon {
+            background: #e0f2fe;
+        }
+
+        .settings-card .card-icon {
+            background: #e0f2fe;
+        }
+
+        .audit-card .card-icon {
+            background: #fee2e2;
+        }
+
+        /* 🔒 SECURITY PASSWORD VERIFICATION MODAL */
+        .security-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 999999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .security-modal-box {
+            background: #ffffff;
+            width: 90%;
+            max-width: 440px;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            position: relative;
+            border: 1px solid #cbd5e1;
+        }
+
+        .security-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 18px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #64748b;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .security-modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .security-lock-icon {
+            width: 55px;
+            height: 55px;
+            background: #e0f2fe;
+            color: #023e8a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin: 0 auto 12px;
+        }
+
+        .security-modal-header h3 {
+            color: #023e8a;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .security-modal-header p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .security-modal-box label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .security-modal-box input[type="password"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 12px;
+        }
+
+        .security-modal-box input[type="password"]:focus {
+            border-color: #023e8a;
+            box-shadow: 0 0 0 3px rgba(2, 62, 138, 0.1);
+        }
+
+        .security-error-text {
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .security-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-verify-security {
+            flex: 1;
+            background: #023e8a;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 9px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-verify-security:hover {
+            background: #0077b6;
+        }
+
+        .btn-cancel-security {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 12px 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
         }
 
 
@@ -467,7 +608,7 @@
 
 
                 <div class="brand-subtitle">
-                    Administration Portal
+                    Admin Portal
                 </div>
 
             </div>
@@ -611,7 +752,82 @@
 
 
             <!-- =====================================
-                 FEES (ENTRANCE & SWIMMING) - NEW
+                 PROFILE & 2FA SECURITY (PASSWORD LOCKED)
+            ====================================== -->
+
+            <div class="card profile-card" style="border-left: 4px solid #023e8a;">
+
+                <div>
+
+                    <div class="card-icon">
+                        🔐
+                    </div>
+
+
+                    <h3>
+                        Profile & 2FA Security
+                    </h3>
+
+
+                    <p>
+                        Manage admin profile, update
+                        password, and configure Two-Factor
+                        Authentication (2FA).
+                    </p>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="openSecurityModal('/profile')"
+                >
+                    🔒 Manage Profile & 2FA →
+                </button>
+
+            </div>
+
+
+            <!-- =====================================
+                 RESORT BRANDING & SETTINGS (UNIFORM BLUE STYLE)
+            ====================================== -->
+
+            <div class="card settings-card" style="border-left: 4px solid #023e8a;">
+
+                <div>
+
+                    <div class="card-icon">
+                        🏷️
+                    </div>
+
+
+                    <h3>
+                        Resort Branding & Settings
+                    </h3>
+
+
+                    <p>
+                        Update resort logo, resort name,
+                        phone number, email, and tagline
+                        without touching code.
+                    </p>
+
+                </div>
+
+
+                <a
+                    href="{{ route('admin.settings.index') }}"
+                    class="btn"
+                >
+                    Manage Branding & Settings →
+                </a>
+
+            </div>
+
+
+            <!-- =====================================
+                 FEES (ENTRANCE & SWIMMING)
             ====================================== -->
 
             <div class="card fees-card">
@@ -756,10 +972,10 @@
 
 
             <!-- =====================================
-                 DATABASE BACKUPS
+                 DATABASE BACKUPS (PASSWORD LOCKED)
             ====================================== -->
 
-            <div class="card backups-card">
+            <div class="card backups-card" style="border-left: 4px solid #023e8a;">
 
                 <div>
 
@@ -782,12 +998,51 @@
                 </div>
 
 
-                <a
-                    href="{{ route('admin.backups.index') }}"
+                <button
+                    type="button"
                     class="btn"
+                    onclick="openSecurityModal('{{ route('admin.backups.index') }}')"
                 >
-                    Manage Backups →
-                </a>
+                    🔒 Manage Backups →
+                </button>
+
+            </div>
+
+
+            <!-- =====================================
+                 AUDIT LOGS (PASSWORD LOCKED)
+            ====================================== -->
+
+            <div class="card audit-card" style="border-left: 4px solid #023e8a;">
+
+                <div>
+
+                    <div class="card-icon">
+                        📜
+                    </div>
+
+
+                    <h3>
+                        Audit Logs
+                    </h3>
+
+
+                    <p>
+                        Track all admin actions,
+                        approvals, rejections, and
+                        security logs.
+                    </p>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="openSecurityModal('{{ route('admin.audit-logs') }}')"
+                >
+                    🔒 View Audit Logs →
+                </button>
 
             </div>
 
@@ -796,6 +1051,89 @@
 
     </div>
 
+    <!-- 🔒 UNIFIED SECURITY PASSWORD VERIFICATION MODAL -->
+    <div id="securityModal" class="security-modal-overlay">
+        <div class="security-modal-box">
+            <button type="button" class="security-modal-close" onclick="closeSecurityModal()">&times;</button>
+            <div class="security-modal-header">
+                <div class="security-lock-icon">🔒</div>
+                <h3>Security Re-Authentication</h3>
+                <p>Enter your Admin password to open protected settings.</p>
+            </div>
+            
+            <form id="securityAuthForm" onsubmit="verifyAdminPassword(event)">
+                <div style="margin-bottom: 15px;">
+                    <label for="admin_password">Admin Password</label>
+                    <input type="password" id="admin_password" name="password" placeholder="Enter Admin Password..." required autocomplete="current-password">
+                    <div id="securityError" class="security-error-text" style="display: none;"></div>
+                </div>
+
+                <div class="security-btn-group">
+                    <button type="submit" id="securitySubmitBtn" class="btn-verify-security">Unlock &amp; Proceed →</button>
+                    <button type="button" class="btn-cancel-security" onclick="closeSecurityModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<script>
+    let pendingTargetUrl = '/profile';
+
+    function openSecurityModal(targetUrl = '/profile') {
+        pendingTargetUrl = targetUrl;
+        document.getElementById('securityModal').style.display = 'flex';
+        document.getElementById('admin_password').value = '';
+        document.getElementById('securityError').style.display = 'none';
+        setTimeout(() => document.getElementById('admin_password').focus(), 100);
+    }
+
+    function closeSecurityModal() {
+        document.getElementById('securityModal').style.display = 'none';
+    }
+
+    function verifyAdminPassword(event) {
+        event.preventDefault();
+        const password = document.getElementById('admin_password').value;
+        const errorDiv = document.getElementById('securityError');
+        const submitBtn = document.getElementById('securitySubmitBtn');
+
+        submitBtn.textContent = 'Verifying...';
+        submitBtn.disabled = true;
+        errorDiv.style.display = 'none';
+
+        fetch('/admin/verify-security-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ password: password })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = pendingTargetUrl;
+            } else {
+                errorDiv.textContent = data.message || 'Incorrect password. Access denied.';
+                errorDiv.style.display = 'block';
+                submitBtn.textContent = 'Unlock & Proceed →';
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            errorDiv.textContent = 'Verification error. Please try again.';
+            errorDiv.style.display = 'block';
+            submitBtn.textContent = 'Unlock & Proceed →';
+            submitBtn.disabled = false;
+        });
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeSecurityModal();
+    });
+</script>
 
 </body>
 

@@ -10,7 +10,16 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>Employee Login | Otirasor Beach and Resort</title>
+    @php
+        $activeName = \App\Models\Setting::get('resort_name', 'Otirasor Beach and Resort');
+        $activeLogo = \App\Models\Setting::get('resort_logo');
+        $activeLogoUrl = $activeLogo ? asset('storage/' . $activeLogo) : asset('images/otirasor-logo.png');
+        
+        $activeAuthBg = \App\Models\Setting::get('resort_auth_bg');
+        $activeAuthBgUrl = $activeAuthBg ? asset('storage/' . $activeAuthBg) : asset('images/Home-hero.jpeg.jpg');
+    @endphp
+
+    <title>Employee Login | {{ $activeName }}</title>
 
     <style>
 
@@ -28,8 +37,8 @@
                     rgba(0, 0, 0, 0.45),
                     rgba(0, 0, 0, 0.45)
                 ),
-                url('{{ asset('images/Home-hero.jpeg.jpg') }}')
-                center / cover no-repeat;
+                url('{{ $activeAuthBgUrl }}')
+                center / cover no-repeat fixed;
 
             display: flex;
             justify-content: center;
@@ -165,8 +174,8 @@
         <div class="logo">
 
             <img
-                src="{{ asset('images/otirasor-logo.png') }}"
-                alt="Otirasor Beach and Resort Logo"
+                src="{{ $activeLogoUrl }}"
+                alt="{{ $activeName }} Logo"
             >
 
         </div>
@@ -178,7 +187,7 @@
 
 
         <p class="subtitle">
-            Otirasor Beach and Resort
+            {{ $activeName }}
         </p>
 
 

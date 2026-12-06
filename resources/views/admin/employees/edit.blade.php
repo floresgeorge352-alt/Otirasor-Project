@@ -337,7 +337,7 @@
             <h1>Edit Employee</h1>
 
             <p class="description">
-                Update the employee account information and work schedule.
+                Update the employee account information, job role/position, and work schedule.
             </p>
 
             @if($errors->any())
@@ -385,6 +385,34 @@
                         value="{{ old('email', $employee->email) }}"
                         required
                     >
+                </div>
+
+                <!-- 👔 JOB POSITION / ROLE DROPDOWN -->
+                <div class="form-group">
+                    <label for="position">Job Position / Role</label>
+                    <select id="position" name="position" required>
+                        <option value="Front Desk / Cashier" {{ old('position', $employee->position ?? '') === 'Front Desk / Cashier' ? 'selected' : '' }}>
+                            🛎️ Front Desk / Cashier
+                        </option>
+                        <option value="Housekeeping / Cleaning Staff" {{ old('position', $employee->position ?? '') === 'Housekeeping / Cleaning Staff' ? 'selected' : '' }}>
+                            🧹 Housekeeping / Cleaning Staff
+                        </option>
+                        <option value="Lifeguard / Pool Attendant" {{ old('position', $employee->position ?? '') === 'Lifeguard / Pool Attendant' ? 'selected' : '' }}>
+                            🏊 Lifeguard / Pool Attendant
+                        </option>
+                        <option value="Maintenance & Facility" {{ old('position', $employee->position ?? '') === 'Maintenance & Facility' ? 'selected' : '' }}>
+                            🛠️ Maintenance &amp; Facility
+                        </option>
+                        <option value="Resort Supervisor / Manager" {{ old('position', $employee->position ?? '') === 'Resort Supervisor / Manager' ? 'selected' : '' }}>
+                            👔 Resort Supervisor / Manager
+                        </option>
+                        <option value="General Staff" {{ old('position', $employee->position ?? 'General Staff') === 'General Staff' ? 'selected' : '' }}>
+                            👤 General Staff (No Specific Role)
+                        </option>
+                    </select>
+                    <div class="field-note">
+                        Select the job position/role assigned to this employee.
+                    </div>
                 </div>
 
                 <div class="form-group">

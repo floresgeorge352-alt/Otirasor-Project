@@ -7,13 +7,22 @@ use Illuminate\Http\Request;
 
 class GalleryController extends Controller
 {
-    public function publicIndex()
+    public function publicIndex(Request $request)
     {
-        $galleries = Gallery::latest()->get();
-        
         // Kunin lahat ng unique categories na may images
-        $categories = Gallery::select('category')->distinct()->pluck('category');
+        $categories = Gallery::select('category')->whereNotNull('category')->distinct()->pluck('category');
 
-        return view('gallery', compact('galleries', 'categories'));
+        // Kapag walang napiling category sa URL, gagamitin ang unang category (e.g. Rooms)
+        $selectedCategory = $request->query('category', $categories->first());
+
+        $query = Gallery::latest();
+
+        if ($selectedCategory) {
+            $query->where('category', $selectedCategory);
+        }
+
+        $galleries = $query->get();
+
+        return view('gallery', compact('galleries', 'categories', 'selectedCategory'));
     }
 }

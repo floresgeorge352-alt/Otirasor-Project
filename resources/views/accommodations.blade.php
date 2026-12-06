@@ -127,6 +127,7 @@
         .availability-badge.unavailable { background: #e2e3e5; color: #383d41 !important; }
         .availability-badge.booked { background: #fff0f0; color: #d33b3b !important; }
         .availability-badge.hold { background: #fff8e1; color: #b26a00 !important; }
+        .availability-badge.pending { background: #fff8e1; color: #b26a00 !important; }
 
         .select-box { margin-top: 20px; padding-top: 20px; border-top: 1px solid #edf2f4; }
         .select-box label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; color: #006994; font-size: 15px; }
@@ -405,7 +406,12 @@
                                     @elseif(!empty($accommodation['on_hold']))
                                         <p class="availability-badge hold">⏳ Someone is booking this</p>
                                     @elseif(!$accommodation['available'])
-                                        <p class="availability-badge booked">✕ Already Booked</p>
+                                        {{-- DITO ANG FIX: Check kung Pending o Confirmed --}}
+                                        @if(isset($accommodation['booking_status']) && strtolower($accommodation['booking_status']) === 'pending')
+                                            <p class="availability-badge pending">⏳ Reserved (Pending Approval)</p>
+                                        @else
+                                            <p class="availability-badge booked">✕ Already Booked</p>
+                                        @endif
                                     @else
                                         <p class="availability-badge available">✓ Available</p>
                                     @endif
@@ -837,7 +843,12 @@ async function refreshAvailability() {
                 }
             } else if (!room.available) {
                 stopHoldCountdown(room.id);
-                statusContainer.innerHTML = '<p class="availability-badge booked">✕ Already Booked</p>';
+                // DITO ANG FIX: Check kung Pending o Confirmed
+                if (room.booking_status && room.booking_status.toLowerCase() === 'pending') {
+                    statusContainer.innerHTML = '<p class="availability-badge pending">⏳ Reserved (Pending Approval)</p>';
+                } else {
+                    statusContainer.innerHTML = '<p class="availability-badge booked">✕ Already Booked</p>';
+                }
                 hideSelect = true;
             } else {
                 stopHoldCountdown(room.id);

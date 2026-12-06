@@ -24,6 +24,37 @@ nav{background:#023e8a;min-height:76px;padding:0 5%;display:flex;justify-content
 .btn-back:hover{background:#e3eaf1}
 .section-title{color:#023e8a;font-size:24px;font-weight:700;margin-bottom:5px}
 .section-description{color:#7a8793;font-size:14px;margin-bottom:25px}
+
+/* === CLICKABLE STAT CARDS === */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 25px; }
+.stat-card { 
+    background: white; 
+    border: 1px solid #e1e9f0; 
+    border-radius: 12px; 
+    padding: 18px; 
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03); 
+    border-left-width: 5px; 
+    border-left-style: solid; 
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+.stat-label { font-size: 11px; color: #7a8793; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-value { font-size: 26px; font-weight: 800; }
+
+.border-blue { border-left-color: #023e8a; }
+.border-green { border-left-color: #10b981; }
+.border-red { border-left-color: #ef4444; }
+.border-amber { border-left-color: #f59e0b; }
+
+.text-blue { color: #023e8a; }
+.text-green { color: #059669; }
+.text-red { color: #dc2626; }
+.text-amber { color: #d97706; }
+
 .card{background:white;border:1px solid #e1e9f0;border-radius:14px;padding:22px;box-shadow:0 3px 12px rgba(0,0,0,.045)}
 .filter-wrapper{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .search-wrapper{position:relative;width:260px}
@@ -37,11 +68,14 @@ nav{background:#023e8a;min-height:76px;padding:0 5%;display:flex;justify-content
 .date-filter{width:155px}
 .btn-clear{padding:10px 14px;background:#eef2f7;color:#475569;border:1px solid #dce3eb;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px;font-family:Arial}
 .btn-clear:hover{background:#dce5ef}
+.btn-export{padding:10px 16px;background:#10b981;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px;font-family:Arial;display:inline-flex;align-items:center;gap:5px;text-decoration:none;}
+.btn-export:hover{background:#059669}
 .btn-print{padding:10px 20px;background:#023e8a;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px;font-family:Arial;display:inline-flex;align-items:center;gap:5px}
 .btn-print:hover{background:#005f8f}
-@media(max-width:850px){.filter-wrapper{width:100%}.search-wrapper{width:100%}}
-@media(max-width:650px){nav{padding:10px 4%}.brand-title{font-size:14px}.nav-links{gap:5px}.container{padding-left:14px;padding-right:14px}.filter-wrapper>*{width:100%}.date-group{width:100%}.date-filter{width:100%}.btn-print{width:100%;justify-content:center}}
-@media print{nav,.btn-back,.filter-wrapper,.btn-print{display:none!important}.container{margin:0!important;padding:0!important;max-width:100%!important}.card{border:none;box-shadow:none;padding:0}}
+
+@media(max-width:850px){.stat-grid{grid-template-columns:1fr 1fr;}.filter-wrapper{width:100%}.search-wrapper{width:100%}}
+@media(max-width:650px){.stat-grid{grid-template-columns:1fr;}nav{padding:10px 4%}.brand-title{font-size:14px}.nav-links{gap:5px}.container{padding-left:14px;padding-right:14px}.filter-wrapper>*{width:100%}.date-group{width:100%}.date-filter{width:100%}.btn-print,.btn-export{width:100%;justify-content:center}}
+@media print{nav,.btn-back,.filter-wrapper,.btn-print,.btn-export,.stat-grid{display:none!important}.container{margin:0!important;padding:0!important;max-width:100%!important}.card{border:none;box-shadow:none;padding:0}}
 </style>
 </head>
 <body>
@@ -72,6 +106,26 @@ nav{background:#023e8a;min-height:76px;padding:0 5%;display:flex;justify-content
 </div>
 <h1 class="section-title">Audit Logs</h1>
 <p class="section-description">Track all admin actions, approvals, and rejections.</p>
+
+<!-- CLICKABLE STAT CARDS OVERVIEW -->
+<div class="stat-grid">
+    <div class="stat-card border-blue" onclick="filterByCard('')" title="Click to view All Logs">
+        <div class="stat-label">Total Audit Logs</div>
+        <div class="stat-value text-blue">{{ number_format($stats['total'] ?? 0) }}</div>
+    </div>
+    <div class="stat-card border-green" onclick="filterByCard('approve_booking')" title="Click to filter Approvals">
+        <div class="stat-label">Total Approvals</div>
+        <div class="stat-value text-green">{{ number_format($stats['approvals'] ?? 0) }}</div>
+    </div>
+    <div class="stat-card border-red" onclick="filterByCard('reject_booking')" title="Click to filter Rejections">
+        <div class="stat-label">Total Rejections</div>
+        <div class="stat-value text-red">{{ number_format($stats['rejections'] ?? 0) }}</div>
+    </div>
+    <div class="stat-card border-amber" onclick="filterByCard('failed_login')" title="Click to filter Failed Logins">
+        <div class="stat-label">Failed Logins</div>
+        <div class="stat-value text-amber">{{ number_format($stats['failed_logins'] ?? 0) }}</div>
+    </div>
+</div>
 
 <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
 <div class="filter-wrapper">
@@ -109,7 +163,11 @@ nav{background:#023e8a;min-height:76px;padding:0 5%;display:flex;justify-content
 </div>
 <button type="button" id="clear-filters" class="btn-clear">✕ Clear Filters</button>
 </div>
-<button onclick="window.print()" class="btn-print">🖨️ Print</button>
+
+<div style="display: flex; gap: 10px; align-items: center;">
+    <a href="{{ route('admin.audit-logs.export-csv') }}" class="btn-export">📊 Export CSV</a>
+    <button onclick="window.print()" class="btn-print">🖨️ Print</button>
+</div>
 </div>
 
 <div class="card" id="table-container">
@@ -118,6 +176,14 @@ nav{background:#023e8a;min-height:76px;padding:0 5%;display:flex;justify-content
 </div>
 
 <script>
+function filterByCard(actionName) {
+    const actionFilter = document.getElementById('action-filter');
+    if (actionFilter) {
+        actionFilter.value = actionName;
+        actionFilter.dispatchEvent(new Event('change'));
+    }
+}
+
 document.addEventListener('DOMContentLoaded',function(){
 const searchInput=document.getElementById('search-input');
 const actionFilter=document.getElementById('action-filter');

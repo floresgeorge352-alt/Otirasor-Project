@@ -3,12 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Login | Otirasor Beach and Resort</title>
 
-    <!-- Google Fonts -->
+    @php
+        $activeName = \App\Models\Setting::get('resort_name', 'Otirasor Beach and Resort');
+        $activeLogo = \App\Models\Setting::get('resort_logo');
+        $activeLogoUrl = $activeLogo ? asset('storage/' . $activeLogo) : asset('images/otirasor-logo.png');
+        
+        $activeAuthBg = \App\Models\Setting::get('resort_auth_bg');
+        $activeAuthBgUrl = $activeAuthBg ? asset('storage/' . $activeAuthBg) : asset('images/Home-hero.jpeg.jpg');
+    @endphp
+
+    <title>Customer Login | {{ $activeName }}</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -16,23 +25,23 @@
         body {
             min-height: 100vh;
             font-family: 'Poppins', sans-serif;
-            background:
-                linear-gradient(rgba(0, 50, 80, 0.6), rgba(0, 100, 150, 0.6)),
-                url('{{ asset('images/Home-hero.jpeg.jpg') }}') center / cover no-repeat fixed;
+            background: linear-gradient(rgba(2, 62, 138, 0.75), rgba(0, 119, 182, 0.75)),
+                        url('{{ $activeAuthBgUrl }}') center / cover no-repeat fixed;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
+            color: #1e293b;
         }
 
         .login-box {
             width: 100%;
-            max-width: 420px;
+            max-width: 440px;
             background: rgba(255, 255, 255, 0.98);
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-            animation: fadeUp 0.6s ease-out forwards;
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            animation: fadeUp 0.5s ease-out forwards;
         }
 
         @keyframes fadeUp {
@@ -42,16 +51,16 @@
 
         .logo {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .logo img {
-            width: 95px;
-            height: 95px;
+            width: 90px;
+            height: 90px;
             object-fit: contain;
             border-radius: 50%;
             background: white;
-            padding: 5px;
+            padding: 4px;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
             border: 3px solid #0077b6;
         }
@@ -60,62 +69,67 @@
             text-align: center;
             color: #023e8a;
             font-family: 'Montserrat', sans-serif;
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 800;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
 
         .subtitle {
             text-align: center;
-            color: #6b7280;
-            font-size: 14px;
-            margin-bottom: 25px;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 18px;
         }
 
         .customer-label {
             text-align: center;
             color: #0077b6;
-            font-size: 12px;
-            font-weight: 700;
+            font-size: 11px;
+            font-weight: 800;
             letter-spacing: 1px;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
             background: #eaf8fc;
-            padding: 6px;
+            padding: 6px 12px;
             border-radius: 20px;
+            display: inline-block;
+            width: 100%;
+            border: 1px solid #bae6fd;
         }
 
-        .form-group { margin-bottom: 20px; }
+        .form-group { margin-bottom: 18px; text-align: left; }
 
         label {
             display: block;
             margin-bottom: 8px;
-            color: #374151;
+            color: #334155;
             font-size: 13px;
             font-weight: 600;
         }
 
         input[type="email"], input[type="password"] {
             width: 100%;
-            padding: 14px 15px;
-            border: 1px solid #d1d5db;
-            border-radius: 10px;
-            font-size: 15px;
+            height: 50px;
+            padding: 0 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 14px;
             font-family: 'Poppins', sans-serif;
             outline: none;
-            transition: 0.3s;
-            background: #f9fafb;
+            transition: 0.2s;
+            background: #f8fafc;
         }
 
         input:focus {
             border-color: #0077b6;
             background: white;
-            box-shadow: 0 0 0 4px rgba(0, 119, 182, 0.1);
+            box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.15);
         }
 
         .error {
             color: #dc2626;
-            font-size: 13px;
+            font-size: 12px;
             margin-top: 6px;
+            font-weight: 500;
         }
 
         .remember {
@@ -123,31 +137,32 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 22px;
-            color: #4b5563;
+            color: #475569;
             font-size: 13px;
             cursor: pointer;
+            font-weight: 500;
         }
 
-        .remember input { width: auto; cursor: pointer; }
+        .remember input { width: 18px; height: 18px; cursor: pointer; accent-color: #0077b6; }
 
         .button {
             width: 100%;
+            height: 52px;
             border: none;
-            padding: 15px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0077b6, #023e8a);
             color: white;
             font-size: 15px;
             font-family: 'Montserrat', sans-serif;
             font-weight: 700;
             cursor: pointer;
             transition: 0.3s;
-            box-shadow: 0 5px 15px rgba(0, 119, 182, 0.3);
+            box-shadow: 0 6px 20px rgba(0, 119, 182, 0.3);
         }
 
         .button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 119, 182, 0.4);
+            box-shadow: 0 8px 25px rgba(0, 119, 182, 0.45);
         }
 
         .links {
@@ -159,31 +174,31 @@
             color: #0077b6;
             text-decoration: none;
             font-size: 13px;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .links a:hover { text-decoration: underline; }
 
         .register {
             margin-top: 10px;
-            color: #6b7280;
+            color: #64748b;
             font-size: 13px;
         }
 
         .register a { font-weight: 700; }
 
         .staff-access {
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid #e2e8f0;
             margin-top: 25px;
             padding-top: 20px;
             text-align: center;
         }
 
         .staff-title {
-            color: #9ca3af;
+            color: #94a3b8;
             font-size: 11px;
             font-weight: 700;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
             letter-spacing: 1px;
         }
 
@@ -195,24 +210,25 @@
 
         .staff-link {
             flex: 1;
-            padding: 11px 8px;
-            border-radius: 8px;
+            padding: 12px 8px;
+            border-radius: 10px;
             text-decoration: none;
             font-size: 12px;
             font-family: 'Montserrat', sans-serif;
             font-weight: 700;
             color: white !important;
             transition: 0.3s;
+            text-align: center;
         }
 
-        .admin-link { background: #374151; }
-        .admin-link:hover { background: #1f2937; transform: translateY(-2px); }
+        .admin-link { background: #334155; }
+        .admin-link:hover { background: #1e293b; transform: translateY(-2px); }
 
         .employee-link { background: #0077b6; }
         .employee-link:hover { background: #023e8a; transform: translateY(-2px); }
 
         @media (max-width: 480px) {
-            .login-box { padding: 30px 20px; }
+            .login-box { padding: 30px 20px; border-radius: 20px; }
             h1 { font-size: 22px; }
             .staff-links { flex-direction: column; }
         }
@@ -221,19 +237,21 @@
 <body>
 
     <div class="login-box">
-        <!-- LOGO -->
+        <!-- SINGLE LOGO -->
         <div class="logo">
-            <img src="{{ asset('images/otirasor-logo.png') }}" alt="Otirasor Beach and Resort Logo">
+            <a href="/">
+                <img src="{{ $activeLogoUrl }}" alt="{{ $activeName }} Logo">
+            </a>
         </div>
 
         <!-- TITLE -->
         <h1>Customer Login</h1>
-        <p class="subtitle">Otirasor Beach and Resort</p>
+        <p class="subtitle">{{ $activeName }}</p>
         <div class="customer-label">👤 CUSTOMER PORTAL</div>
 
         <!-- ERROR -->
         @if ($errors->any())
-            <div class="error" style="text-align:center; margin-bottom:15px; padding:10px; background:#fee2e2; border-radius:8px;">
+            <div class="error" style="text-align:center; margin-bottom:18px; padding:12px; background:#fee2e2; border-radius:10px; border:1px solid #fca5a5;">
                 {{ $errors->first() }}
             </div>
         @endif
@@ -244,7 +262,7 @@
 
             <div class="form-group">
                 <label for="email">Email Address</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" placeholder="Enter your email">
                 @error('email')
                     <div class="error">{{ $message }}</div>
                 @enderror
@@ -252,7 +270,7 @@
 
             <div class="form-group">
                 <label for="password">Password</label>
-                <input id="password" type="password" name="password" required autocomplete="current-password">
+                <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
                 @error('password')
                     <div class="error">{{ $message }}</div>
                 @enderror

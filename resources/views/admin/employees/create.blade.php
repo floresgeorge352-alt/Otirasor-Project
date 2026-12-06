@@ -99,16 +99,17 @@
             font-weight: bold;
         }
 
-        input {
+        input, select {
             width: 100%;
             padding: 12px 14px;
             border: 1px solid #ced4da;
             border-radius: 6px;
             font-size: 15px;
             outline: none;
+            background: white;
         }
 
-        input:focus {
+        input:focus, select:focus {
             border-color: #3498db;
             box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.15);
         }
@@ -335,6 +336,32 @@
 
                     @enderror
 
+                </div>
+
+
+                <!-- 👔 JOB POSITION / ROLE DROPDOWN -->
+                <div class="form-group">
+                    <label for="position">Job Position / Role</label>
+                    <select id="position" name="position" required>
+                        <option value="Front Desk / Cashier" {{ old('position') === 'Front Desk / Cashier' ? 'selected' : '' }}>
+                            🛎️ Front Desk / Cashier
+                        </option>
+                        <option value="Housekeeping / Cleaning Staff" {{ old('position') === 'Housekeeping / Cleaning Staff' ? 'selected' : '' }}>
+                            🧹 Housekeeping / Cleaning Staff
+                        </option>
+                        <option value="Lifeguard / Pool Attendant" {{ old('position') === 'Lifeguard / Pool Attendant' ? 'selected' : '' }}>
+                            🏊 Lifeguard / Pool Attendant
+                        </option>
+                        <option value="Maintenance & Facility" {{ old('position') === 'Maintenance & Facility' ? 'selected' : '' }}>
+                            🛠️ Maintenance &amp; Facility
+                        </option>
+                        <option value="Resort Supervisor / Manager" {{ old('position') === 'Resort Supervisor / Manager' ? 'selected' : '' }}>
+                            👔 Resort Supervisor / Manager
+                        </option>
+                        <option value="General Staff" {{ old('position', 'General Staff') === 'General Staff' ? 'selected' : '' }}>
+                            👤 General Staff (No Specific Role)
+                        </option>
+                    </select>
                 </div>
 
 

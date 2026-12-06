@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminBackupController extends Controller
 {
@@ -48,11 +49,33 @@ class AdminBackupController extends Controller
         }
     }
 
-    public function download(BackupHistory $backup): StreamedResponse
+    /**
+     * FAIL-SAFE BACKUP FILE DOWNLOAD (Checks storage/app and storage/app/private)
+     */
+    public function download(BackupHistory $backup): StreamedResponse|BinaryFileResponse|RedirectResponse
     {
-        abort_unless($backup->existsOnDisk(), 404, 'Backup file missing.');
+        // 1. Titingnan muna sa Storage disk
+        if (Storage::disk($backup->disk)->exists($backup->path)) {
+            try {
+                return Storage::disk($backup->disk)->download($backup->path, $backup->filename);
+            } catch (\Throwable $e) {
+                // Fallthrough sa direct file_exists
+            }
+        }
 
-        return Storage::disk($backup->disk)->download($backup->path, $backup->filename);
+        // 2. Direct path check sa storage/app
+        $fullPath = storage_path('app/' . $backup->path);
+        if (file_exists($fullPath)) {
+            return response()->download($fullPath, $backup->filename);
+        }
+
+        // 3. Fallback check sa storage/app/private (Laravel 11/12 default)
+        $privatePath = storage_path('app/private/' . $backup->path);
+        if (file_exists($privatePath)) {
+            return response()->download($privatePath, $backup->filename);
+        }
+
+        return back()->with('error', 'Backup file missing on server disk.');
     }
 
     public function restore(Request $request, BackupHistory $backup): RedirectResponse
@@ -75,9 +98,19 @@ class AdminBackupController extends Controller
 
     public function destroy(BackupHistory $backup): RedirectResponse
     {
-        if ($backup->existsOnDisk()) {
+        if (Storage::disk($backup->disk)->exists($backup->path)) {
             Storage::disk($backup->disk)->delete($backup->path);
+        } else {
+            $fullPath = storage_path('app/' . $backup->path);
+            if (file_exists($fullPath)) {
+                @unlink($fullPath);
+            }
+            $privatePath = storage_path('app/private/' . $backup->path);
+            if (file_exists($privatePath)) {
+                @unlink($privatePath);
+            }
         }
+
         $backup->delete();
 
         return back()->with('success', 'Backup deleted.');

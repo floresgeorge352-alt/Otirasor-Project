@@ -386,7 +386,7 @@
 
                     <div id="senior-pwd-fields" style="display: {{ old('is_senior_pwd') ? 'block' : 'none' }}; margin-top: 15px; padding-top: 15px; border-top: 1px solid #bbf7d0;">
                         <div class="form-group" style="margin-bottom: 15px;">
-                            <label for="senior_pwd_count">Number of Senior / PWD guests <span class="required">*</span></label>
+                            <label for="senior_pwd_count">Number of Senior / PWD guests (adults or kids) <span class="required">*</span></label>
                             <select id="senior_pwd_count" name="senior_pwd_count" style="background: white;"></select>
                             <div class="upload-help">The discount applies only to each Senior / PWD guest's own share. Only one of Senior/PWD discount or Promo code is applied (whichever is higher). Each Senior / PWD needs an ID number and ID photo, and must present the ID upon check-in.</div>
                         </div>
@@ -579,42 +579,52 @@
         if (el) el.style.display = show ? 'table-row' : 'none';
     }
 
-    // Senior/PWD count dropdown: hanggang bilang lang ng adults
+    function totalGuestCount() {
+        return Math.max(1, parseInt(adultsSelect?.value || 1) + parseInt(kidsSelect?.value || 0));
+    }
+
+    // Senior/PWD count dropdown: hanggang TOTAL guests (adults + kids)
     function buildSeniorOptions() {
         if (!seniorCountSel) return;
-        const adults = parseInt(adultsSelect?.value || 1);
+        const maxGuests = totalGuestCount();
         const current = parseInt(seniorCountSel.value || seniorCountPref || 1);
 
         seniorCountSel.innerHTML = '';
-        for (let i = 1; i <= adults; i++) {
+        for (let i = 1; i <= maxGuests; i++) {
             const opt = document.createElement('option');
             opt.value = i;
             opt.textContent = i;
             seniorCountSel.appendChild(opt);
         }
-        seniorCountSel.value = Math.min(Math.max(current, 1), adults);
+        seniorCountSel.value = Math.min(Math.max(current, 1), maxGuests);
     }
 
     // Isang ID number + ID photo bawat Senior/PWD (#2 pataas dito)
+    // Pinapanatili ang naka-type na values kapag nagbago ang bilang
     function buildExtraSeniorFields(count) {
         if (!extraSeniorBox) return;
         const needed = Math.max(0, count - 1);
         if (needed === extraBuiltFor) return;
 
-        extraSeniorBox.innerHTML = '';
-        for (let i = 1; i <= needed; i++) {
-            const wrap = document.createElement('div');
-            wrap.style.cssText = 'margin-top:15px;padding-top:15px;border-top:1px dashed #bbf7d0;';
-            wrap.innerHTML =
-                '<div class="form-group" style="margin-bottom:15px;">' +
-                    '<label>Senior / PWD #' + (i + 1) + ' ID Number <span class="required">*</span></label>' +
-                    '<input type="text" name="senior_pwd_others[' + i + '][id]" placeholder="Enter ID number" required style="background:white;">' +
-                '</div>' +
-                '<div class="form-group">' +
-                    '<label>Senior / PWD #' + (i + 1) + ' ID Photo <span class="required">*</span></label>' +
-                    '<input type="file" name="senior_pwd_others[' + i + '][proof]" accept=".jpg,.jpeg,.png,.webp" required style="background:white;">' +
-                '</div>';
-            extraSeniorBox.appendChild(wrap);
+        if (needed < extraBuiltFor) {
+            while (extraSeniorBox.children.length > needed) {
+                extraSeniorBox.removeChild(extraSeniorBox.lastElementChild);
+            }
+        } else {
+            for (let i = extraBuiltFor + 1; i <= needed; i++) {
+                const wrap = document.createElement('div');
+                wrap.style.cssText = 'margin-top:15px;padding-top:15px;border-top:1px dashed #bbf7d0;';
+                wrap.innerHTML =
+                    '<div class="form-group" style="margin-bottom:15px;">' +
+                        '<label>Senior / PWD #' + (i + 1) + ' ID Number <span class="required">*</span></label>' +
+                        '<input type="text" name="senior_pwd_others[' + i + '][id]" placeholder="Enter ID number" required style="background:white;">' +
+                    '</div>' +
+                    '<div class="form-group">' +
+                        '<label>Senior / PWD #' + (i + 1) + ' ID Photo <span class="required">*</span></label>' +
+                        '<input type="file" name="senior_pwd_others[' + i + '][proof]" accept=".jpg,.jpeg,.png,.webp" required style="background:white;">' +
+                    '</div>';
+                extraSeniorBox.appendChild(wrap);
+            }
         }
         extraBuiltFor = needed;
     }
@@ -658,19 +668,24 @@
         const subtotal = accommodationTotal + beachTotal + poolTotal;
         const guests   = Math.max(1, total);
 
-        // Senior / PWD (share lang nila)
+        // Senior / PWD (share lang nila) — pwedeng adult o kid
         const isSenior = document.getElementById('is_senior_pwd')?.checked || false;
         let seniorCount = isSenior
-            ? Math.min(Math.max(1, parseInt(seniorCountSel?.value || 1)), adults)
+            ? Math.min(Math.max(1, parseInt(seniorCountSel?.value || 1)), guests)
             : 0;
 
         buildExtraSeniorFields(seniorCount);
 
+        let seniorAdults = Math.min(seniorCount, adults);
+        let seniorKids   = seniorCount - seniorAdults;
+
         let seniorGross = 0;
         if (seniorCount > 0) {
             seniorGross = (seniorCount * accommodationTotal / guests)
-                        + (seniorCount * beachAdultRate)
-                        + (Math.min(seniorCount, poolAdults) * poolAdultRate);
+                        + (seniorAdults * beachAdultRate)
+                        + (seniorKids * beachKidRate)
+                        + (Math.min(seniorAdults, poolAdults) * poolAdultRate)
+                        + (Math.min(seniorKids, poolKids) * poolKidRate);
         }
         let seniorNet     = seniorGross / 1.12;
         let seniorPays    = seniorNet * 0.80;
@@ -769,7 +784,9 @@
             });
     }
 
+    // Kapag nagbago ang adults O kids, i-rebuild ang Senior/PWD dropdown
     if (adultsSelect) adultsSelect.addEventListener('change', buildSeniorOptions);
+    if (kidsSelect)   kidsSelect.addEventListener('change', buildSeniorOptions);
 
     [adultsSelect, kidsSelect, poolAdultsSel, poolKidsSel, seniorCountSel].forEach(el => {
         if (el) el.addEventListener('change', recalc);

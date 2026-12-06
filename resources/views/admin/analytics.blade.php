@@ -58,27 +58,39 @@
         .text-yellow { color: #d97706; }
         .text-green { color: #059669; }
 
+        /* RESPONSIVE MOBILE STYLING FOR NAVBAR & CHARTS */
         @media (max-width: 850px) {
+            nav {
+                padding: 12px 15px;
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+            .brand { justify-content: center; }
+            .nav-links { width: 100%; justify-content: center; flex-wrap: wrap; gap: 8px 10px; }
+            .nav-links a { font-size: 12px; padding: 6px 12px; background: rgba(255,255,255,0.15); border-radius: 20px; }
+
+            .header-flex { flex-direction: column; align-items: stretch; gap: 12px; }
+            .btn-back { width: 100%; justify-content: center; text-align: center; }
             .chart-grid { grid-template-columns: 1fr; }
-            .stat-grid { grid-template-columns: 1fr 1fr; }
-        }
-        @media (max-width: 500px) {
             .stat-grid { grid-template-columns: 1fr; }
+            
+            #analytics-search { width: 100% !important; }
+            .no-print { flex-direction: column; align-items: stretch; gap: 12px !important; }
+            .no-print > div { width: 100%; flex-direction: column; }
+            .no-print a { width: 100%; justify-content: center; text-align: center; }
         }
 
         /* === PRINT STYLES PARA SA BUONG PAGE === */
         @media print {
-            /* Itago ang navigation bar at mga buttons sa print */
             nav, .btn-back, .year-form, .no-print {
                 display: none !important;
             }
-            /* I-adjust ang container para sakto sa papel */
             .container { 
                 margin: 0 !important; 
                 padding: 0 !important; 
                 max-width: 100% !important; 
             }
-            /* Siguraduhing hindi mapuputol ang charts */
             .chart-grid {
                 page-break-inside: avoid;
             }
@@ -100,10 +112,12 @@
     </div>
 
     <div class="nav-links">
+        <a href="/admin/dashboard">🏠 Dashboard</a>
+        <a href="/admin/bookings">📋 Bookings</a>
         <a href="/admin/notifications" style="position: relative;">
             🔔 Notifications
             @if (($unreadNotificationsCount ?? 0) > 0)
-                <span style="position: absolute; top: 0; right: 0; background: #e63946; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px;">
+                <span style="position: absolute; top: -5px; right: -8px; background: #e63946; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px;">
                     {{ $unreadNotificationsCount }}
                 </span>
             @endif
@@ -122,7 +136,7 @@
             ← Back to Dashboard
         </a>
 
-        <div style="display: flex; gap: 10px; align-items: center;">
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
             <!-- PRINT FULL REPORT BUTTON -->
             <button onclick="window.print()" style="padding: 9px 15px; background: #10b981; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; font-family: Arial;">
                 🖨️ Print Full Report
@@ -152,8 +166,8 @@
         </div>
 
         <div class="recent-card">
-            <h3 class="chart-title">Booking Status</h3>
-            <div style="position: relative; height: 300px; width: 100%;">
+            <h3 class="chart-title">Booking Status (Click slice to view bookings)</h3>
+            <div style="position: relative; height: 300px; width: 100%; cursor: pointer;">
                 <canvas id="statusChart"></canvas>
             </div>
         </div>
@@ -161,9 +175,8 @@
 
     <div class="chart-grid">
         <div class="recent-card">
-            <!-- CHANGED TITLE HERE -->
-            <h3 class="chart-title">Payment Method (GCash Only)</h3>
-            <div style="position: relative; height: 300px; width: 100%;">
+            <h3 class="chart-title">Payment Method (Click GCash slice to view payments)</h3>
+            <div style="position: relative; height: 300px; width: 100%; cursor: pointer;">
                 <canvas id="paymentChart"></canvas>
             </div>
         </div>
@@ -222,10 +235,10 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;" class="no-print">
                 <h3 class="chart-title" style="margin: 0;">Employee Attendance Breakdown ({{ $selectedYear }})</h3>
                 
-                <div style="display: flex; gap: 10px; align-items: center;">
-                    <div style="position: relative;">
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <div style="position: relative; flex: 1; min-width: 200px;">
                         <input type="text" id="analytics-search" value="{{ $search ?? '' }}" placeholder="Search employee name..." 
-                            style="padding: 8px 10px 8px 35px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; font-size: 14px; width: 250px;">
+                            style="padding: 8px 10px 8px 35px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; font-size: 14px; width: 100%;">
                         <span style="position: absolute; left: 10px; top: 9px; color: #999;">🔍</span>
                     </div>
                     
@@ -236,7 +249,7 @@
                 </div>
             </div>
             
-            <!-- TABLE CONTAINER (Mako-control ng JS) -->
+            <!-- TABLE CONTAINER -->
             <div id="analytics-table-container">
                 @include('admin.analytics._table', ['employeeStats' => $employeeStats])
             </div>
@@ -248,6 +261,15 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
+
+        const xAxisConfig = {
+            ticks: {
+                autoSkip: false,
+                maxRotation: 45,
+                minRotation: 30,
+                font: { size: 10 }
+            }
+        };
 
         // --- Monthly Bookings ---
         const ctxMonthly = document.getElementById('monthlyChart').getContext('2d');
@@ -267,16 +289,20 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                scales: {
+                    x: xAxisConfig,
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                }
             }
         });
 
-        // --- Status Distribution ---
+        // --- Status Distribution (CLICKABLE INTERACTIVE SLICES) ---
+        const statusLabels = {!! json_encode(array_keys($statusData)) !!};
         const ctxStatus = document.getElementById('statusChart').getContext('2d');
         new Chart(ctxStatus, {
             type: 'doughnut',
             data: {
-                labels: {!! json_encode(array_keys($statusData)) !!},
+                labels: statusLabels,
                 datasets: [{
                     data: {!! json_encode(array_values($statusData)) !!},
                     backgroundColor: ['#fbbf24', '#10b981', '#ef4444', '#6b7280'],
@@ -286,11 +312,18 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                onClick: (evt, activeElements) => {
+                    if (activeElements && activeElements.length > 0) {
+                        const index = activeElements[0].index;
+                        const clickedStatus = statusLabels[index].toLowerCase().replace(/\s+/g, '_');
+                        window.location.href = `/admin/bookings?filter=${clickedStatus}`;
+                    }
+                },
                 plugins: { legend: { position: 'bottom' } }
             }
         });
 
-        // --- Payment Method (GCash Only) ---
+        // --- Payment Method (GCash Only - CLICKABLE TO PAYMENTS PAGE) ---
         const ctxPayment = document.getElementById('paymentChart').getContext('2d');
         new Chart(ctxPayment, {
             type: 'doughnut',
@@ -298,13 +331,18 @@
                 labels: {!! json_encode(array_keys($paymentMethodData)) !!},
                 datasets: [{
                     data: {!! json_encode(array_values($paymentMethodData)) !!},
-                    backgroundColor: ['#10b981'], // Isang kulay lang (Green) para sa GCash
+                    backgroundColor: ['#10b981'],
                     borderWidth: 1
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                onClick: (evt, activeElements) => {
+                    if (activeElements && activeElements.length > 0) {
+                        window.location.href = '/admin/payments';
+                    }
+                },
                 plugins: { legend: { position: 'bottom' } }
             }
         });
@@ -329,7 +367,10 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }
+                scales: {
+                    x: xAxisConfig,
+                    y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+                }
             }
         });
 
@@ -362,6 +403,7 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
+                    x: xAxisConfig,
                     y: {
                         beginAtZero: true,
                         ticks: { callback: v => '₱' + Number(v).toLocaleString() }

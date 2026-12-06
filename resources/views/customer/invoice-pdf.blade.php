@@ -35,25 +35,26 @@
     </div>
 
     @php
+        $b = $booking->breakdown;
         $accTotal = (float) ($booking->accommodation_total ?? 0);
         
         $adults = (int) ($booking->number_of_adults ?? 0);
         $kids = (int) ($booking->number_of_kids ?? 0);
         $adultRate = (float) ($booking->entrance_adult_rate ?? 20);
         $childRate = (float) ($booking->entrance_child_rate ?? 10);
-        $beachEntranceTotal = ($adults * $adultRate) + ($kids * $childRate);
+        $beachEntranceTotal = $b['entrance_total'];
 
         $poolAdults = (int) ($booking->pool_adults ?? 0);
         $poolKids = (int) ($booking->pool_kids ?? 0);
         $poolAdultRate = (float) ($booking->swimming_adult_rate ?? 70);
         $poolChildRate = (float) ($booking->swimming_child_rate ?? 50);
-        $poolTotal = ($poolAdults * $poolAdultRate) + ($poolKids * $poolChildRate);
+        $poolTotal = $b['pool_total'];
 
-        $subtotal = $accTotal + $beachEntranceTotal + $poolTotal;
-        $tax = $subtotal * 0.12; // 12% VAT Example
+        // Galing sa breakdown para isang computation lang
+        $subtotal = $b['subtotal'];
         $discount = (float) ($booking->discount_amount ?? 0);
         $rewardDisc = (float) ($booking->reward_discount ?? 0);
-        $netTotal = ($subtotal + $tax) - $discount - $rewardDisc;
+        $regularGross = $b['vatable_sales'] + $b['vat'];
     @endphp
 
     <table class="info-grid">
@@ -103,10 +104,14 @@
                 <td>Subtotal</td>
                 <td style="text-align: right;">PHP {{ number_format($subtotal, 2) }}</td>
             </tr>
-            <tr>
-                <td>Value Added Tax (VAT 12%)</td>
-                <td style="text-align: right;">PHP {{ number_format($tax, 2) }}</td>
+
+            @if($b['senior_applied'])
+            <tr style="color: #16a34a; font-weight: bold;">
+                <td>Senior / PWD Discount ({{ $b['senior_count'] }} guest, VAT-exempt + 20% off)</td>
+                <td style="text-align: right;">- PHP {{ number_format($b['senior_benefit'], 2) }}</td>
             </tr>
+            @endif
+
             @if($discount > 0)
                 <tr style="color: #16a34a;">
                     <td>Promo Discount ({{ $booking->promo_code }})</td>
@@ -119,13 +124,42 @@
                     <td style="text-align: right;">- PHP {{ number_format($rewardDisc, 2) }}</td>
                 </tr>
             @endif
+
+            <tr style="background: #f9f9f9; font-weight: bold; border-top: 1px solid #e2e8f0;">
+                <td>Total Amount Payable (VAT Inclusive)</td>
+                <td style="text-align: right;">PHP {{ number_format($b['total'], 2) }}</td>
+            </tr>
+
+            <tr>
+                <td>VATable Sales (Gross)</td>
+                <td style="text-align: right;">PHP {{ number_format($regularGross, 2) }}</td>
+            </tr>
+            <tr>
+                <td>Less: VAT (12%)</td>
+                <td style="text-align: right;">- PHP {{ number_format($b['vat'], 2) }}</td>
+            </tr>
+            <tr style="border-bottom: 2px solid #023e8a;">
+                <td><strong>Amount Net of VAT (Regular)</strong></td>
+                <td style="text-align: right;"><strong>PHP {{ number_format($b['vatable_sales'], 2) }}</strong></td>
+            </tr>
+
+            @if($b['senior_applied'])
+            <tr>
+                <td>VAT-Exempt Sales (Senior / PWD Net)</td>
+                <td style="text-align: right;">PHP {{ number_format($b['senior_net'], 2) }}</td>
+            </tr>
+            <tr style="border-bottom: 2px solid #023e8a;">
+                <td>Amount Payable by Senior / PWD</td>
+                <td style="text-align: right;">PHP {{ number_format($b['senior_pays'], 2) }}</td>
+            </tr>
+            @endif
         </tbody>
     </table>
 
     <table width="100%" style="background: #023e8a; color: white; border-radius: 8px; padding: 12px; margin-top: 15px;">
         <tr>
             <td style="font-size: 14px; font-weight: bold; color: white;">GRAND TOTAL</td>
-            <td style="text-align: right; font-size: 18px; font-weight: bold; color: #fbbf24;">PHP {{ number_format(max(0, $netTotal), 2) }}</td>
+            <td style="text-align: right; font-size: 18px; font-weight: bold; color: #fbbf24;">PHP {{ number_format($b['total'], 2) }}</td>
         </tr>
     </table>
 

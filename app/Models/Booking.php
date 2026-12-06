@@ -45,6 +45,8 @@ class Booking extends Model
         'senior_pwd_id',
         'senior_pwd_id_proof',
         'senior_pwd_others',
+        'senior_pwd_status',
+        'senior_pwd_rejection_reason',
         'reward_points_used',
         'reward_discount',
         'refund_status',
@@ -112,6 +114,9 @@ class Booking extends Model
      *   3. Ang natitirang regular guests = VATable sales.
      *
      * Promo at Senior/PWD: isa lang ang ilalapat (promo > 0 = promo ang nanalo).
+     *
+     * Senior/PWD ay pwedeng adult O kid. Una silang binibilang sa adults,
+     * ang sobra ay binibilang sa kids (kid rates).
      */
     public static function computeBreakdown(array $d): array
     {
@@ -132,20 +137,24 @@ class Booking extends Model
         $subtotal      = $acc + $entranceTotal + $poolTotal;
         $guests        = max(1, $adults + $kids);
 
-        // Senior/PWD: hindi pwedeng lumampas sa bilang ng adults
+        // Senior/PWD: hindi pwedeng lumampas sa TOTAL guests (adults + kids)
         $seniorCount = $promo > 0
             ? 0
-            : min((int) ($d['senior_count'] ?? 0), $adults);
+            : min((int) ($d['senior_count'] ?? 0), $guests);
+
+        $seniorAdults = min($seniorCount, $adults);
+        $seniorKids   = $seniorCount - $seniorAdults;
 
         // ------------------------------------------------------------
         // SENIOR / PWD SHARE
         // ------------------------------------------------------------
-        // Gross share ng senior: bahagi sa accommodation + entrance + pool
         $seniorGross = 0.0;
         if ($seniorCount > 0) {
             $seniorGross = ($seniorCount * $acc / $guests)
-                         + ($seniorCount * $entAdult)
-                         + (min($seniorCount, $poolAdults) * $poolAdultR);
+                         + ($seniorAdults * $entAdult)
+                         + ($seniorKids * $entKid)
+                         + (min($seniorAdults, $poolAdults) * $poolAdultR)
+                         + (min($seniorKids, $poolKids) * $poolKidR);
         }
 
         // VAT-exempt na net amount ng senior (hatiin sa 1.12)
@@ -208,6 +217,54 @@ class Booking extends Model
             'reward'              => $this->reward_discount,
             'senior_count'        => $this->is_senior_pwd ? max(1, (int) $this->senior_pwd_count) : 0,
         ]);
+    }
+
+    /**
+     * Lahat ng Senior/PWD (ID number + proof photo + review status): #1 + #2 pataas.
+     *
+     * #1 ay galing sa columns (senior_pwd_*), #2 pataas ay galing sa senior_pwd_others JSON.
+     * status: null | 'Rejected' | 'Resubmitted'
+     */
+    public function getSeniorEntriesAttribute(): array
+    {
+        $entries = [];
+
+        if ($this->senior_pwd_id || $this->senior_pwd_id_proof) {
+            $entries[] = [
+                'id'               => $this->senior_pwd_id,
+                'proof'            => $this->senior_pwd_id_proof,
+                'status'           => $this->senior_pwd_status,
+                'rejection_reason' => $this->senior_pwd_rejection_reason,
+            ];
+        }
+
+        foreach ((array) $this->senior_pwd_others as $other) {
+            $entries[] = [
+                'id'               => $other['id'] ?? null,
+                'proof'            => $other['proof'] ?? null,
+                'status'           => $other['status'] ?? null,
+                'rejection_reason' => $other['rejection_reason'] ?? null,
+            ];
+        }
+
+        return $entries;
+    }
+
+    /**
+     * True kapag may rejected na proof (GCash o Senior/PWD ID) na kailangang i-resend ng customer.
+     */
+    public function getActionNeededAttribute(): bool
+    {
+        if ($this->status !== 'Pending') {
+            return false;
+        }
+
+        if ($this->payment_method === 'GCash' && $this->payment_status === 'Rejected') {
+            return true;
+        }
+
+        return collect($this->senior_entries)
+            ->contains(fn ($e) => ($e['status'] ?? null) === 'Rejected');
     }
 
     public function getNetTotalAttribute(): float

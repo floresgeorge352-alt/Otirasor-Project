@@ -3,7 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - Otirasor Beach and Resort</title>
+
+    @php
+        $activeName = \App\Models\Setting::get('resort_name', 'Otirasor Beach and Resort');
+        $activeLogo = \App\Models\Setting::get('resort_logo');
+        $activeLogoUrl = $activeLogo ? asset('storage/' . $activeLogo) : asset('images/otirasor-logo.png');
+        
+        $activeAuthBg = \App\Models\Setting::get('resort_auth_bg');
+        $activeAuthBgUrl = $activeAuthBg ? asset('storage/' . $activeAuthBg) : asset('images/Home-hero.jpeg.jpg');
+    @endphp
+
+    <title>Register - {{ $activeName }}</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,16 +28,16 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            /* Background image na may overlay */
+            /* DYNAMIC RESORT AUTH BACKGROUND WITH OVERLAY */
             background: linear-gradient(rgba(2, 62, 138, 0.6), rgba(2, 62, 138, 0.8)), 
-                        url('https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover no-repeat;
+                        url('{{ $activeAuthBgUrl }}') center/cover no-repeat fixed;
             padding: 20px;
         }
 
         .register-container {
             width: 100%;
             max-width: 450px;
-            background: rgba(255, 255, 255, 0.95); /* Semi-transparent white */
+            background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
             border-radius: 20px;
             padding: 40px;
@@ -47,22 +57,26 @@
         }
 
         .logo-section img {
-            width: 70px;
-            height: 70px;
+            width: 80px;
+            height: 80px;
             object-fit: contain;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
+            border-radius: 50%;
+            background: white;
+            padding: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
         }
 
         .logo-section h2 {
             color: #023e8a;
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 700;
             margin-bottom: 5px;
         }
 
         .logo-section p {
             color: #6b7280;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .form-group {
@@ -144,6 +158,7 @@
             color: #dc2626;
             font-size: 12px;
             margin-top: 5px;
+            display: block;
         }
     </style>
 </head>
@@ -151,8 +166,10 @@
 
     <div class="register-container">
         <div class="logo-section">
-            <img src="{{ asset('images/otirasor-logo.png') }}" alt="Otirasor Logo">
-            <h2>Join Otirasor</h2>
+            <a href="/">
+                <img src="{{ $activeLogoUrl }}" alt="{{ $activeName }} Logo">
+            </a>
+            <h2>Join {{ $activeName }}</h2>
             <p>Create your account to start booking.</p>
         </div>
 

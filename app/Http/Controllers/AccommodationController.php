@@ -66,9 +66,11 @@ class AccommodationController extends Controller
                 if (! empty($info)) {
                     $available = $info['available'];
                     $onHold = ! $available && ! empty($info['on_hold']);
+                    $bookingStatus = $info['booking_status'] ?? null; // NEW
                 } else {
                     $available = $accommodation->status === 'available';
                     $onHold = false;
+                    $bookingStatus = null; // NEW
                 }
 
                 return [
@@ -83,6 +85,7 @@ class AccommodationController extends Controller
                     'available' => $available,
                     'on_hold' => $onHold,
                     'status' => $accommodation->status,
+                    'booking_status' => $bookingStatus, // NEW
                 ];
             }
         );
@@ -135,6 +138,7 @@ class AccommodationController extends Controller
                 'on_hold' => $isHeld,
                 'status' => $acc->status,
                 'hold_expires_at' => $expiresAt,
+                'booking_status' => $info['booking_status'] ?? null, // NEW
             ];
         });
 

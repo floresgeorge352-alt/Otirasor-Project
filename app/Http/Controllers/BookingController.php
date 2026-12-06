@@ -134,7 +134,7 @@ class BookingController extends Controller
             'promo_code' => 'nullable|string|max:50',
             'use_rewards' => 'nullable|boolean',
             'is_senior_pwd' => 'nullable|boolean',
-            'senior_pwd_count' => 'nullable|required_if:is_senior_pwd,1|integer|min:1|max:50',
+            'senior_pwd_count' => 'nullable|required_if:is_senior_pwd,1|integer|min:1|max:100',
             'senior_pwd_id' => 'nullable|required_if:is_senior_pwd,1|string|max:100',
             'senior_pwd_id_proof' => 'nullable|required_if:is_senior_pwd,1|image|mimes:jpg,jpeg,png,webp|max:5120',
             'senior_pwd_others' => 'nullable|array',
@@ -208,14 +208,13 @@ class BookingController extends Controller
         $facilityTotal = $beachEntranceTotal + $poolTotal;
         $subtotal = $accommodationTotal + $facilityTotal;
 
-        // 4. Senior/PWD count (hindi pwedeng lumampas sa bilang ng adults)
+        // 4. Senior/PWD count (hindi pwedeng lumampas sa TOTAL guests: adults + kids)
         $isSeniorPwd = $request->boolean('is_senior_pwd');
         $seniorPwdId = $request->input('senior_pwd_id');
         $seniorPwdCount = $isSeniorPwd
-            ? min(max(1, (int) $request->input('senior_pwd_count', 1)), $numberOfAdults)
+            ? min(max(1, (int) $request->input('senior_pwd_count', 1)), max(1, $totalGuests))
             : 0;
 
-        // Bawat Senior/PWD ay kailangan ng ID number at ID photo
         if ($isSeniorPwd && $seniorPwdCount > 1
             && count($request->input('senior_pwd_others', [])) < $seniorPwdCount - 1) {
             return back()
@@ -253,8 +252,6 @@ class BookingController extends Controller
             }
         }
 
-        // Isa lang ang ilalapat: Promo o Senior/PWD (ang mas mataas na benefit).
-        // Tie = Senior/PWD ang mananalo.
         if ($discountAmount > 0 && $seniorPwdCount > 0) {
             $seniorOnly = Booking::computeBreakdown($rateData + [
                 'senior_count' => $seniorPwdCount,
@@ -268,7 +265,7 @@ class BookingController extends Controller
             }
         }
 
-        // 6. Reward Points Discount (sa regular guests lang, hindi sa share ng senior/PWD)
+        // 6. Reward Points Discount
         $rawRewardDiscount = 0;
         $availablePoints = 0;
 
@@ -304,7 +301,6 @@ class BookingController extends Controller
             $seniorIdProof = $request->file('senior_pwd_id_proof')->store('senior-pwd-proofs', 'public');
         }
 
-        // Senior/PWD #2 pataas
         $seniorOthers = [];
         if ($isSeniorPwd && $seniorPwdCount > 1) {
             $others = array_slice($request->input('senior_pwd_others', []), 0, $seniorPwdCount - 1, true);
@@ -321,7 +317,7 @@ class BookingController extends Controller
             }
         }
 
-        // 8. Isagawa ang Database Transaction sa paggawa ng Booking
+        // 8. Database Transaction
         $booking = DB::transaction(function () use (
             $request, $selectedAccommodations, $totalGuests, $numberOfAdults, $numberOfKids,
             $gcashProof, $seniorIdProof, $accommodationTotal, $facilityTotal, $poolAdults, $poolKids,
@@ -395,7 +391,6 @@ class BookingController extends Controller
                 'remarks' => 'Initial GCash payment submitted by customer.',
             ]);
 
-            // I-notify ang mga Admin sa bagong booking
             User::where('role', 'admin')->get()->each(function ($admin) use ($booking) {
                 $admin->notify(new NewBookingNotification($booking));
             });
@@ -403,7 +398,6 @@ class BookingController extends Controller
             return $booking;
         });
 
-        // 9. I-dispatch ang Real-Time Events at i-redirect sa confirmation page
         \App\Events\BookingCreated::dispatch($booking);
         \App\Events\DashboardStatsUpdated::dispatch();
 
@@ -457,7 +451,6 @@ class BookingController extends Controller
         $beachEntranceTotal = ((int) $booking->number_of_adults * $entranceAdultFee) + ((int) $booking->number_of_kids * $entranceChildFee);
         $poolTotal = ((int) $booking->pool_adults * $swimmingAdultFee) + ((int) $booking->pool_kids * $swimmingChildFee);
 
-        // Iisang computation (Booking::computeBreakdown) para sa lahat ng view
         $breakdown = $booking->breakdown;
         $grandTotal = $breakdown['total'];
         $seniorDiscount = $breakdown['senior_benefit'];
@@ -477,10 +470,20 @@ class BookingController extends Controller
             ->where('user_id', auth()->id())
             ->firstOrFail();
 
+        $paymentRejected = $booking->status === 'Pending' && $booking->payment_method === 'GCash' && $booking->payment_status === 'Rejected';
+        
+        $rejectedSeniorsCount = $booking->status === 'Pending'
+            ? collect($booking->senior_entries ?? [])->filter(fn($e) => ($e['status'] ?? null) === 'Rejected')->count()
+            : 0;
+
+        $actionNeeded = $paymentRejected || ($rejectedSeniorsCount > 0);
+
         return response()->json([
             'status' => $booking->status,
             'payment_status' => $booking->payment_status,
             'rejection_reason' => $booking->rejection_reason,
+            'action_needed' => $actionNeeded,
+            'rejected_seniors_count' => $rejectedSeniorsCount,
             'receipt_number' => $booking->receipt_number ?: 'ER-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT),
             'updated_at' => optional($booking->updated_at)->format('F d, Y h:i A'),
         ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
@@ -543,13 +546,13 @@ class BookingController extends Controller
             ->first();
 
         if ($promo) {
-            return response()->json([
+            return response().json([
                 'valid' => true,
                 'discount' => $promo->discount_percentage,
             ]);
         }
 
-        return response()->json(['valid' => false]);
+        return response().json(['valid' => false]);
     }
 
     /**

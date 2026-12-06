@@ -17,15 +17,32 @@ nav{background:rgba(0,119,182,.97);padding:15px 50px;display:flex;justify-conten
 .nav-brand{display:flex;align-items:center;gap:12px;color:white;font-size:18px;font-weight:800;font-family:'Montserrat',sans-serif}
 .nav-brand img{width:45px;height:45px;object-fit:contain;border-radius:50%;background:white;padding:2px}
 nav .nav-links{display:flex;align-items:center;gap:20px}
-nav a{color:white;text-decoration:none;font-size:14px;font-weight:500}
+nav a{color:white;text-decoration:none;font-size:14px;font-weight:500;position:relative;}
 .logout-btn{background:none;border:none;color:white;font-size:14px;cursor:pointer;font-family:'Poppins',sans-serif}
+
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -12px;
+    background: #e63946;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+}
+
 .container{width:min(1440px,94%);margin:42px auto 70px}
 .container>h1{color:#023e8a;font-size:clamp(27px,3vw,36px);font-weight:800}
 .message{padding:15px 20px;border-radius:10px;margin:20px 0;font-weight:600;font-size:14px}
 .success{background:#ecfdf3;color:#166534;border:1px solid #bbf7d0}
 .error{background:#fff1f2;color:#991b1b;border:1px solid #fecaca}
 
-/* BACK BUTTON */
 .back-dashboard-btn {
     display: inline-flex;
     align-items: center;
@@ -50,8 +67,15 @@ nav a{color:white;text-decoration:none;font-size:14px;font-weight:500}
 .booking-toolbar h2{color:#173b64;font-size:20px;margin-bottom:5px}
 .booking-toolbar p{color:#718096;font-size:13px}
 .booking-filters{display:flex;gap:10px;align-items:center}
+
+/* 🔍 INSTANT REAL-TIME SEARCH FORM */
+.search-form-wrap { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .search-box{display:flex;align-items:center;gap:8px;background:white;border:1px solid #e2e8f0;border-radius:10px;padding:0 13px;min-width:260px;height:42px;color:#8492a6}
 .search-box input{width:100%;border:0;outline:0;font:13px 'Poppins',sans-serif}
+.search-submit-btn { background: #0077b6; color: white; border: none; padding: 0 16px; height: 42px; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer; }
+.search-submit-btn:hover { background: #023e8a; }
+.search-clear-link { background: #e2e8f0; color: #475569; text-decoration: none; padding: 0 14px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: bold; font-size: 13px; }
+
 .booking-filters select{height:42px;padding:0 13px;border:1px solid #e2e8f0;border-radius:10px;background:white;font:13px 'Poppins',sans-serif}
 .reservation-table-wrap{width:100%;overflow-x:auto;background:white;border:1px solid #e8eef5;border-radius:16px;box-shadow:0 8px 28px rgba(15,45,75,.06)}
 .reservation-table{width:100%;min-width:1020px;border-collapse:separate;border-spacing:0;text-align:left}
@@ -68,6 +92,8 @@ nav a{color:white;text-decoration:none;font-size:14px;font-weight:500}
 .confirmed{background:#e6f7ef;color:#147a4b}
 .rejected{background:#ffe8ec;color:#b52d43}
 .cancelled{background:#edf0f4;color:#586474}
+.resubmit-needed{background:#ffedd5;color:#9a3412;border:1px solid #fed7aa;}
+
 .details-toggle{border:1px solid #dbe5ef;background:white;color:#1d5d91;padding:8px 11px;border-radius:8px;font:600 11px 'Poppins',sans-serif;cursor:pointer}
 .details-toggle:hover{background:#edf6ff}
 .booking-detail-row[hidden]{display:none!important}
@@ -184,7 +210,14 @@ body.booking-modal-open{overflow:hidden}
         <a href="/accommodations">Book Now</a>
         <a href="/my-bookings">My Bookings</a>
         <a href="/my-requests">My Requests</a>
-        <a href="/notifications">🔔 Notifications</a>
+        <a href="/notifications" id="customerNotifLink" style="position: relative;">
+            🔔 Notifications
+            @if(auth()->user()->unreadNotifications->count() > 0)
+                <span class="notification-badge" id="customerNotifBadge">
+                    {{ auth()->user()->unreadNotifications->count() }}
+                </span>
+            @endif
+        </a>
         <form method="POST" action="{{ route('logout') }}" style="display:inline">
             @csrf
             <button type="submit" class="logout-btn">Logout</button>
@@ -208,27 +241,34 @@ body.booking-modal-open{overflow:hidden}
 <div class="message error">{{ session('error') }}</div>
 @endif
 
-@if($bookings->count())
+@if($bookings->count() || !empty($search) || !empty($status))
 
 <section class="booking-toolbar">
     <div>
         <h2>Your Reservations</h2>
         <p>Review your resort bookings and manage your reservations.</p>
     </div>
-    <div class="booking-filters">
+    
+    <!-- 🔍 INSTANT REAL-TIME SEARCH FORM (AUTO-SEARCHES ON TYPE) -->
+    <form method="GET" action="/my-bookings" class="search-form-wrap" id="customerSearchForm">
         <label class="search-box">
             <span>⌕</span>
-            <input type="search" id="bookingSearch" placeholder="Search booking, accommodation...">
+            <input type="search" name="search" id="bookingSearch" value="{{ $search ?? '' }}" placeholder="Type booking ID or room name to search..." autocomplete="off">
         </label>
-        <select id="statusFilter">
+        
+        <select name="status" id="statusFilter" onchange="this.form.submit()">
             <option value="">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Confirmed">Confirmed</option>
-            <option value="Rejected">Rejected</option>
-            <option value="Cancelled">Cancelled</option>
-            <option value="Pending Cancellation">Pending Cancellation</option>
+            <option value="Pending" {{ ($status ?? '') === 'Pending' ? 'selected' : '' }}>Pending</option>
+            <option value="Confirmed" {{ ($status ?? '') === 'Confirmed' ? 'selected' : '' }}>Confirmed</option>
+            <option value="Rejected" {{ ($status ?? '') === 'Rejected' ? 'selected' : '' }}>Rejected</option>
+            <option value="Cancelled" {{ ($status ?? '') === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
+            <option value="Pending Cancellation" {{ ($status ?? '') === 'Pending Cancellation' ? 'selected' : '' }}>Pending Cancellation</option>
         </select>
-    </div>
+
+        @if(!empty($search) || !empty($status))
+            <a href="/my-bookings" class="search-clear-link">Clear Filter</a>
+        @endif
+    </form>
 </section>
 
 <div class="reservation-table-wrap">
@@ -246,7 +286,7 @@ body.booking-modal-open{overflow:hidden}
 </thead>
 
 <tbody id="bookingTableBody">
-@foreach($bookings as $booking)
+@forelse($bookings as $booking)
 
 @php
     $accommodationRecords = $booking->relationLoaded('accommodations')
@@ -260,11 +300,19 @@ body.booking-modal-open{overflow:hidden}
     $checkOut = $booking->check_out ? \Carbon\Carbon::parse($booking->check_out) : null;
     $nights = ($checkIn && $checkOut) ? max(0, $checkIn->diffInDays($checkOut)) : 0;
 
+    $breakdown = $booking->breakdown;
     $accommodationTotal = (float) ($booking->accommodation_total ?? 0);
     $facilityTotal = (float) ($booking->facility_total ?? 0);
     $discountAmount = (float) ($booking->discount_amount ?? 0);
     $rewardDiscount = (float) ($booking->reward_discount ?? 0);
-    $netTotal = $accommodationTotal + $facilityTotal - $discountAmount - $rewardDiscount;
+    $netTotal = $breakdown['total'];
+
+    // ✅ PROOF REJECTION CHECK FOR CUSTOMER STATUS BADGE
+    $paymentRejected = $booking->payment_status === 'Rejected';
+    $rejectedSeniorCount = collect($booking->senior_entries ?? [])
+        ->filter(fn($e) => ($e['status'] ?? null) === 'Rejected')
+        ->count();
+    $needsResubmission = ($booking->status === 'Pending') && ($paymentRejected || $rejectedSeniorCount > 0);
 @endphp
 
 <tr class="booking-row"
@@ -288,7 +336,10 @@ body.booking-modal-open{overflow:hidden}
         <small class="payment-state">{{ $booking->payment_status ?: 'Unpaid' }}</small>
     </td>
     <td>
-        @if($booking->status === 'Pending')
+        <!-- ⚠️ CUSTOMER STATUS BADGE WITH 'NEEDS RESUBMISSION' PROMINENT BADGE -->
+        @if($needsResubmission)
+            <span class="status resubmit-needed" id="status-{{ $booking->id }}">⚠️ Needs Resubmission</span>
+        @elseif($booking->status === 'Pending')
             <span class="status pending" id="status-{{ $booking->id }}">Pending</span>
         @elseif($booking->status === 'Confirmed')
             <span class="status confirmed" id="status-{{ $booking->id }}">Confirmed</span>
@@ -435,6 +486,75 @@ body.booking-modal-open{overflow:hidden}
     </div>
 </div>
 
+{{-- 🧓 SENIOR / PWD ID SECTION WITH RE-UPLOAD BUTTON IF REJECTED --}}
+@if($booking->is_senior_pwd)
+<div class="detail-section">
+    <div class="detail-section-title">🧓 Senior Citizen / PWD Verification</div>
+    
+    @foreach($booking->senior_entries as $n => $entry)
+        <div class="info-box {{ ($entry['status'] ?? '') === 'Rejected' ? 'info-red' : 'info-green' }}" style="margin-bottom: 12px;">
+            <strong>Senior / PWD #{{ $n + 1 }} ID</strong><br>
+            <p style="margin: 4px 0;"><strong>ID Number:</strong> {{ $entry['id'] ?? 'Not provided' }}</p>
+
+            @if(!empty($entry['proof']))
+                <a class="proof-link" href="{{ asset('storage/' . $entry['proof']) }}" target="_blank" onclick="return openProofViewer(this.href)">
+                    View Uploaded ID Photo ↗
+                </a>
+            @endif
+
+            @if(($entry['status'] ?? '') === 'Rejected')
+                <div style="margin-top: 8px; color: #dc2626; font-weight: bold;">
+                    ⚠️ ID Proof Rejected by Admin!
+                    @if(!empty($entry['rejection_reason']))
+                        <p style="margin-top: 3px; font-weight: normal; font-size: 12px;">Reason: {{ $entry['rejection_reason'] }}</p>
+                    @endif
+                </div>
+
+                @if($booking->status === 'Pending')
+                    <button type="button" class="resubmit-btn" style="margin-top: 10px;"
+                        onclick="document.getElementById('resubmitSeniorModal-{{ $booking->id }}-{{ $n }}').classList.add('active')">
+                        🧓 Re-upload Senior ID #{{ $n + 1 }} Photo
+                    </button>
+                @endif
+            @endif
+        </div>
+
+        {{-- MODAL FOR SENIOR ID RE-UPLOAD --}}
+        @if(($entry['status'] ?? '') === 'Rejected' && $booking->status === 'Pending')
+        <div class="modal-overlay" id="resubmitSeniorModal-{{ $booking->id }}-{{ $n }}">
+            <div class="modal-content" style="border-top:4px solid #16a34a;">
+                <button class="modal-close" type="button"
+                    onclick="document.getElementById('resubmitSeniorModal-{{ $booking->id }}-{{ $n }}').classList.remove('active')">&times;</button>
+                <h3 style="color:#166534;">🧓 Re-upload Senior / PWD ID #{{ $n + 1 }}</h3>
+                <p style="font-size:13px;color:#4b5563;margin-bottom:15px;">
+                    Booking <strong>#{{ $booking->id }}</strong> — Please upload a clear photo of your Senior or PWD ID.
+                </p>
+
+                <form action="{{ route('customer.senior.resubmit', ['booking' => $booking->id, 'index' => $n]) }}"
+                      method="POST" enctype="multipart/form-data">
+                    @csrf
+
+                    <label style="font-weight:700;margin-bottom:8px;display:block;">Senior / PWD ID Number</label>
+                    <input type="text" name="senior_id" value="{{ $entry['id'] ?? '' }}" required
+                        style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin-bottom:15px;font-family:'Poppins',sans-serif;font-size:13px;">
+
+                    <label style="font-weight:700;margin-bottom:8px;display:block;">Photo of Senior / PWD ID (JPG / PNG / WEBP)</label>
+                    <input type="file" name="senior_proof" accept=".jpg,.jpeg,.png,.webp" required
+                        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin-bottom:15px;font-family:'Poppins',sans-serif;font-size:13px;">
+
+                    <div class="modal-actions">
+                        <button type="button" class="modal-btn-cancel"
+                            onclick="document.getElementById('resubmitSeniorModal-{{ $booking->id }}-{{ $n }}').classList.remove('active')">Cancel</button>
+                        <button type="submit" class="modal-btn-rewards" style="background:#16a34a;">Submit New ID Photo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        @endif
+    @endforeach
+</div>
+@endif
+
 <div class="detail-section">
     <div class="detail-section-title">💳 Payment Breakdown</div>
     <table class="payment-table">
@@ -511,10 +631,11 @@ body.booking-modal-open{overflow:hidden}
         </div>
     @endif
 
-    @if($booking->payment_status === 'For Verification' && $booking->payment_method === 'GCash')
+    {{-- ✅ RESUBMIT GCASH PROOF BUTTON (APPLIES WHEN REJECTED OR FOR VERIFICATION) --}}
+    @if(in_array($booking->payment_status, ['Rejected', 'For Verification']) && $booking->payment_method === 'GCash' && $booking->status === 'Pending')
         <div class="info-box info-yellow" style="border-left:4px solid #f59e0b;">
-            <strong>⚠️ Payment Needs Re-submission</strong>
-            <p style="margin:8px 0;">Your payment was re-opened by the admin. Please upload a new proof of payment.</p>
+            <strong>⚠️ GCash Payment Proof Needs Re-submission</strong>
+            <p style="margin:8px 0;">Please upload a new, clear screenshot of your GCash payment proof.</p>
             <button type="button" class="resubmit-btn"
                 onclick="document.getElementById('resubmitModal-{{ $booking->id }}').classList.add('active')">
                 📤 Resubmit Payment Proof
@@ -525,7 +646,7 @@ body.booking-modal-open{overflow:hidden}
             <div class="modal-content" style="border-top:4px solid #16a34a;">
                 <button class="modal-close" type="button"
                     onclick="document.getElementById('resubmitModal-{{ $booking->id }}').classList.remove('active')">&times;</button>
-                <h3 style="color:#166534;">📤 Resubmit Payment Proof</h3>
+                <h3 style="color:#166534;">📤 Resubmit GCash Payment Proof</h3>
                 <p style="font-size:13px;color:#4b5563;margin-bottom:15px;">
                     Booking <strong>#{{ $booking->id }}</strong> — Please upload your new GCash proof of payment.
                 </p>
@@ -832,7 +953,13 @@ body.booking-modal-open{overflow:hidden}
 </td>
 </tr>
 
-@endforeach
+@empty
+<tr>
+    <td colspan="7" style="text-align: center; padding: 40px; color: #64748b;">
+        No bookings match your search or filter.
+    </td>
+</tr>
+@endforelse
 </tbody>
 </table>
 </div>
@@ -875,7 +1002,7 @@ body.booking-modal-open{overflow:hidden}
 <div class="modal-overlay proof-viewer" id="proofViewer">
     <div class="proof-viewer-box">
         <div class="proof-viewer-bar">
-            <strong>📎 Payment Proof</strong>
+            <strong>📎 Payment / ID Proof</strong>
             <div class="proof-viewer-actions">
                 <a id="proofViewerOpen" class="proof-viewer-open" href="#" target="_blank" rel="noopener">Open in new tab ↗</a>
                 <button type="button" class="proof-viewer-close" onclick="closeProofViewer()">✕ Close</button>
@@ -896,7 +1023,7 @@ function openProofViewer(url) {
     const isPdf = /\.pdf($|\?)/i.test(url);
     const el = document.createElement(isPdf ? 'iframe' : 'img');
     el.src = url;
-    if (!isPdf) el.alt = 'Payment proof';
+    if (!isPdf) el.alt = 'Proof image';
     body.appendChild(el);
 
     if (openLink) openLink.href = url;
@@ -968,59 +1095,33 @@ document.addEventListener('keydown', function(event) {
 });
 
 document.addEventListener('DOMContentLoaded', function() {
-    const search = document.getElementById('bookingSearch');
-    const filter = document.getElementById('statusFilter');
-    const rows = Array.from(document.querySelectorAll('.booking-row'));
-    const pageTitle = document.getElementById('pageTitle');
+    // 🚀 INSTANT REAL-TIME SEARCH AS YOU TYPE (DEBOUNCED AUTO-SEARCH)
+    const searchInput = document.getElementById('bookingSearch');
+    const searchForm = document.getElementById('customerSearchForm');
+    let debounceTimer;
 
-    function filterBookings() {
-        const term = (search?.value || '').trim().toLowerCase();
-        const status = filter?.value || '';
-
-        rows.forEach(row => {
-            const matchesText = (row.dataset.search || '').includes(term);
-            const matchesStatus = !status || row.dataset.bookingStatus === status;
-            const visible = matchesText && matchesStatus;
-
-            row.hidden = !visible;
-
-            const id = row.id.replace('booking-card-', '');
-            const detail = document.getElementById('booking-details-' + id);
-
-            if (detail && !visible) {
-                detail.hidden = true;
-                document.body.classList.remove('booking-modal-open');
-
-                const button = document.querySelector('[aria-controls="booking-details-' + id + '"]');
-                if (button) button.setAttribute('aria-expanded', 'false');
-
-                const icon = document.getElementById('toggle-icon-' + id);
-                if (icon) icon.textContent = '＋';
-            }
+    if (searchInput && searchForm) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(function() {
+                searchForm.submit();
+            }, 400); // Auto-submits search across all 100+ DB bookings 400ms after user pauses typing
         });
     }
 
-    search?.addEventListener('input', filterBookings);
-    filter?.addEventListener('change', filterBookings);
-
-    // BASAHIN ANG URL PARAMETERS
+    // 🚀 1-CLICK DIRECT JUMP TO NOTIFICATION BOOKING & AUTO-OPEN MODAL
     const urlParams = new URLSearchParams(window.location.search);
-    const statusParam = urlParams.get('status');
-    const tabParam = urlParams.get('tab');
+    const openBookingId = urlParams.get('open_booking') || urlParams.get('booking_id');
 
-    if (statusParam && filter) {
-        filter.value = statusParam;
-        filterBookings();
-        
-        // Palitan ang page title
-        if (pageTitle) {
-            pageTitle.textContent = statusParam + ' Bookings';
-            pageTitle.style.color = statusParam === 'Confirmed' ? '#147a4b' : '#023e8a';
-        }
-    }
-
-    if (tabParam === 'reviews') {
-        if (pageTitle) pageTitle.textContent = 'My Bookings & Reviews';
+    // ✅ AUTO-OPEN AND SCROLL TO NOTIFICATION BOOKING
+    if (openBookingId) {
+        setTimeout(() => {
+            toggleBooking(openBookingId);
+            const targetRow = document.getElementById('booking-card-' + openBookingId);
+            if (targetRow) {
+                targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }, 350);
     }
 });
 
@@ -1066,12 +1167,33 @@ function attachRewardPreview(bookingId) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    if (!window.Echo) {
+    if (!window.window.Echo) {
         console.warn('Echo is not loaded.');
         return;
     }
 
     const userId = {{ auth()->id() }};
+
+    // 🔔 REAL-TIME NOTIFICATION LISTENERS (FOR RED BADGE & STATUS CHANGES)
+    window.Echo.private(`App.Models.User.${userId}`)
+        .notification((notification) => {
+            console.log('New Customer Notification received:', notification);
+
+            // Update Navbar Notification Badge Live
+            const notifBadge = document.getElementById('customerNotifBadge');
+            const notifLink = document.getElementById('customerNotifLink');
+
+            if (notifBadge) {
+                const currentCount = parseInt(notifBadge.textContent.trim()) || 0;
+                notifBadge.textContent = currentCount + 1;
+            } else if (notifLink) {
+                const newBadge = document.createElement('span');
+                newBadge.className = 'notification-badge';
+                newBadge.id = 'customerNotifBadge';
+                newBadge.textContent = '1';
+                notifLink.appendChild(newBadge);
+            }
+        });
 
     window.Echo.private(`customer.${userId}`)
         .listen('BookingStatusUpdated', (e) => {
@@ -1102,6 +1224,44 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 });
+</script>
+
+{{-- 🚀 SMART LIVE AUTO-SYNC SCRIPT FOR CUSTOMER MY BOOKINGS (Every 3 seconds) --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        setInterval(function () {
+            const isModalOpen = document.querySelector('.modal-overlay.active') || document.querySelector('.booking-detail-row:not([hidden])');
+            const isSearching = document.activeElement && document.activeElement.id === 'bookingSearch';
+            if (isModalOpen || isSearching) return;
+
+            fetch(window.location.href, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(html, 'text/html');
+
+                const newTable = newDoc.querySelector('#bookingTableBody');
+                const currentTable = document.querySelector('#bookingTableBody');
+
+                if (newTable && currentTable && newTable.innerHTML !== currentTable.innerHTML) {
+                    currentTable.innerHTML = newTable.innerHTML;
+                }
+
+                const newBadge = newDoc.querySelector('#customerNotifBadge');
+                const currentBadge = document.querySelector('#customerNotifBadge');
+                const notifLink = document.querySelector('#customerNotifLink');
+
+                if (newBadge && currentBadge) {
+                    currentBadge.innerHTML = newBadge.innerHTML;
+                } else if (newBadge && !currentBadge && notifLink) {
+                    notifLink.appendChild(newBadge);
+                }
+            })
+            .catch(err => console.log('Customer My Bookings live sync error:', err));
+        }, 3000); // 3 seconds
+    });
 </script>
 
 </body>

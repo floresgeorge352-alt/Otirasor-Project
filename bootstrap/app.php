@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Foundation\Application;
@@ -78,5 +77,13 @@ return Application::configure(basePath: dirname(__DIR__))
             Failed::class,
             LogFailedLogin::class
         );
+
+        // 🛡️ GLOBAL 419 TOKEN MISMATCH AUTO-RECOVERY (IWAS 419 PAGE EXPIRED SCREEN FOREVER)
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
+            return redirect()
+                ->back()
+                ->withInput($request->except('password', 'password_confirmation', '_token'))
+                ->with('error', 'Your security session expired. Please try submitting again.');
+        });
     })
     ->create();

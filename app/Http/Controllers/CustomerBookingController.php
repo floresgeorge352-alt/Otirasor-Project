@@ -15,25 +15,49 @@ use Illuminate\Http\Request;
 class CustomerBookingController extends Controller
 {
     // =========================================================
-    // CUSTOMER MY BOOKINGS
+    // CUSTOMER MY BOOKINGS (SERVER-SIDE SEARCH ACROSS ALL PAGES)
     // =========================================================
 
-    public function index()
+    public function index(Request $request)
     {
-        $bookings = Booking::where('user_id', Auth::id())
+        $search = trim($request->query('search', ''));
+        $status = $request->query('status', '');
+        $openBookingId = $request->query('open_booking', $request->query('booking_id'));
+
+        $query = Booking::where('user_id', Auth::id())
             ->with([
                 'accommodations',
                 'paymentLogs',
                 'review',
-            ])
-            ->latest()
-            ->paginate(5);
+            ]);
 
-        return view('customer.bookings', compact('bookings'));
+        // ✅ SERVER-SIDE SEARCH ACROSS ALL 100+ BOOKINGS IN DATABASE
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('id', 'like', '%' . $search . '%')
+                  ->orWhere('guest_name', 'like', '%' . $search . '%')
+                  ->orWhere('accommodations', 'like', '%' . $search . '%')
+                  ->orWhere('gcash_reference', 'like', '%' . $search . '%');
+            });
+        }
+
+        // ✅ STATUS FILTER ACROSS ALL PAGES
+        if ($status !== '') {
+            $query->where('status', $status);
+        }
+
+        if ($openBookingId) {
+            // ✅ AUTO-PLACE NOTIFICATION BOOKING AT THE VERY TOP OF PAGE 1
+            $query->orderByRaw("CASE WHEN id = ? THEN 0 ELSE 1 END", [(int) $openBookingId]);
+        }
+
+        $bookings = $query->latest('id')->paginate(5)->withQueryString();
+
+        return view('customer.bookings', compact('bookings', 'search', 'status'));
     }
 
     // =========================================================
-    // CUSTOMER NOTIFICATIONS
+    // CUSTOMER NOTIFICATIONS WITH 1-CLICK DIRECT JUMP TO BOOKING
     // =========================================================
 
     public function notifications()
@@ -43,26 +67,22 @@ class CustomerBookingController extends Controller
         return view('customer.notifications', compact('notifications'));
     }
 
-    // UPDATED: Dynamic Redirection base sa laman ng notification
     public function openNotification($notification)
     {
         $notification = auth()->user()
             ->notifications()
             ->findOrFail($notification);
 
-        // 1. Markahan bilang Read
         $notification->markAsRead();
 
-        // 2. Kukunin ang URL mula sa notification data
-        $targetUrl = $notification->data['url'] ?? null;
+        // ✅ 1-CLICK DIRECT JUMP: Kumuha ng booking_id mula sa notification
+        $bookingId = $notification->data['booking_id'] ?? null;
 
-        // 3. Kung walang explicit URL pero may booking_id, pupunta sa specific booking
-        if (!$targetUrl && isset($notification->data['booking_id'])) {
-            $targetUrl = '/my-bookings?booking_id=' . $notification->data['booking_id'];
+        if ($bookingId) {
+            return redirect('/my-bookings?open_booking=' . $bookingId);
         }
 
-        // 4. Fallback: I-redirect sa /my-bookings
-        return redirect($targetUrl ?: '/my-bookings');
+        return redirect('/my-bookings');
     }
 
     // =========================================================
@@ -71,7 +91,7 @@ class CustomerBookingController extends Controller
 
     public function markAllAsRead()
     {
-        auth()->user()->unreadNotifications->markAsRead();
+        auth()->user()->unreadNotifications->markAllAsRead();
 
         return back()->with('success', 'All notifications marked as read.');
     }
@@ -138,7 +158,6 @@ class CustomerBookingController extends Controller
             abort(403, 'Unauthorized access.');
         }
 
-        // Allow refund requests for eligible booking statuses.
         if (!in_array($booking->status, [
             'Confirmed',
             'Checked Out',
@@ -182,22 +201,19 @@ class CustomerBookingController extends Controller
     }
 
     // =========================================================
-    // CUSTOMER RESUBMIT PAYMENT PROOF
+    // CUSTOMER RESUBMIT GCASH PAYMENT PROOF
     // =========================================================
 
     public function resubmitPayment(Request $request, Booking $booking)
     {
-        // Security: only the owner can resubmit
         if ($booking->user_id !== Auth::id()) {
             abort(403, 'Unauthorized.');
         }
 
-        // Only allow when admin has re-opened the payment
-        if ($booking->payment_status !== 'For Verification') {
+        if (!in_array($booking->payment_status, ['Rejected', 'For Verification'], true)) {
             return back()->with('error', 'This booking is not open for payment resubmission.');
         }
 
-        // Only GCash payments have proof uploads
         if ($booking->payment_method !== 'GCash') {
             return back()->with('error', 'Only GCash payments can resubmit proof.');
         }
@@ -213,20 +229,15 @@ class CustomerBookingController extends Controller
             'gcash_proof'     => $booking->gcash_proof,
         ];
 
-        // NOTE: The old proof file is intentionally NOT deleted anymore,
-        // so every previously uploaded proof can still be opened from
-        // the Payment History.
-
-        // Store the new proof
         $newProofPath = $request->file('gcash_proof')->store('gcash-proofs', 'public');
 
-        // Update the booking (latest proof)
         $booking->update([
-            'gcash_reference' => $request->gcash_reference,
-            'gcash_proof'     => $newProofPath,
+            'gcash_reference'          => $request->gcash_reference,
+            'gcash_proof'              => $newProofPath,
+            'payment_status'           => 'For Verification',
+            'payment_rejection_reason' => null,
         ]);
 
-        // Audit log
         AuditLog::create([
             'user_id'    => Auth::id(),
             'action'     => 'customer_resubmit_payment',
@@ -234,23 +245,83 @@ class CustomerBookingController extends Controller
             'model_id'   => $booking->id,
             'old_values' => $oldValues,
             'new_values' => [
+                'payment_status'  => 'For Verification',
                 'gcash_reference' => $request->gcash_reference,
                 'gcash_proof'     => $newProofPath,
             ],
             'ip_address' => request()->ip(),
         ]);
 
-        // Payment log (now keeps the proof of this specific submission)
         \App\Models\PaymentLog::create([
             'booking_id'       => $booking->id,
             'user_id'          => Auth::id(),
             'payment_method'   => $booking->payment_method,
             'status'           => 'For Verification',
             'reference_number' => $request->gcash_reference,
-            'remarks'          => 'Customer resubmitted payment proof after admin re-opened.',
+            'remarks'          => 'Customer resubmitted payment proof.',
             'proof_path'       => $newProofPath,
         ]);
 
         return back()->with('success', 'Payment proof resubmitted! Please wait for admin verification.');
+    }
+
+    // =========================================================
+    // CUSTOMER RESUBMIT SENIOR / PWD ID PROOF
+    // =========================================================
+
+    public function resubmitSenior(Request $request, Booking $booking, int $index)
+    {
+        if ($booking->user_id !== Auth::id()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        if ($booking->status !== 'Pending') {
+            return back()->with('error', 'This booking is no longer open for resubmission.');
+        }
+
+        $request->validate([
+            'senior_id'    => 'required|string|max:100',
+            'senior_proof' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
+        $newProofPath = $request->file('senior_proof')->store('senior-pwd-proofs', 'public');
+
+        if ($index === 0) {
+            $booking->update([
+                'senior_pwd_id'               => $request->senior_id,
+                'senior_pwd_id_proof'         => $newProofPath,
+                'senior_pwd_status'           => 'Resubmitted',
+                'senior_pwd_rejection_reason' => null,
+            ]);
+        } else {
+            $others = $booking->senior_pwd_others ?? [];
+            $key = $index - 1;
+
+            if (isset($others[$key])) {
+                $others[$key]['id']               = $request->senior_id;
+                $others[$key]['proof']            = $newProofPath;
+                $others[$key]['status']           = 'Resubmitted';
+                $others[$key]['rejection_reason'] = null;
+
+                $booking->update(['senior_pwd_others' => $others]);
+            }
+        }
+
+        AuditLog::create([
+            'user_id'    => Auth::id(),
+            'action'     => 'customer_resubmit_senior_proof',
+            'model_type' => Booking::class,
+            'model_id'   => $booking->id,
+            'old_values' => ['index' => $index],
+            'new_values' => [
+                'index'  => $index,
+                'id'     => $request->senior_id,
+                'proof'  => $newProofPath,
+                'status' => $newProofPath,
+            ],
+            'ip_address' => request()->ip(),
+        ]);
+
+        return back()->with('success', 'Senior / PWD ID #' . ($index + 1) . ' resubmitted! Please wait for admin review.');
     }
 }

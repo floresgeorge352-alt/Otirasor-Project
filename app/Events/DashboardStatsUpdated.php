@@ -23,7 +23,8 @@ class DashboardStatsUpdated implements ShouldBroadcast
             'confirmedBookings' => Booking::where('status', 'Confirmed')->count(),
             'rejectedBookings' => Booking::where('status', 'Rejected')->count(),
             'cancelledBookings' => Booking::where('status', 'Cancelled')->count(),
-            'totalGuests' => Booking::whereIn('status', ['Pending', 'Confirmed'])->sum('number_of_guests'),
+            // ✅ MATCHED FORMULA WITH CONTROLLER: Confirmed / Active Guests (103)
+            'totalGuests' => Booking::whereIn('status', ['Confirmed', 'Checked In', 'Checked Out', 'Completed'])->sum('number_of_guests'),
         ];
     }
 

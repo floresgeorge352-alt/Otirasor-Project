@@ -52,7 +52,7 @@ class AdminAccommodationController extends Controller
             $imagePath = $request->file('image')->store('accommodations', 'public');
         }
 
-        Accommodation::create([
+        $accommodation = Accommodation::create([
             'name' => $request->name,
             'type' => $request->type,
             'room_type' => $request->room_type,
@@ -67,6 +67,11 @@ class AdminAccommodationController extends Controller
             'maintenance_start' => $request->maintenance_start,
             'maintenance_end' => $request->maintenance_end,
             'maintenance_reason' => $request->maintenance_reason,
+        ]);
+
+        \App\Events\AvailabilityUpdated::dispatch([
+            'reason' => 'accommodation_created',
+            'accommodation_id' => $accommodation->id,
         ]);
 
         return redirect('/admin/accommodations')->with('success', 'Accommodation added successfully.');
@@ -101,16 +106,17 @@ class AdminAccommodationController extends Controller
 
         $imagePath = $accommodation->image;
 
-        if ($request->remove_image) {
-            if ($accommodation->image && Storage::disk('public')->exists($accommodation->image)) {
-                Storage::disk('public')->delete($accommodation->image);
-            }
-            $imagePath = null;
-        } elseif ($request->hasFile('image')) {
+        // ✅ PRIORITY FIXED: Unang titingnan kung may BAGONG in-upload na larawan
+        if ($request->hasFile('image')) {
             if ($accommodation->image && Storage::disk('public')->exists($accommodation->image)) {
                 Storage::disk('public')->delete($accommodation->image);
             }
             $imagePath = $request->file('image')->store('accommodations', 'public');
+        } elseif ($request->boolean('remove_image')) {
+            if ($accommodation->image && Storage::disk('public')->exists($accommodation->image)) {
+                Storage::disk('public')->delete($accommodation->image);
+            }
+            $imagePath = null;
         }
 
         $accommodation->update([
@@ -130,6 +136,11 @@ class AdminAccommodationController extends Controller
             'maintenance_reason' => $request->maintenance_reason,
         ]);
 
+        \App\Events\AvailabilityUpdated::dispatch([
+            'reason' => 'accommodation_updated',
+            'accommodation_id' => $accommodation->id,
+        ]);
+
         return redirect('/admin/accommodations')->with('success', 'Accommodation updated successfully.');
     }
 
@@ -139,7 +150,12 @@ class AdminAccommodationController extends Controller
             Storage::disk('public')->delete($accommodation->image);
         }
 
-        $accommodation->delete(); // Soft delete na ngayon
+        $accommodation->delete();
+
+        \App\Events\AvailabilityUpdated::dispatch([
+            'reason' => 'accommodation_deleted',
+            'accommodation_id' => $accommodation->id,
+        ]);
 
         return redirect('/admin/accommodations')->with('success', 'Accommodation deleted successfully.');
     }
@@ -156,6 +172,11 @@ class AdminAccommodationController extends Controller
     {
         $accommodation = Accommodation::withTrashed()->findOrFail($id);
         $accommodation->restore();
+
+        \App\Events\AvailabilityUpdated::dispatch([
+            'reason' => 'accommodation_restored',
+            'accommodation_id' => $accommodation->id,
+        ]);
 
         return back()->with('success', 'Accommodation restored successfully.');
     }

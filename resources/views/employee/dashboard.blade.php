@@ -19,7 +19,10 @@
         .logo-section img { width: 45px; height: 45px; object-fit: contain; background: white; border-radius: 50%; padding: 2px; }
         .logo-section h2 { font-size: 18px; margin: 0; color: white; }
         
-        .nav-actions { display: flex; align-items: center; gap: 20px; }
+        .nav-actions { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .nav-link-btn { color: white; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; transition: 0.3s; background: rgba(255,255,255,0.1); }
+        .nav-link-btn:hover { background: rgba(255,255,255,0.2); }
+        
         .notification-link { position: relative; color: white; text-decoration: none; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; transition: 0.3s; }
         .notification-link:hover { color: #dff8ff; }
         .notification-badge { position: absolute; top: -8px; right: -12px; background: #e63946; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: bold; }
@@ -33,6 +36,7 @@
         .welcome h1 { color: #0f4c5c; margin-bottom: 8px; font-size: 28px; }
         .welcome p { color: #666; font-size: 15px; font-weight: 300; }
         .portal-badge { display: inline-block; margin-top: 15px; background: #e8f6f8; color: #0f4c5c; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+        .position-badge { display: inline-block; margin-top: 15px; margin-left: 8px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; }
 
         .btn-my-attendance {
             display: inline-flex;
@@ -46,6 +50,7 @@
             text-decoration: none;
             font-weight: bold;
             font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
             transition: 0.3s;
             box-shadow: 0 4px 10px rgba(15, 76, 92, 0.2);
         }
@@ -55,41 +60,29 @@
             box-shadow: 0 6px 15px rgba(15, 76, 92, 0.3);
         }
 
-        .message { padding: 16px 20px; border-radius: 10px; margin-bottom: 25px; font-weight: 600; font-size: 14px; }
-        .success { background: #ecfdf3; color: #166534; border: 1px solid #bbf7d0; }
-        .error { background: #fff1f2; color: #991b1b; border: 1px solid #fecaca; }
-
         .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
         .card { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.05); border: 1px solid #eef2f5; }
         .card h3 { color: #0f4c5c; margin-bottom: 15px; font-size: 16px; }
         .attendance-value { font-size: 24px; font-weight: 800; color: #1f2937; }
         .status { display: inline-block; margin-top: 12px; background: #fff4d8; color: #a36a00; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
 
-        .attendance-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
-        .attendance-button { width: 100%; border: none; color: white; padding: 15px; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 700; font-family: 'Montserrat', sans-serif; transition: 0.3s; }
-        .time-in-button { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25); }
-        .time-in-button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35); }
-        .time-out-button { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25); }
-        .time-out-button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35); }
-
-        .info-card { margin-bottom: 25px; }
-        .info-card > p { color: #666; line-height: 1.6; margin-bottom: 20px; font-weight: 300; }
+        .info-card { margin-bottom: 25px; text-align: center; }
         
-        .qr-placeholder { margin-top: 25px; padding: 30px; background: #f8fcfd; border: 1px dashed #bce0e8; border-radius: 16px; text-align: center; }
-        .qr-title { font-size: 18px; font-weight: 800; color: #0f4c5c; margin-bottom: 8px; font-family: 'Montserrat', sans-serif; }
+        .qr-placeholder { margin-top: 10px; padding: 35px 20px; background: #f8fcfd; border: 2px dashed #bce0e8; border-radius: 16px; text-align: center; }
+        .qr-title { font-size: 20px; font-weight: 800; color: #0f4c5c; margin-bottom: 8px; font-family: 'Montserrat', sans-serif; }
         .qr-description { font-size: 14px; color: #666; margin-bottom: 20px; font-weight: 300; }
-        #employee-qr { display: flex; justify-content: center; align-items: center; margin: 15px auto; padding: 10px; background: white; border-radius: 12px; width: fit-content; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
-        .employee-qr-name { margin-top: 15px; font-size: 16px; font-weight: bold; color: #0f4c5c; }
-        .qr-note { margin-top: 8px; font-size: 12px; color: #888; font-weight: 300; }
+        #employee-qr { display: flex; justify-content: center; align-items: center; margin: 15px auto; padding: 15px; background: white; border-radius: 16px; width: fit-content; box-shadow: 0 6px 20px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+        .employee-qr-name { margin-top: 15px; font-size: 18px; font-weight: 800; color: #0f4c5c; font-family: 'Montserrat', sans-serif; }
+        .qr-note { margin-top: 8px; font-size: 13px; color: #0284c7; font-weight: 600; background: #e0f2fe; padding: 8px 16px; border-radius: 20px; display: inline-block; }
 
         @media (max-width: 768px) {
             .navbar { padding: 15px 20px; flex-direction: column; gap: 15px; }
             .nav-actions { width: 100%; justify-content: center; }
             .cards { grid-template-columns: 1fr; }
-            .attendance-actions { grid-template-columns: 1fr; }
             .logo-section h2 { font-size: 16px; }
             .container { margin-top: 20px; }
             .welcome h1 { font-size: 24px; }
+            .btn-my-attendance { width: 100%; justify-content: center; text-align: center; }
         }
     </style>
 </head>
@@ -99,6 +92,7 @@
     @php
         $employee = auth()->user();
         $todayAttendance = \App\Models\Attendance::where('user_id', $employee->id)->whereDate('date', today())->first();
+        $empPosition = $employee->position ?? 'General Staff';
     @endphp
 
     <div class="navbar">
@@ -108,6 +102,11 @@
         </div>
 
         <div class="nav-actions">
+            <!-- ⚙️ SETTINGS LINK -->
+            <a href="/profile" class="nav-link-btn">
+                ⚙️ Settings
+            </a>
+
             <a href="{{ route('employee.notifications') }}" class="notification-link">
                 🔔 Notifications
                 @if(auth()->user()->unreadNotifications->count() > 0)
@@ -124,37 +123,23 @@
         </div>
     </div>
 
-    <div class="container">
+    <div class="container" id="employee-dashboard-container">
 
         <div class="welcome">
-            <h1>Welcome, {{ $employee->name }}!</h1>
+            <h1>Welcome, {{ $employee->name }}! 👋</h1>
             <p>Welcome to the Otirasor Beach and Resort Employee Portal.</p>
-            <span class="portal-badge">EMPLOYEE PORTAL</span>
             
-            {{-- BUTTON PARA SA MY ATTENDANCE --}}
+            <div>
+                <span class="portal-badge">EMPLOYEE PORTAL</span>
+                <span class="position-badge">👔 Position: {{ $empPosition }}</span>
+            </div>
+            
             <div>
                 <a href="{{ route('employee.my-attendance') }}" class="btn-my-attendance">
                     📅 View My Attendance History
                 </a>
             </div>
         </div>
-
-        @if(session('success'))
-            <div class="message success">{{ session('success') }}</div>
-        @endif
-        @if(session('error'))
-            <div class="message error">{{ session('error') }}</div>
-        @endif
-        @if($errors->any())
-            <div class="message error">
-                <strong>Please check the following:</strong>
-                <ul style="margin: 10px 0 0 20px;">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
 
         <div class="cards">
             <div class="card">
@@ -192,27 +177,16 @@
             </div>
         </div>
 
+        <!-- PERSONAL ATTENDANCE QR CODE ONLY -->
         <div class="card info-card">
-            <h3 class="section-heading">Attendance</h3>
-            <p>Record your attendance for today using the buttons below.</p>
-            
-            <div class="attendance-actions">
-                <form method="POST" action="{{ route('employee.attendance.time-in') }}">
-                    @csrf
-                    <button type="submit" class="attendance-button time-in-button">Time In</button>
-                </form>
-                <form method="POST" action="{{ route('employee.attendance.time-out') }}">
-                    @csrf
-                    <button type="submit" class="attendance-button time-out-button">Time Out</button>
-                </form>
-            </div>
-
             <div class="qr-placeholder">
-                <div class="qr-title">My QR Code</div>
-                <p class="qr-description">This is your personal QR code for attendance.</p>
+                <div class="qr-title">📱 My Attendance QR Code</div>
+                <p class="qr-description">Present this QR Code to the Front Desk Kiosk Station to Time In / Time Out.</p>
+                
                 <div id="employee-qr"></div>
+                
                 <div class="employee-qr-name">{{ $employee->name }}</div>
-                <div class="qr-note">Scan this QR code to open your attendance page.</div>
+                <div class="qr-note">Scan this at Front Desk Kiosk for Attendance</div>
             </div>
         </div>
 
@@ -221,12 +195,36 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script>
         const employeeId = {{ (int) $employee->id }};
-        const attendanceUrl = "{{ url('/employee/attendance/scan') }}/" + employeeId;
+        const attendanceUrl = String(employeeId);
         if (typeof QRCode !== 'undefined') {
-            new QRCode(document.getElementById("employee-qr"), { text: attendanceUrl, width: 180, height: 180 });
+            new QRCode(document.getElementById("employee-qr"), { text: attendanceUrl, width: 200, height: 200 });
         } else {
             document.getElementById("employee-qr").textContent = "QR code could not load.";
         }
+    </script>
+
+    {{-- 🚀 SMART REAL-TIME AUTO-SYNC SCRIPT FOR EMPLOYEE DASHBOARD (Every 3 seconds) --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            setInterval(function () {
+                fetch(window.location.href, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const newDoc = parser.parseFromString(html, 'text/html');
+
+                    const newCards = newDoc.querySelector('.cards');
+                    const currentCards = document.querySelector('.cards');
+
+                    if (newCards && currentCards && newCards.innerHTML !== currentCards.innerHTML) {
+                        currentCards.innerHTML = newCards.innerHTML;
+                    }
+                })
+                .catch(err => console.log('Employee live sync error:', err));
+            }, 3000); // 3 seconds
+        });
     </script>
 
 </body>

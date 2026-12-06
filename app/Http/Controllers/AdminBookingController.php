@@ -16,9 +16,9 @@ use App\Notifications\PaymentReopenedNotification;
 use App\Notifications\PaymentUnverifiedNotification;
 use App\Notifications\RefundApprovedNotification;
 use App\Notifications\RefundRejectedNotification;
+use App\Notifications\SeniorProofRejectedNotification;
 use App\Mail\ReservationApproved;
 use App\Mail\ReservationRejected;
-use App\Mail\PaymentRejected;
 use App\Mail\PaymentReopened;
 use App\Mail\PaymentUnverifiedMail;
 use App\Mail\RefundProcessedMail;
@@ -47,6 +47,11 @@ class AdminBookingController extends Controller
 
     public function index(Request $request)
     {
+        // ✅ AUTO-FIX PAST REFUNDED BOOKINGS: Kapag na-refund na noong nakaraan, gawing 'Cancelled' ang main status!
+        Booking::where('refund_status', 'Refunded')
+            ->where('status', '!=', 'Cancelled')
+            ->update(['status' => 'Cancelled']);
+
         $filter = $request->query('filter', 'all');
         $month = $request->query('month');
         $bookingId = $request->query('booking_id');
@@ -60,6 +65,14 @@ class AdminBookingController extends Controller
             $filter = 'monthly';
         } elseif ($filter === 'pending') {
             $query->where('status', 'Pending');
+        } elseif ($filter === 'resubmission_needed') {
+            // ✅ FILTER FOR BOOKINGS THAT NEED RESUBMISSION OF GCASH OR SENIOR ID PROOF
+            $query->where('status', 'Pending')
+                ->where(function ($q) {
+                    $q->where('payment_status', 'Rejected')
+                      ->orWhere('senior_pwd_status', 'Rejected')
+                      ->orWhereJsonContains('senior_pwd_others', ['status' => 'Rejected']);
+                });
         } elseif ($filter === 'confirmed') {
             $query->where('status', 'Confirmed');
         } elseif ($filter === 'checked_in') {
@@ -74,6 +87,8 @@ class AdminBookingController extends Controller
             $query->where('status', 'Cancelled');
         } elseif ($filter === 'refund_pending') {
             $query->where('refund_status', 'Pending');
+        } elseif ($filter === 'pending_cancellation') {
+            $query->where('cancellation_status', 'Pending');
         }
 
         $bookings = $query->latest()->get();
@@ -83,6 +98,17 @@ class AdminBookingController extends Controller
 
     public function approve(Request $request, Booking $booking)
     {
+        // ✅ Bawal i-approve kung may rejected na proof (GCash o Senior/PWD ID)
+        $hasRejectedSenior = collect($booking->senior_entries ?? [])
+            ->contains(fn ($e) => ($e['status'] ?? null) === 'Rejected');
+
+        if ($booking->payment_status === 'Rejected' || $hasRejectedSenior) {
+            $msg = 'Cannot approve: the customer still needs to resend a corrected proof.';
+            return $request->wantsJson()
+                ? response()->json(['error' => $msg], 400)
+                : back()->with('error', $msg);
+        }
+
         if ($booking->payment_method === 'GCash' && $booking->payment_status !== 'Verified') {
             $msg = 'Verify the GCash payment before approving this booking.';
             return $request->wantsJson()
@@ -125,7 +151,7 @@ class AdminBookingController extends Controller
             $booking->load('user');
 
             if ($booking->user && $booking->user->email) {
-                Mail::to($booking->user->email)->send(new ReservationApproved($booking));
+                Mail::to($booking->user->email)->queue(new ReservationApproved($booking));
             }
 
             \App\Events\BookingStatusUpdated::dispatch($booking);
@@ -138,7 +164,7 @@ class AdminBookingController extends Controller
 
         return $request->wantsJson()
             ? response()->json(['success' => $msg])
-            : redirect('/admin/bookings?filter=confirmed')->with('success', $msg);
+            : back()->with('success', $msg);
     }
 
     public function reject(Request $request, Booking $booking)
@@ -187,7 +213,7 @@ class AdminBookingController extends Controller
             $booking->load('user');
 
             if ($booking->user && $booking->user->email) {
-                Mail::to($booking->user->email)->send(new ReservationRejected($booking));
+                Mail::to($booking->user->email)->queue(new ReservationRejected($booking));
             }
 
             \App\Events\BookingStatusUpdated::dispatch($booking);
@@ -200,7 +226,7 @@ class AdminBookingController extends Controller
 
         return $request->wantsJson()
             ? response()->json(['success' => $msg])
-            : redirect('/admin/bookings?filter=rejected')->with('success', $msg);
+            : back()->with('success', $msg);
     }
 
     public function verifyPayment(Request $request, Booking $booking)
@@ -239,7 +265,7 @@ class AdminBookingController extends Controller
 
             if ($booking->user && $booking->user->email) {
                 try {
-                    Mail::to($booking->user->email)->send(new \App\Mail\BookingReceiptMail($booking));
+                    Mail::to($booking->user->email)->queue(new \App\Mail\BookingReceiptMail($booking));
                 } catch (\Exception $e) {
                     Log::error('Receipt email failed to send: ' . $e->getMessage());
                 }
@@ -250,10 +276,9 @@ class AdminBookingController extends Controller
 
         return $request->wantsJson()
             ? response()->json(['success' => $msg])
-            : redirect('/admin/bookings')->with('success', $msg);
+            : back()->with('success', $msg);
     }
 
-    // UPDATED: ibalik ang Verified payment sa "For Verification" + REAL-TIME BROADCAST + NOTIF AT EMAIL
     public function unverifyPayment(Request $request, Booking $booking)
     {
         if ($booking->payment_status !== 'Verified') {
@@ -264,7 +289,6 @@ class AdminBookingController extends Controller
                 : back()->with('error', $msg);
         }
 
-        // Kapag Confirmed na ang booking at may receipt na, hindi na pwedeng i-undo
         if ($booking->status === 'Confirmed') {
             $msg = 'This booking is already confirmed. You can no longer undo the payment verification.';
 
@@ -299,23 +323,20 @@ class AdminBookingController extends Controller
                 'remarks' => 'Payment verification was undone by admin.',
             ]);
 
-            // 1. Mag-send ng In-App Notification sa Customer
             if ($booking->user) {
                 $booking->user->notify(new PaymentUnverifiedNotification($booking));
             }
 
             $booking->load('user');
 
-            // 2. Mag-send ng Email sa Customer
             if ($booking->user && $booking->user->email) {
                 try {
-                    Mail::to($booking->user->email)->send(new PaymentUnverifiedMail($booking));
+                    Mail::to($booking->user->email)->queue(new PaymentUnverifiedMail($booking));
                 } catch (\Exception $e) {
                     Log::error('Payment unverified email failed to send: ' . $e->getMessage());
                 }
             }
 
-            // 3. REAL-TIME BROADCAST (Mag-u-update agad sa screen ng customer at admin dashboard)
             \App\Events\BookingStatusUpdated::dispatch($booking);
             \App\Events\DashboardStatsUpdated::dispatch();
         });
@@ -376,25 +397,90 @@ class AdminBookingController extends Controller
             if ($booking->user) {
                 $booking->user->notify(new PaymentRejectedNotification($booking));
             }
-
-            $booking->load('user');
-
-            if ($booking->user && $booking->user->email) {
-                Mail::to($booking->user->email)->send(new PaymentRejected($booking));
-            }
         });
 
         $msg = 'GCash payment rejected and email sent.';
 
         return $request->wantsJson()
             ? response()->json(['success' => $msg])
-            : redirect('/admin/bookings')->with('success', $msg);
+            : back()->with('success', $msg);
+    }
+
+    public function rejectSeniorProof(Request $request, Booking $booking, int $index)
+    {
+        $request->validate([
+            'rejection_reason' => 'required|string|max:1000',
+        ]);
+
+        if ($booking->status !== 'Pending') {
+            $msg = 'Only pending bookings can have an ID rejected.';
+            return $request->wantsJson()
+                ? response()->json(['error' => $msg], 400)
+                : back()->with('error', $msg);
+        }
+
+        $entries = $booking->senior_entries;
+
+        if (!isset($entries[$index])) {
+            $msg = 'Senior / PWD entry not found.';
+            return $request->wantsJson()
+                ? response()->json(['error' => $msg], 400)
+                : back()->with('error', $msg);
+        }
+
+        $reason = $request->rejection_reason;
+
+        DB::transaction(function () use ($booking, $index, $reason, $entries) {
+            if ($index === 0) {
+                $booking->update([
+                    'senior_pwd_status' => 'Rejected',
+                    'senior_pwd_rejection_reason' => $reason,
+                ]);
+            } else {
+                $others = $booking->senior_pwd_others ?? [];
+                $key = $index - 1;
+
+                $others[$key]['status'] = 'Rejected';
+                $others[$key]['rejection_reason'] = $reason;
+
+                $booking->update(['senior_pwd_others' => $others]);
+            }
+
+            AuditLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'reject_senior_proof',
+                'model_type' => Booking::class,
+                'model_id' => $booking->id,
+                'old_values' => ['entry' => $entries[$index]],
+                'new_values' => [
+                    'index' => $index,
+                    'status' => 'Rejected',
+                    'reason' => $reason,
+                ],
+                'ip_address' => request()->ip(),
+            ]);
+
+            if ($booking->user) {
+                $booking->user->notify(new SeniorProofRejectedNotification($booking, $index, $reason));
+            }
+
+            \App\Events\BookingStatusUpdated::dispatch($booking);
+        });
+
+        $msg = 'Senior / PWD ID #' . ($index + 1) . ' rejected. Customer notified.';
+
+        return $request->wantsJson()
+            ? response()->json(['success' => $msg])
+            : back()->with('success', $msg);
     }
 
     public function reopenPayment(Request $request, Booking $booking)
     {
         if ($booking->payment_status !== 'Rejected') {
-            return back()->with('error', 'Only rejected payments can be re-opened.');
+            $msg = 'Only rejected payments can be re-opened.';
+            return $request->wantsJson()
+                ? response()->json(['error' => $msg], 400)
+                : back()->with('error', $msg);
         }
 
         $oldPaymentStatus = $booking->payment_status;
@@ -402,7 +488,7 @@ class AdminBookingController extends Controller
         DB::transaction(function () use ($booking, $oldPaymentStatus) {
             $booking->update([
                 'payment_status' => 'For Verification',
-                'payment_rejection_reason' => null, // Clear the reason
+                'payment_rejection_reason' => null,
             ]);
 
             AuditLog::create([
@@ -424,7 +510,6 @@ class AdminBookingController extends Controller
                 'remarks' => 'Payment re-opened by admin for re-verification.',
             ]);
 
-            // Send notification to customer (database & email)
             if ($booking->user) {
                 $booking->user->notify(new PaymentReopenedNotification($booking));
             }
@@ -433,14 +518,18 @@ class AdminBookingController extends Controller
 
             if ($booking->user && $booking->user->email) {
                 try {
-                    Mail::to($booking->user->email)->send(new PaymentReopened($booking));
+                    Mail::to($booking->user->email)->queue(new PaymentReopened($booking));
                 } catch (\Exception $e) {
                     Log::error('Payment reopened email failed to send: ' . $e->getMessage());
                 }
             }
         });
 
-        return back()->with('success', 'Payment has been re-opened. The customer can now resubmit their proof.');
+        $msg = 'Payment has been re-opened. The customer can now resubmit their proof.';
+
+        return $request->wantsJson()
+            ? response()->json(['success' => $msg])
+            : back()->with('success', $msg);
     }
 
     public function refund(Request $request, Booking $booking)
@@ -450,12 +539,15 @@ class AdminBookingController extends Controller
         ]);
 
         $oldValues = [
+            'status' => $booking->status,
             'refund_status' => $booking->refund_status,
             'refunded_at' => $booking->refunded_at,
             'refund_notes' => $booking->refund_notes,
         ];
 
+        // ✅ AUTOMATICALLY SET MAIN STATUS TO CANCELLED WHEN MARKED AS REFUNDED
         $booking->update([
+            'status' => 'Cancelled',
             'refund_status' => 'Refunded',
             'refunded_at' => now(),
             'refund_notes' => $request->refund_notes,
@@ -468,6 +560,7 @@ class AdminBookingController extends Controller
             'model_id' => $booking->id,
             'old_values' => $oldValues,
             'new_values' => [
+                'status' => $booking->status,
                 'refund_status' => $booking->refund_status,
                 'refunded_at' => $booking->refunded_at,
                 'refund_notes' => $booking->refund_notes,
@@ -475,10 +568,11 @@ class AdminBookingController extends Controller
             'ip_address' => request()->ip(),
         ]);
 
+        \App\Events\BookingStatusUpdated::dispatch($booking);
+        \App\Events\RoomStatusUpdated::dispatch($booking);
         $this->broadcastAvailability($booking, 'admin_refunded');
 
-        return redirect('/admin/bookings')
-            ->with('success', 'Booking marked as refunded successfully.');
+        return back()->with('success', 'Booking marked as refunded and status set to Cancelled.');
     }
 
     public function approveRefund(Request $request, Booking $booking)
@@ -494,6 +588,7 @@ class AdminBookingController extends Controller
         }
 
         $oldValues = [
+            'status' => $booking->status,
             'refund_status' => $booking->refund_status,
             'refunded_at' => $booking->refunded_at,
             'refund_reference' => $booking->refund_reference,
@@ -511,7 +606,9 @@ class AdminBookingController extends Controller
             $refundProofPath = $request->file('refund_proof')->store('refund-proofs', 'public');
         }
 
+        // ✅ AUTOMATICALLY SET MAIN STATUS TO CANCELLED WHEN REFUND IS APPROVED
         $booking->update([
+            'status' => 'Cancelled',
             'refund_status' => 'Refunded',
             'refunded_at' => now(),
             'refund_reference' => $request->refund_reference,
@@ -526,6 +623,7 @@ class AdminBookingController extends Controller
             'model_id' => $booking->id,
             'old_values' => $oldValues,
             'new_values' => [
+                'status' => $booking->status,
                 'refund_status' => $booking->refund_status,
                 'refunded_at' => $booking->refunded_at,
                 'refund_reference' => $booking->refund_reference,
@@ -543,15 +641,17 @@ class AdminBookingController extends Controller
 
         if ($booking->user && $booking->user->email) {
             try {
-                Mail::to($booking->user->email)->send(new RefundProcessedMail($booking));
+                Mail::to($booking->user->email)->queue(new RefundProcessedMail($booking));
             } catch (\Exception $e) {
                 Log::error('Email failed to send: ' . $e->getMessage());
             }
         }
 
+        \App\Events\BookingStatusUpdated::dispatch($booking);
+        \App\Events\RoomStatusUpdated::dispatch($booking);
         $this->broadcastAvailability($booking, 'admin_refund_approved');
 
-        return back()->with('success', 'Refund approved, marked as processed, and email sent.');
+        return back()->with('success', 'Refund approved, booking marked as Cancelled, and email sent.');
     }
 
     public function rejectRefund(Request $request, Booking $booking)

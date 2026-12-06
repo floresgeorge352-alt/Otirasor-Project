@@ -37,6 +37,14 @@
         .notif-content small { font-size: 12px; color: #6b7280; display: block; margin-top: 5px; }
         
         .empty { background: white; padding: 50px; text-align: center; border-radius: 16px; color: #6b7280; }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 12px 15px; flex-direction: column; gap: 10px; text-align: center; }
+            .nav-actions { width: 100%; justify-content: center; gap: 15px; }
+            .logo-section h2 { font-size: 16px; }
+            .container { margin-top: 20px; }
+            h1 { font-size: 24px; }
+        }
     </style>
 </head>
 <body>
@@ -47,6 +55,7 @@
         <h2>Otirasor Beach and Resort</h2>
     </div>
     <div class="nav-actions">
+        <a href="/employee/dashboard" style="color: white; text-decoration: none; font-weight: bold; font-size: 14px;">🏠 Dashboard</a>
         <a href="{{ route('employee.notifications') }}" class="notification-link">🔔 Notifications</a>
         <form method="POST" action="{{ route('logout') }}" class="logout-form" style="margin: 0;">
             @csrf
@@ -75,6 +84,30 @@
         </div>
     @endforelse
 </div>
+
+{{-- 🚀 SMART REAL-TIME AUTO-SYNC SCRIPT FOR EMPLOYEE NOTIFICATIONS (Every 3 seconds) --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        setInterval(function () {
+            fetch(window.location.href, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(html, 'text/html');
+
+                const newContainer = newDoc.querySelector('.container');
+                const currentContainer = document.querySelector('.container');
+
+                if (newContainer && currentContainer && newContainer.innerHTML !== currentContainer.innerHTML) {
+                    currentContainer.innerHTML = newContainer.innerHTML;
+                }
+            })
+            .catch(err => console.log('Employee notification live sync error:', err));
+        }, 3000); // 3 seconds
+    });
+</script>
 
 </body>
 </html>

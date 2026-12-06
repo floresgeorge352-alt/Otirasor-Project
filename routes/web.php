@@ -24,6 +24,7 @@ use App\Http\Controllers\EmployeeNotificationController;
 use App\Http\Controllers\AdminBackupController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\AdminFeeController;
+use App\Http\Controllers\AdminSettingController;
 use App\Http\Controllers\ChatController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,18 @@ Route::get('/gallery', [GalleryController::class, 'publicIndex'])
 
 Route::get('/reviews', [PublicReviewController::class, 'index'])
     ->name('public.reviews');
+
+/*
+|--------------------------------------------------------------------------
+| ⏳ 30-DAY ACCOUNT DELETION PENDING CHALLENGE ROUTES
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/account-deletion-pending', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'showDeletionPending'])
+    ->name('account.deletion-pending');
+
+Route::post('/cancel-account-deletion', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'cancelDeletion'])
+    ->name('account.cancel-deletion');
 
 /*
 |--------------------------------------------------------------------------
@@ -146,6 +159,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/my-bookings/{booking}/resubmit-payment', [CustomerBookingController::class, 'resubmitPayment'])
         ->name('customer.payment.resubmit');
 
+    Route::post('/my-bookings/{booking}/resubmit-senior/{index}', [CustomerBookingController::class, 'resubmitSenior'])
+        ->whereNumber('index')
+        ->name('customer.senior.resubmit');
+
     Route::post('/my-bookings/{booking}/review', [ReviewController::class, 'store'])
         ->name('reviews.store');
 
@@ -160,7 +177,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Customer Live Chat Routes (Auth only, no verified block)
+| Customer Live Chat Routes
 |--------------------------------------------------------------------------
 */
 
@@ -268,8 +285,22 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/analytics/print', [AdminDashboardController::class, 'printAnalytics'])
         ->name('admin.analytics.print');
 
+    // 🔒 SECURITY RE-AUTHENTICATION CHECK
+    Route::post('/admin/verify-security-password', [AdminDashboardController::class, 'verifySecurityPassword'])
+        ->name('admin.verify-security-password');
+
+    // 🏷️ RESORT SETTINGS & BRANDING ROUTES (NO-CODE LOGO & NAME MANAGER)
+    Route::get('/admin/settings', [AdminSettingController::class, 'index'])
+        ->name('admin.settings.index');
+
+    Route::post('/admin/settings', [AdminSettingController::class, 'update'])
+        ->name('admin.settings.update');
+
     Route::get('/admin/audit-logs', [\App\Http\Controllers\AdminAuditLogController::class, 'index'])
         ->name('admin.audit-logs');
+
+    Route::get('/admin/audit-logs/export-csv', [\App\Http\Controllers\AdminAuditLogController::class, 'exportCsv'])
+        ->name('admin.audit-logs.export-csv');
 
     Route::get('/admin/management', function () {
         return view('admin.management.index');
@@ -301,6 +332,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/chat', [ChatController::class, 'adminIndex'])->name('admin.chat.index');
     Route::get('/admin/chat/messages/{userId}', [ChatController::class, 'adminGetMessages'])->name('admin.chat.messages');
     Route::post('/admin/chat/send/{userId}', [ChatController::class, 'adminSendMessage'])->name('admin.chat.send');
+
+    // FRONT DESK KIOSK QR SCANNER ROUTES
+    Route::get('/admin/kiosk', [AttendanceController::class, 'kiosk'])->name('admin.kiosk');
+    Route::post('/admin/kiosk/scan', [AttendanceController::class, 'processKioskScan'])->name('admin.kiosk.scan');
 
     // Promotions
     Route::get('/admin/promotions', [AdminPromotionController::class, 'index']);
@@ -413,6 +448,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ->name('admin.bookings.unverify-payment');
 
     Route::post('/admin/bookings/{booking}/reject-payment', [AdminBookingController::class, 'rejectPayment']);
+
+    Route::post('/admin/bookings/{booking}/reject-senior-proof/{index}', [AdminBookingController::class, 'rejectSeniorProof'])
+        ->whereNumber('index')
+        ->name('admin.bookings.reject-senior-proof');
 
     Route::post('/admin/bookings/{booking}/reopen-payment', [AdminBookingController::class, 'reopenPayment'])
         ->name('admin.bookings.reopen-payment');
@@ -556,6 +595,9 @@ Route::middleware(['auth', 'role:employee'])->group(function () {
 
     Route::get('/employee/my-attendance/download-csv', [AttendanceController::class, 'downloadMyCsv'])
         ->name('employee.my-attendance.download-csv');
+
+    Route::get('/employee/my-attendance/download-pdf', [AttendanceController::class, 'downloadMyPdf'])
+        ->name('employee.my-attendance.download-pdf');
 
     Route::post('/employee/my-attendance/correction', [AttendanceController::class, 'storeCorrection'])
         ->name('employee.my-attendance.correction');

@@ -103,6 +103,25 @@
         .notice.success { background: #eafaf2; border-color: #a8e0c2; border-left-color: #147a4b; color: #0f5c38; }
         .notice.danger { background: #fff0f2; border-color: #f2b8c2; border-left-color: #b52d43; color: #8a1f31; }
 
+        .flash { padding: 12px 18px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; font-weight: 600; }
+        .flash.ok { background: #e6f7ef; color: #147a4b; border: 1px solid #a8e0c2; }
+        .flash.err { background: #ffe8ec; color: #b52d43; border: 1px solid #f2b8c2; }
+        .action-card {
+            background: #fff7ed; border: 1px solid #fed7aa; border-left: 5px solid #ea580c;
+            border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); margin-bottom: 25px;
+        }
+        .action-card h2 { color: #c2410c; font-size: 18px; margin-bottom: 6px; }
+        .action-card > p { color: #9a3412; font-size: 13px; margin-bottom: 16px; }
+        .resubmit-box { background: #ffffff; border: 1px solid #fed7aa; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+        .resubmit-box:last-child { margin-bottom: 0; }
+        .resubmit-box h3 { font-size: 15px; color: var(--primary-dark); margin-bottom: 8px; }
+        .reject-reason { background: #fff0f2; border: 1px solid #f2b8c2; color: #8a1f31; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+        .resubmit-box label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+        .resubmit-box input[type="text"], .resubmit-box input[type="file"] {
+            width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font: 14px 'Poppins', sans-serif; background: #fff;
+        }
+        .resubmit-box .btn { margin-top: 14px; width: 100%; justify-content: center; }
+
         .receipt-card {
             background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
             padding: 35px; box-shadow: var(--shadow); margin-bottom: 25px;
@@ -146,7 +165,7 @@
         @media (max-width: 600px) {
             nav { padding: 15px 20px; flex-direction: column; gap: 15px; }
             .confirmation-card { padding: 30px 20px; }
-            .details-card, .receipt-card { padding: 20px; }
+            .details-card, .receipt-card, .action-card { padding: 20px; }
             .grand-total-box span:last-child { font-size: 22px; }
             .receipt-meta { grid-template-columns: 1fr; }
             .action-buttons { flex-direction: column; }
@@ -171,6 +190,12 @@
     $receiptNumber = $booking->receipt_number ?: 'ER-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT);
     $isConfirmed = $booking->status === 'Confirmed';
     $isPending = $booking->status === 'Pending';
+
+    $paymentRejected = $isPending && $booking->payment_method === 'GCash' && $booking->payment_status === 'Rejected';
+    $rejectedSeniors = $isPending
+        ? collect($booking->senior_entries ?? [])->filter(fn($e) => ($e['status'] ?? null) === 'Rejected')
+        : collect();
+    $actionNeeded = $paymentRejected || $rejectedSeniors->isNotEmpty();
 @endphp
 
 <nav>
@@ -187,6 +212,16 @@
 
 <div class="container">
 
+    @if(session('success'))
+        <div class="flash ok no-print">{{ session('success') }}</div>
+    @endif
+    @if(session('error'))
+        <div class="flash err no-print">{{ session('error') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="flash err no-print">{{ $errors->first() }}</div>
+    @endif
+
     <div class="confirmation-card no-print">
         <div class="status-icon pending" id="status-icon">⏳</div>
         <h1 id="status-title">Booking Submitted Successfully!</h1>
@@ -196,6 +231,52 @@
             <span class="live-dot"></span> Automatically checking for updates
         </div>
     </div>
+
+    {{-- ⚠️ ACTION NEEDED: RE-UPLOAD NG TAMANG PROOF --}}
+    @if($actionNeeded)
+        <div class="action-card no-print" id="action-card">
+            <h2>⚠️ Action Needed: Please Resend Your Proof</h2>
+            <p>Your booking cannot be approved until the correct proof is submitted. Please re-upload below.</p>
+
+            @if($paymentRejected)
+                <div class="resubmit-box">
+                    <h3>💳 GCash Payment Proof</h3>
+                    @if($booking->payment_rejection_reason)
+                        <div class="reject-reason"><strong>Reason:</strong> {{ $booking->payment_rejection_reason }}</div>
+                    @endif
+                    <form method="POST" action="/my-bookings/{{ $booking->id }}/resubmit-payment" enctype="multipart/form-data">
+                        @csrf
+                        <label for="gcash_reference">GCash Reference Number</label>
+                        <input type="text" id="gcash_reference" name="gcash_reference" value="{{ old('gcash_reference', $booking->gcash_reference) }}" required>
+
+                        <label for="gcash_proof">New GCash Payment Screenshot</label>
+                        <input type="file" id="gcash_proof" name="gcash_proof" accept=".jpg,.jpeg,.png" required>
+
+                        <button type="submit" class="btn btn-primary">📤 Re-upload Payment Proof</button>
+                    </form>
+                </div>
+            @endif
+
+            @foreach($rejectedSeniors as $n => $entry)
+                <div class="resubmit-box">
+                    <h3>🧓 Senior / PWD #{{ $n + 1 }} ID</h3>
+                    @if(!empty($entry['rejection_reason']))
+                        <div class="reject-reason"><strong>Reason:</strong> {{ $entry['rejection_reason'] }}</div>
+                    @endif
+                    <form method="POST" action="/my-bookings/{{ $booking->id }}/resubmit-senior/{{ $n }}" enctype="multipart/form-data">
+                        @csrf
+                        <label for="senior_id_{{ $n }}">ID Number</label>
+                        <input type="text" id="senior_id_{{ $n }}" name="senior_id" value="{{ old('senior_id', $entry['id'] ?? '') }}" required>
+
+                        <label for="senior_proof_{{ $n }}">New ID Photo</label>
+                        <input type="file" id="senior_proof_{{ $n }}" name="senior_proof" accept=".jpg,.jpeg,.png" required>
+
+                        <button type="submit" class="btn btn-primary">📤 Re-upload ID #{{ $n + 1 }}</button>
+                    </form>
+                </div>
+            @endforeach
+        </div>
+    @endif
 
     <div class="details-card no-print">
         <h2>📅 Stay Details</h2>
@@ -459,6 +540,9 @@
     const STATUS_URL = @json(route('booking.status', $booking->id));
     const POLL_MS = 3000;
 
+    let ACTION_NEEDED = @json($actionNeeded);
+    let REJECTED_SENIORS_COUNT = @json($rejectedSeniors->count());
+
     const STATES = {
         'Pending': {
             tone: 'pending', icon: '⏳', badge: 'Pending',
@@ -545,6 +629,16 @@
         setTone(el.notice, 'notice', state.tone);
         el.notice.classList.add('no-print');
 
+        if (data.status === 'Pending' && (data.action_needed || ACTION_NEEDED)) {
+            el.icon.textContent = '⚠️';
+            el.title.textContent = 'Action Needed';
+            el.message.textContent = 'One or more of your proofs were rejected. Please re-upload the correct proof below.';
+            el.noticeTitle.textContent = '⚠️ Waiting for Your Corrected Proof';
+            el.noticeText.textContent = 'Your booking will be reviewed again after you re-upload the correct proof.';
+            setTone(el.notice, 'notice', 'danger');
+            el.notice.classList.add('no-print');
+        }
+
         el.live.hidden = data.status !== 'Pending';
 
         const confirmed = data.status === 'Confirmed';
@@ -575,6 +669,16 @@
             }
 
             const data = await res.json();
+
+            // ✅ REAL-TIME RELOAD: Kapag may na-reject o na-resubmit na proof
+            if (
+                (typeof data.action_needed !== 'undefined' && data.action_needed !== ACTION_NEEDED) ||
+                (typeof data.rejected_seniors_count !== 'undefined' && data.rejected_seniors_count !== REJECTED_SENIORS_COUNT)
+            ) {
+                console.log('Action needed or rejected seniors count changed! Reloading page live...');
+                window.location.reload();
+                return;
+            }
 
             if (data.status !== current || (data.payment_status && data.payment_status !== currentPayment)) {
                 apply(data);

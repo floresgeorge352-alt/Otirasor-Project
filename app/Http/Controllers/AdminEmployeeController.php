@@ -24,7 +24,7 @@ class AdminEmployeeController extends Controller
     }
 
     // =========================================================
-    // EMPLOYEE MANAGEMENT (KASAMA NA ANG WEEKLY SCHEDULE)
+    // EMPLOYEE MANAGEMENT (KASAMA NA ANG WEEKLY SCHEDULE & JOB POSITION)
     // =========================================================
 
     public function index(Request $request)
@@ -52,11 +52,10 @@ class AdminEmployeeController extends Controller
 
         // SEARCH BY FULL OR PARTIAL NAME
         if ($search !== '') {
-            $employeeQuery->where(
-                'name',
-                'like',
-                '%' . $search . '%'
-            );
+            $employeeQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('position', 'like', '%' . $search . '%');
+            });
         }
 
         // FILTER ACTIVE OR INACTIVE EMPLOYEES
@@ -109,7 +108,10 @@ class AdminEmployeeController extends Controller
         $employeeQuery = User::query()->where('role', 'employee');
 
         if ($search !== '') {
-            $employeeQuery->where('name', 'like', '%' . $search . '%');
+            $employeeQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('position', 'like', '%' . $search . '%');
+            });
         }
 
         if ($status !== 'all') {
@@ -142,12 +144,14 @@ class AdminEmployeeController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
+            'position' => 'nullable|string|max:255',
         ]);
 
         User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'position' => $validated['position'] ?? 'General Staff',
             'role' => 'employee',
             'status' => 'Active',
         ]);
@@ -197,6 +201,8 @@ class AdminEmployeeController extends Controller
                     ->ignore($employee->id),
             ],
 
+            'position' => 'nullable|string|max:255',
+
             'status' => 'required|in:Active,Inactive',
 
             'password' => 'nullable|string|min:8|confirmed',
@@ -225,9 +231,10 @@ class AdminEmployeeController extends Controller
             array_unique($validated['work_days'] ?? [])
         );
 
-        // UPDATE BASIC INFORMATION
+        // UPDATE BASIC INFORMATION & JOB POSITION
         $employee->name = $validated['name'];
         $employee->email = $validated['email'];
+        $employee->position = $validated['position'] ?? 'General Staff';
         $employee->status = $validated['status'];
 
         // UPDATE WORK SCHEDULE
@@ -258,7 +265,7 @@ class AdminEmployeeController extends Controller
             ->route('admin.employees.index')
             ->with(
                 'success',
-                'Employee account and work schedule updated successfully.'
+                'Employee account, job position, and work schedule updated successfully.'
             );
     }
 }

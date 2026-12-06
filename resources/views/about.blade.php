@@ -3,7 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us - Otirasor Beach and Resort</title>
+
+    @php
+        $activeName = \App\Models\Setting::get('resort_name', 'Otirasor Beach and Resort');
+        $activeAddress = \App\Models\Setting::get('resort_address', 'Brgy. Talaban, Negros Occidental');
+        $activeAboutStory = \App\Models\Setting::get('resort_about_story', 'Otirasor Beach and Resort is a premier beachfront sanctuary that provides comfortable accommodations and leisure facilities for guests, families, friends, and corporate visitors. The resort has been operating for nine successful years, offering fully-furnished rooms, cozy cottages, spacious function halls, a crystal-clear swimming pool, and relaxing beach facilities. We are committed to providing our guests with a peaceful, relaxing, and unforgettable tropical experience.');
+        $activeLogo = \App\Models\Setting::get('resort_logo');
+        $activeLogoUrl = $activeLogo ? asset('storage/' . $activeLogo) : asset('images/otirasor-logo.png');
+    @endphp
+
+    <title>About Us - {{ $activeName }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -231,8 +240,8 @@
     <!-- NAVIGATION -->
     <nav>
         <div class="brand">
-            <img src="{{ asset('images/otirasor-logo.png') }}" alt="Otirasor Logo">
-            <span>Otirasor</span>
+            <img src="{{ $activeLogoUrl }}" alt="{{ $activeName }} Logo">
+            <span>{{ $activeName }}</span>
         </div>
         <div class="nav-links">
             <a href="/">Home</a>
@@ -268,21 +277,17 @@
     <!-- CONTENT CARD -->
     <div class="container">
         <div class="content-card">
-            <h2>About Otirasor Beach and Resort</h2>
+            <h2>About {{ $activeName }}</h2>
 
             <!-- RESORT HIGHLIGHTS BADGES -->
             <div class="highlights-row">
                 <span class="highlight-badge">🌴 9+ Years of Hospitality</span>
                 <span class="highlight-badge">🏖️ Prime Beachfront Access</span>
-                <span class="highlight-badge">📍 Brgy. Talaban, Negros Occidental</span>
+                <span class="highlight-badge">📍 {{ $activeAddress }}</span>
             </div>
             
             <p>
-                Otirasor Beach and Resort is a premier beachfront sanctuary that provides comfortable accommodations and leisure facilities for guests, families, friends, and corporate visitors.
-            </p>
-            
-            <p>
-                The resort has been operating for nine successful years, offering fully-furnished rooms, cozy cottages, spacious function halls, a crystal-clear swimming pool, and relaxing beach facilities. We are committed to providing our guests with a peaceful, relaxing, and unforgettable tropical experience.
+                {{ $activeAboutStory }}
             </p>
             
             <p>
@@ -326,7 +331,7 @@
 
     <!-- FOOTER -->
     <footer>
-        &copy; 2026 Otirasor Beach and Resort. All Rights Reserved.
+        &copy; 2026 {{ $activeName }}. All Rights Reserved.
     </footer>
 
 </body>

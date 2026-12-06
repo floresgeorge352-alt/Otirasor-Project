@@ -8,7 +8,30 @@
             </td>
             <td><span class="employee-name">{{ $employee->name }}</span></td>
             <td><span class="email">{{ $employee->email }}</span></td>
-            <td><span class="role">👤 Employee</span></td>
+            <td>
+                @php
+                    $pos = $employee->position ?? 'General Staff';
+                    $badgeStyle = match($pos) {
+                        'Front Desk / Cashier' => 'background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;',
+                        'Housekeeping / Cleaning Staff' => 'background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;',
+                        'Lifeguard / Pool Attendant' => 'background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc;',
+                        'Maintenance & Facility' => 'background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe;',
+                        'Resort Supervisor / Manager' => 'background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;',
+                        default => 'background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;',
+                    };
+                    $icon = match($pos) {
+                        'Front Desk / Cashier' => '🛎️',
+                        'Housekeeping / Cleaning Staff' => '🧹',
+                        'Lifeguard / Pool Attendant' => '🏊',
+                        'Maintenance & Facility' => '🛠️',
+                        'Resort Supervisor / Manager' => '👔',
+                        default => '👤',
+                    };
+                @endphp
+                <span class="role" style="{{ $badgeStyle }} padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 12px; display: inline-block;">
+                    {{ $icon }} {{ $pos }}
+                </span>
+            </td>
             <td>
                 @if($employee->status === 'Active')
                     <span class="status status-active">● Active</span>

@@ -40,7 +40,7 @@
 
         h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; font-weight: 800; }
 
-        /* NAVIGATION */
+        /* NAVIGATION BAR */
         nav {
             background: rgba(0, 119, 182, 0.95);
             backdrop-filter: blur(10px);
@@ -73,7 +73,7 @@
             padding: 2px;
         }
 
-        nav .nav-links { display: flex; align-items: center; gap: 20px; }
+        nav .nav-links { display: flex; align-items: center; gap: 18px; }
         nav a {
             color: white;
             text-decoration: none;
@@ -99,7 +99,7 @@
         .container {
             width: 1100px;
             max-width: 92%;
-            margin: 50px auto;
+            margin: 40px auto;
             flex: 1;
         }
 
@@ -285,7 +285,7 @@
         .action-btn.orange { background: linear-gradient(135deg, #f59e0b, #fbbf24); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25); }
         .action-btn.green { background: linear-gradient(135deg, #10b981, #34d399); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25); }
 
-        /* SETTINGS TABS (HIDDEN BY DEFAULT) */
+        /* SETTINGS TABS */
         .settings-section {
             margin-top: 40px;
             display: none;
@@ -395,14 +395,35 @@
             margin-top: auto;
         }
 
-        /* MOBILE */
+        /* RESPONSIVE MOBILE STYLING - FIXES TOP NAVBAR OVERLAP & SIKSIKAN */
         @media (max-width: 992px) {
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
             .main-grid { grid-template-columns: 1fr; }
         }
+
         @media (max-width: 768px) {
-            nav { padding: 15px 20px; flex-direction: column; gap: 15px; }
-            .welcome-header { flex-direction: column; text-align: center; padding: 30px 20px; }
+            nav {
+                padding: 12px 15px;
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+            .nav-brand {
+                justify-content: center;
+            }
+            nav .nav-links {
+                width: 100%;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px 12px;
+            }
+            nav a, nav .logout-btn {
+                font-size: 12px;
+                padding: 6px 12px;
+                background: rgba(255, 255, 255, 0.15);
+                border-radius: 20px;
+            }
+            .welcome-header { flex-direction: column; text-align: center; padding: 25px 20px; }
             .welcome-left { flex-direction: column; }
             .stats-grid { grid-template-columns: 1fr; }
             .grid-form { grid-template-columns: 1fr; }
@@ -412,7 +433,7 @@
 </head>
 <body>
 
-<!-- NAVIGATION (CLEANED) -->
+<!-- NAVIGATION (MOBILE RESPONSIVE FIXED) -->
 <nav>
     <div class="nav-brand">
         <img src="{{ asset('images/otirasor-logo.png') }}" alt="Logo">
@@ -421,7 +442,7 @@
 
     <div class="nav-links">
         <a href="/">Home</a>
-        <a href="/dashboard" style="font-weight: 800;">Dashboard</a>
+        <a href="/dashboard" style="font-weight: 800; background: rgba(255,255,255,0.25);">Dashboard</a>
         <a href="/my-requests">My Requests</a>
         
         <!-- NOTIFICATION BELL -->
@@ -577,7 +598,7 @@
             @endif
         </div>
 
-        <!-- Quick Actions (Professional Live Chat Support Button Added) -->
+        <!-- Quick Actions -->
         <div class="card">
             <h2>⚡ Quick Actions</h2>
             <div class="quick-actions">
@@ -594,7 +615,7 @@
         </div>
     </div>
 
-    <!-- SETTINGS SECTION (Toggles on Edit Profile Click) -->
+    <!-- SETTINGS SECTION -->
     <div class="settings-section" id="settings">
         <div class="tabs" role="tablist">
             <button type="button" class="tab-btn active" data-tab="profile" role="tab">👤 Profile</button>

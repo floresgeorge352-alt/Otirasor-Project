@@ -5,19 +5,21 @@ namespace App\Models;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable, SoftDeletes;
 
     protected $fillable = [
         'name',
         'email',
         'password',
         'role',
+        'position',
         'status',
         'regular_time_in',
         'regular_time_out',
@@ -45,6 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'work_days' => 'array',
             'email_notifications' => 'boolean',
+            'deleted_at' => 'datetime',
         ];
     }
 

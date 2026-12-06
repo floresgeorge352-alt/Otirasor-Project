@@ -75,7 +75,7 @@ h1{color:#023e8a;font-size:30px;margin-bottom:7px}
 
 /* SEARCH AND FILTER */
 .gallery-tools{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
-.gallery-search,.gallery-filter{padding:12px 14px;border:1px solid #dbe3ed;border-radius:9px;background:white;font-family:'Poppins',sans-serif;font-size:13px;outline:none}
+.gallery-search,.gallery-filter{padding:12px 14px;border:1px solid #dbe3ed;border-radius:99px;background:white;font-family:'Poppins',sans-serif;font-size:13px;outline:none}
 .gallery-search{flex:1;min-width:220px}
 .gallery-filter{min-width:200px;cursor:pointer}
 .gallery-search:focus,.gallery-filter:focus{border-color:#0077b6;box-shadow:0 0 0 3px rgba(0,119,182,.1)}
@@ -98,10 +98,29 @@ h1{color:#023e8a;font-size:30px;margin-bottom:7px}
 .empty p{font-size:14px;font-weight:600;color:#334155;margin-bottom:5px}
 .empty small{font-size:12px}
 
-/* GALLERY PAGINATION */
-.pagination-wrapper{display:flex;justify-content:center;margin-top:28px}
-.pagination-wrapper nav{background:transparent;padding:0;box-shadow:none}
-.pagination-wrapper nav a,.pagination-wrapper nav span{font-size:13px}
+/* GALLERY PAGINATION (FIXED GIANT SVG ARROWS) */
+.pagination-wrapper { display: flex; justify-content: center; margin-top: 28px; width: 100%; }
+.pagination-wrapper svg { width: 16px !important; height: 16px !important; display: inline-block; vertical-align: middle; }
+.pagination-wrapper nav { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; background: transparent; padding: 0; box-shadow: none; border: none; }
+.pagination-wrapper nav > div { display: flex; align-items: center; gap: 6px; }
+.pagination-wrapper a, .pagination-wrapper span {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #023e8a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.pagination-wrapper span[aria-current="page"] {
+    background: #0077b6;
+    color: white;
+    border-color: #0077b6;
+}
 
 /* RESPONSIVE */
 @media(max-width:768px){

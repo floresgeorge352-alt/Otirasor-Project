@@ -5,7 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Contact | Otirasor Beach and Resort</title>
+    @php
+        $activeName = \App\Models\Setting::get('resort_name', 'Otirasor Beach and Resort');
+        $activePhone1 = \App\Models\Setting::get('resort_phone', '09971154140');
+        $activePhone2 = \App\Models\Setting::get('resort_phone_secondary', '09089765318');
+        $activeAddress = \App\Models\Setting::get('resort_address', 'Brgy. Talaban, Negros Occidental, Philippines');
+        $activeLogo = \App\Models\Setting::get('resort_logo');
+        $activeLogoUrl = $activeLogo ? asset('storage/' . $activeLogo) : asset('images/otirasor-logo.png');
+    @endphp
+
+    <title>Contact | {{ $activeName }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -269,8 +278,8 @@
 
 <nav>
     <div class="brand">
-        <img src="{{ asset('images/otirasor-logo.png') }}" alt="Otirasor Beach and Resort Logo">
-        <span>Otirasor Beach and Resort</span>
+        <img src="{{ $activeLogoUrl }}" alt="{{ $activeName }} Logo">
+        <span>{{ $activeName }}</span>
     </div>
 
     <div class="nav-links">
@@ -306,7 +315,7 @@
 
 <div class="page">
     <div class="card">
-        <h1>Contact Otirasor Beach and Resort</h1>
+        <h1>Contact {{ $activeName }}</h1>
 
         <p>
             Have questions about resort reservations, room availability, or amenities? 
@@ -320,24 +329,24 @@
                 <div class="icon">📍</div>
                 <h3>Resort Address</h3>
                 <div class="number-text" style="font-size: 14px; font-weight: 600; color: #475569; margin-bottom: 12px;">
-                    Brgy. Talaban, Negros Occidental, Philippines
+                    {{ $activeAddress }}
                 </div>
                 <span class="action-tag">🗺️ Open in Google Maps</span>
             </a>
 
-            <!-- GLOBE (CLICKABLE DIRECT PHONE CALL) -->
-            <a href="tel:09971154140" class="contact-box-link">
+            <!-- GLOBE / PRIMARY HOTLINE (CLICKABLE DIRECT PHONE CALL) -->
+            <a href="tel:{{ $activePhone1 }}" class="contact-box-link">
                 <div class="icon">📞</div>
                 <h3>Globe Hotline</h3>
-                <div class="number-text">09971154140</div>
+                <div class="number-text">{{ $activePhone1 }}</div>
                 <span class="action-tag">📱 Tap to Call Globe</span>
             </a>
 
-            <!-- SMART (CLICKABLE DIRECT PHONE CALL) -->
-            <a href="tel:09089765318" class="contact-box-link">
+            <!-- SMART / SECONDARY HOTLINE (CLICKABLE DIRECT PHONE CALL) -->
+            <a href="tel:{{ $activePhone2 }}" class="contact-box-link">
                 <div class="icon">📞</div>
                 <h3>Smart Hotline</h3>
-                <div class="number-text">09089765318</div>
+                <div class="number-text">{{ $activePhone2 }}</div>
                 <span class="action-tag">📱 Tap to Call Smart</span>
             </a>
 
@@ -346,7 +355,7 @@
 </div>
 
 <footer>
-    <p>&copy; 2026 Otirasor Beach and Resort. All Rights Reserved.</p>
+    <p>&copy; 2026 {{ $activeName }}. All Rights Reserved.</p>
 </footer>
 
 </body>

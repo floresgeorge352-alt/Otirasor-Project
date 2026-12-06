@@ -39,13 +39,12 @@
         .print-btn { display: inline-flex; align-items: center; gap: 7px; background: #10b981; color: white; border: none; text-decoration: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; transition: 0.2s; cursor: pointer; box-shadow: 0 2px 5px rgba(16, 185, 129, 0.2); }
         .print-btn:hover { background: #059669; }
 
-        /* Tabs */
-        .tabs-container { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
-        .tab-btn { padding: 10px 20px; background: transparent; border: none; font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 600; color: #6b7280; cursor: pointer; border-radius: 8px 8px 0 0; transition: 0.2s; position: relative; top: 2px; }
-        .tab-btn:hover { color: #023e8a; background: #f1f5f9; }
-        .tab-btn.active { color: #023e8a; border-bottom: 3px solid #023e8a; background: transparent; font-weight: 700; }
-        
-        .tab-btn.rejected-tab.active { color: #dc2626; border-bottom-color: #dc2626; }
+        /* Clean Side-by-Side Tabs */
+        .tabs-container { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; width: 100%; }
+        .tab-btn { flex: 1; text-align: center; padding: 12px 15px; background: #f8fafc; border: 1px solid #e2e8f0; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; color: #64748b; cursor: pointer; border-radius: 10px; transition: all 0.2s; }
+        .tab-btn:hover { color: #023e8a; background: #eff6ff; border-color: #bfdbfe; }
+        .tab-btn.active { color: white; background: #023e8a; border-color: #023e8a; font-weight: 700; box-shadow: 0 4px 12px rgba(2, 62, 138, 0.2); }
+        .tab-btn.rejected-tab.active { color: white; background: #dc2626; border-color: #dc2626; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2); }
 
         /* Search Bar */
         .search-form { display: flex; gap: 10px; margin-bottom: 20px; position: relative; }
@@ -73,6 +72,27 @@
         /* Pagination */
         .pagination-wrapper { margin-top: 20px; display: flex; justify-content: center; }
         .pagination-wrapper svg { width: 20px; height: 20px; }
+
+        /* RESPONSIVE MOBILE FIX FOR NAVBAR & TABLES */
+        @media (max-width: 850px) {
+            nav {
+                padding: 12px 15px;
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+            .nav-brand { justify-content: center; }
+            .nav-links { width: 100%; justify-content: center; flex-wrap: wrap; gap: 8px 10px; }
+            nav a, .logout-btn { font-size: 12px; padding: 6px 12px; background: #f1f5f9; border-radius: 20px; }
+            
+            .page-header { flex-direction: column; align-items: flex-start; }
+            .btn-group { width: 100%; }
+            .tabs-container { width: 100%; flex-wrap: nowrap; }
+            .tab-btn { font-size: 12px; padding: 10px 6px; }
+            .search-form { flex-direction: column; }
+            .search-btn, .clear-btn { width: 100%; text-align: center; justify-content: center; }
+            td, th { padding: 10px; font-size: 12px; }
+        }
 
         /* PRINT MODE */
         @media print {
@@ -121,7 +141,7 @@
         </div>
     </div>
 
-    <!-- Tabs -->
+    <!-- Clean Side-by-Side Tabs -->
     <div class="tabs-container">
         <button class="tab-btn {{ $filter === 'successful' ? 'active' : '' }}" onclick="switchTab('successful')">
             ✅ Successful Refunds
@@ -153,7 +173,6 @@
     const doneTypingInterval = 400; 
     let currentFilter = "{{ $filter }}";
 
-    // Function para mag-load ng data (AJAX)
     function fetchResults(query, filter) {
         resultsContainer.style.opacity = '0.5';
         resultsContainer.style.pointerEvents = 'none';
@@ -170,13 +189,11 @@
             resultsContainer.style.opacity = '1';
             resultsContainer.style.pointerEvents = 'auto';
             
-            // I-update ang URL
             const newUrl = new URL(window.location);
             if (query) newUrl.searchParams.set('search', query); else newUrl.searchParams.delete('search');
             newUrl.searchParams.set('filter', filter);
             window.history.pushState({}, '', newUrl);
 
-            // I-update ang Tabs UI
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             if (filter === 'rejected') {
                 document.querySelector('.rejected-tab').classList.add('active');

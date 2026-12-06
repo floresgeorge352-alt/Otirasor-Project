@@ -4,7 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Otirasor Beach and Resort</title>
+
+    @php
+        $activeName = \App\Models\Setting::get('resort_name', 'Otirasor Beach and Resort');
+        $activeHeadline = \App\Models\Setting::get('resort_headline', 'Where Waves Meet Paradise');
+        $activeDescription = \App\Models\Setting::get('resort_description', 'Experience the ultimate beachfront getaway. Unwind, relax, and create unforgettable memories at Otirasor Beach and Resort.');
+        $activeAddress = \App\Models\Setting::get('resort_address', 'Brgy. Talaban, Negros Occidental, Philippines');
+        $activeLogo = \App\Models\Setting::get('resort_logo');
+        $activeLogoUrl = $activeLogo ? asset('storage/' . $activeLogo) : asset('images/otirasor-logo.png');
+        
+        $activeHeroBg = \App\Models\Setting::get('resort_hero_bg');
+        $activeHeroBgUrl = $activeHeroBg ? asset('storage/' . $activeHeroBg) : asset('images/Home-hero.jpeg.jpg');
+    @endphp
+
+    <title>{{ $activeName }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,14 +30,14 @@
         html { scroll-behavior: smooth; }
         body { font-family: 'Poppins', sans-serif; background: #f4fbfd; color: #333; overflow-x: hidden; }
 
-        /* HERO SECTION */
+        /* HERO SECTION WITH DYNAMIC BACKGROUND IMAGE */
         .hero {
             position: relative;
             width: 100%;
             height: 100vh;
-            min-height: 700px;
+            min-height: 720px;
             background: linear-gradient(rgba(0, 20, 40, 0.5), rgba(0, 50, 100, 0.7)), 
-                        url('{{ asset('images/Home-hero.jpeg.jpg') }}?v={{ filemtime(public_path('images/Home-hero.jpeg.jpg')) }}') center/cover no-repeat;
+                        url('{{ $activeHeroBgUrl }}') center/cover no-repeat;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -140,22 +153,22 @@
             position: relative;
             z-index: 2;
             max-width: 800px;
-            margin-top: 80px;
+            margin-top: 100px;
         }
 
         .location-badge {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            padding: 8px 18px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 20px;
             border-radius: 50px;
-            font-size: 14px;
-            font-weight: 500;
+            font-size: 13px;
+            font-weight: 600;
             margin-bottom: 25px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             text-decoration: none;
             color: white;
             transition: 0.3s;
@@ -163,15 +176,15 @@
         }
 
         .location-badge:hover {
-            background: rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.3);
             transform: translateY(-2px);
         }
 
         .weather-info {
-            background: rgba(251, 191, 36, 0.3);
-            border: 1px solid rgba(251, 191, 36, 0.6);
+            background: rgba(251, 191, 36, 0.35);
+            border: 1px solid rgba(251, 191, 36, 0.7);
             color: #fef08a;
-            padding: 3px 10px;
+            padding: 3px 12px;
             border-radius: 20px;
             font-weight: 700;
             display: inline-flex;
@@ -181,7 +194,7 @@
 
         .hero-content h1 {
             font-family: 'Montserrat', sans-serif;
-            font-size: 75px;
+            font-size: 70px;
             line-height: 1.1;
             font-weight: 800;
             margin-bottom: 25px;
@@ -338,24 +351,46 @@
             opacity: 0.95;
         }
 
-        /* MOBILE RESPONSIVE */
+        /* MOBILE RESPONSIVE STYLING */
         @media (max-width: 950px) {
             .feature-container { grid-template-columns: repeat(2, 1fr); }
         }
 
         @media (max-width: 768px) {
+            .hero {
+                padding-top: 160px;
+                height: auto;
+                padding-bottom: 60px;
+            }
             .navbar {
-                padding: 12px 20px;
+                padding: 12px 18px;
                 flex-direction: column;
-                gap: 15px;
-                border-radius: 20px;
+                gap: 12px;
+                border-radius: 24px;
             }
             .nav-links {
                 flex-wrap: wrap;
                 justify-content: center;
+                gap: 8px 12px;
             }
-            .hero-content h1 { font-size: 48px; }
-            .hero-content p { font-size: 16px; }
+            .nav-links a {
+                font-size: 12px;
+                padding: 4px 10px;
+                background: rgba(255,255,255,0.15);
+                border-radius: 15px;
+            }
+            .hero-content {
+                margin-top: 20px;
+                width: 100%;
+            }
+            .location-badge {
+                font-size: 11px;
+                padding: 8px 14px;
+                width: 100%;
+                justify-content: center;
+            }
+            .hero-content h1 { font-size: 42px; }
+            .hero-content p { font-size: 15px; }
             .hero-buttons { flex-direction: column; width: 100%; }
             .btn-primary, .btn-secondary { text-align: center; justify-content: center; width: 100%; }
         }
@@ -367,14 +402,14 @@
 </head>
 <body>
 
-    <!-- HERO SECTION -->
+    <!-- HERO SECTION WITH DYNAMIC BACKGROUND -->
     <section class="hero">
         
         <!-- FLOATING GLASS NAVIGATION BAR -->
         <nav class="navbar">
             <div class="brand">
-                <img src="{{ asset('images/otirasor-logo.png') }}?v={{ filemtime(public_path('images/otirasor-logo.png')) }}" alt="Otirasor Logo">
-                <div class="brand-text">OTIRASOR</div>
+                <img src="{{ $activeLogoUrl }}" alt="{{ $activeName }} Logo">
+                <div class="brand-text">{{ $activeName }}</div>
             </div>
             
             <div class="nav-links">
@@ -410,17 +445,20 @@
 
         <!-- HERO CONTENT -->
         <div class="hero-content">
-            <a href="https://www.google.com/maps/search/?api=1&query=Brgy+Talaban+Negros+Occidental+Philippines" target="_blank" class="location-badge">
-                <span>📍 Brgy. Talaban, Negros Occidental, Philippines</span>
+            <!-- LOCATION & LIVE WEATHER BADGE (Clickable to Google Maps) -->
+            <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($activeAddress) }}" target="_blank" class="location-badge">
+                <span>📍 {{ $activeAddress }}</span>
                 <span style="opacity: 0.5;">|</span>
                 <span class="weather-info" id="live-weather-hero">
-                    ☀️ 27°C Partly Cloudy • Perfect Beach Day!
+                    ☀️ 28°C Sunny • Perfect Beach Day!
                 </span>
             </a>
             
-            <h1>Where Waves<br>Meet <span class="highlight">Paradise</span></h1>
+            <!-- 🏷️ DYNAMIC HERO HEADLINE (From Settings) -->
+            <h1>{!! str_contains($activeHeadline, 'Paradise') ? str_replace('Paradise', '<span class="highlight">Paradise</span>', e($activeHeadline)) : e($activeHeadline) !!}</h1>
             
-            <p>Experience the ultimate beachfront getaway. Unwind, relax, and create unforgettable memories at Otirasor Beach and Resort.</p>
+            <!-- 📝 DYNAMIC HERO DESCRIPTION (From Settings) -->
+            <p>{{ $activeDescription }}</p>
 
             <div class="hero-buttons">
                 <a href="/accommodations" class="btn-primary">
@@ -435,9 +473,9 @@
 
     <!-- WELCOME SECTION -->
     <section class="welcome-section">
-        <h2>Your Beach Resort Destination</h2>
+        <h2>Your {{ $activeName }} Destination</h2>
         <p>
-            Otirasor Beach and Resort provides a place
+            {{ $activeName }} provides a place
             where guests can relax, spend time with family
             and friends, and enjoy comfortable accommodations
             and resort facilities.
@@ -478,10 +516,10 @@
 
     <!-- FOOTER -->
     <footer>
-        <p>&copy; 2026 Otirasor Beach and Resort. All Rights Reserved.</p>
+        <p>&copy; 2026 {{ $activeName }}. All Rights Reserved.</p>
     </footer>
 
-    <!-- 🌤️ LIVE WEATHER API FETCH SCRIPT -->
+    <!-- 🌤️ ENHANCED TROPICAL WEATHER STATUS SCRIPT -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const lat = 10.10;
@@ -498,15 +536,35 @@
                         const code = data.current_weather.weathercode;
 
                         let icon = '☀️';
-                        let desc = 'Sunny Day';
+                        let tag = 'Perfect Beach Day!';
 
-                        if (code === 0) { icon = '☀️'; desc = 'Sunny'; }
-                        else if (code >= 1 && code <= 3) { icon = '🌤️'; desc = 'Partly Cloudy'; }
-                        else if (code >= 45 && code <= 48) { icon = '🌫️'; desc = 'Misty'; }
-                        else if (code >= 51 && code <= 67) { icon = '🌧️'; desc = 'Light Rain'; }
-                        else if (code >= 80 && code <= 99) { icon = '⛈️'; desc = 'Thunderstorm'; }
+                        if (code === 0) {
+                            icon = '☀️';
+                            tag = `${temp}°C Sunny • Perfect Beach Day!`;
+                        } else if (code === 1) {
+                            icon = '🌤️';
+                            tag = `${temp}°C Clear Skies • Gentle Sea Breeze!`;
+                        } else if (code === 2) {
+                            icon = '⛅';
+                            tag = `${temp}°C Partly Cloudy • Pleasant Beach Weather!`;
+                        } else if (code === 3) {
+                            icon = '☁️';
+                            tag = `${temp}°C Overcast • Cool Tropical Breeze!`;
+                        } else if (code >= 45 && code <= 48) {
+                            icon = '🌫️';
+                            tag = `${temp}°C Mist • Refreshing Coastal Morning!`;
+                        } else if (code >= 51 && code <= 67) {
+                            icon = '🌦️';
+                            tag = `${temp}°C Light Shower • Relaxing Resort Waves!`;
+                        } else if (code >= 80 && code <= 99) {
+                            icon = '⛈️';
+                            tag = `${temp}°C Rainy • Cozy Beachfront Stay!`;
+                        } else {
+                            icon = '🌴';
+                            tag = `${temp}°C • Great Resort Weather!`;
+                        }
 
-                        weatherEl.innerHTML = `${icon} ${temp}°C ${desc} • Perfect Beach Day!`;
+                        weatherEl.innerHTML = `${icon} ${tag}`;
                     }
                 })
                 .catch(err => {
@@ -541,7 +599,7 @@
                     }
                 })
                 .catch(err => console.log('Homepage live sync error:', err));
-            }, 3000); // 3 seconds
+            }, 3000);
         });
     </script>
     @endauth

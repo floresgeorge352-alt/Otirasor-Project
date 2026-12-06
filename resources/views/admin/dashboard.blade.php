@@ -47,27 +47,12 @@
 
         .main-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
         .main-card { background: white; border: 1px solid #e1e9f0; border-radius: 14px; padding: 21px; min-height: 115px; display: flex; align-items: center; gap: 16px; color: #263746; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.045); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; position: relative; }
-        .main-card:hover { transform: translateY(-3px); border-color: #b7d5e9; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.085); }
+        .main-card:hover { transform: translateY(-3px); border-color: #0077b6; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.085); }
         .card-icon { width: 52px; height: 52px; flex-shrink: 0; background: #edf7fd; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 25px; }
         .card-content { flex: 1; min-width: 0; }
         .card-content h3 { color: #023e8a; font-size: 17px; font-weight: 700; margin-bottom: 6px; }
         .card-content p { color: #71808e; font-size: 13px; line-height: 1.5; }
         .card-arrow { color: #0077b6; font-size: 21px; font-weight: 700; flex-shrink: 0; }
-
-        .main-card {
-            background: #ffffff !important;
-            border: 1px solid #D6E5F5 !important;
-        }
-        .main-card:hover {
-            background: #ffffff !important;
-            border-color: #0077b6 !important;
-        }
-        .main-card .card-icon {
-            background: #edf7fd !important;
-        }
-        .main-card .card-arrow {
-            color: #0077b6 !important;
-        }
 
         .recent-card { background: white; border: 1px solid #e1e9f0; border-radius: 14px; padding: 22px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.045); }
         .recent-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 10px; }
@@ -87,6 +72,244 @@
         .booking-arrow { color: #0077b6; font-size: 20px; font-weight: 700; flex-shrink: 0; }
         .empty-bookings { text-align: center; padding: 28px 15px; color: #8995a0; font-size: 13px; }
 
+        /* 🔒 SECURITY PASSWORD VERIFICATION MODAL */
+        .security-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 999999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .security-modal-box {
+            background: #ffffff;
+            width: 90%;
+            max-width: 440px;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            position: relative;
+            border: 1px solid #cbd5e1;
+        }
+
+        .security-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 18px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #64748b;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .security-modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .security-lock-icon {
+            width: 55px;
+            height: 55px;
+            background: #e0f2fe;
+            color: #023e8a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin: 0 auto 12px;
+        }
+
+        .security-modal-header h3 {
+            color: #023e8a;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .security-modal-header p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .security-modal-box label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .security-modal-box input[type="password"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 99px;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 12px;
+        }
+
+        .security-modal-box input[type="password"]:focus {
+            border-color: #023e8a;
+            box-shadow: 0 0 0 3px rgba(2, 62, 138, 0.1);
+        }
+
+        .security-error-text {
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .security-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-verify-security {
+            flex: 1;
+            background: #023e8a;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 9px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-verify-security:hover {
+            background: #0077b6;
+        }
+
+        .btn-cancel-security {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 12px 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* 🔔 3-MINUTE FLOATING TOAST NOTIFICATION CARD CONTAINER */
+        #floating-toast-container {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 380px;
+            width: 90%;
+            pointer-events: none;
+        }
+
+        .toast-card-3min {
+            pointer-events: auto;
+            background: #ffffff;
+            border-left: 6px solid #0077b6;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 12px 35px rgba(0, 119, 182, 0.25);
+            border-top: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .toast-card-3min:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(0, 119, 182, 0.35);
+        }
+
+        .toast-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .toast-title {
+            font-family: Arial, Helvetica, sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            color: #023e8a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toast-close-btn {
+            background: #f1f5f9;
+            border: none;
+            color: #64748b;
+            font-weight: bold;
+            font-size: 14px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toast-body {
+            font-size: 13px;
+            color: #1e293b;
+            line-height: 1.45;
+        }
+
+        .toast-guest-name {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .toast-action {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0077b6;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .toast-timer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: #0077b6;
+            border-bottom-left-radius: 16px;
+            width: 100%;
+            animation: shrinkBar 180s linear forwards;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes shrinkBar {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+
         footer { background: #023e8a; color: white; text-align: center; padding: 18px; margin-top: 40px; }
         footer p { font-size: 12px; opacity: 0.9; }
 
@@ -95,6 +318,7 @@
             .nav-links { width: 100%; justify-content: center; }
             .main-grid { grid-template-columns: 1fr; }
             .live-stats-grid { grid-template-columns: repeat(2, 1fr); }
+            #floating-toast-container { right: 5vw; left: 5vw; width: 90vw; }
         }
         @media (max-width: 600px) {
             .container { margin-top: 22px; padding: 0 15px 35px; }
@@ -112,6 +336,9 @@
 </head>
 
 <body>
+
+<!-- 🔔 FLOATING TOAST CARDS CONTAINER (BOTTOM RIGHT) -->
+<div id="floating-toast-container"></div>
 
 @php
     $unreadChatsCount = \App\Models\Message::where('sender_type', 'customer')->where('is_read', false)->count();
@@ -162,7 +389,7 @@
         <p>Manage reservations, accommodations, room availability and resort operations from one place.</p>
     </div>
 
-    <!-- 6 CARDS (3 Columns x 2 Rows) -->
+    <!-- 6 CARDS (3 Columns x 2 Rows) - UNIFORM CLEAN CARDS -->
     <div class="live-stats-grid">
         <a href="/admin/bookings" class="stat-card">
             <h3>Total Bookings</h3>
@@ -180,13 +407,13 @@
             <h3>Total Guests</h3>
             <div class="number" id="total-guests">{{ $totalGuests }}</div>
         </div>
-        <a href="/admin/bookings?filter=refund_pending" class="stat-card" style="border-left: 4px solid #ea580c;">
+        <a href="/admin/bookings?filter=refund_pending" class="stat-card">
             <h3>Pending Refunds</h3>
-            <div class="number" style="color: #ea580c;">{{ $pendingRefundsCount ?? 0 }}</div>
+            <div class="number">{{ $pendingRefundsCount ?? 0 }}</div>
         </a>
-        <a href="/admin/bookings?filter=pending" class="stat-card" style="border-left: 4px solid #f59e0b;">
+        <a href="/admin/bookings?filter=pending_cancellation" class="stat-card">
             <h3>Pending Cancellations</h3>
-            <div class="number" style="color: #f59e0b;">{{ $pendingCancellationsCount ?? 0 }}</div>
+            <div class="number">{{ $pendingCancellationsCount ?? 0 }}</div>
         </a>
     </div>
 
@@ -197,14 +424,24 @@
         </div>
 
         <div class="main-grid">
+            <!-- 📷 FRONT DESK ATTENDANCE KIOSK SCANNER CARD (CLEAN CARD STYLE) -->
+            <a href="{{ route('admin.kiosk') }}" class="main-card">
+                <div class="card-icon">📷</div>
+                <div class="card-content">
+                    <h3>Attendance QR Kiosk</h3>
+                    <p>Open Front Desk QR camera scanner station to record employee Time In & Time Out.</p>
+                </div>
+                <div class="card-arrow">→</div>
+            </a>
+
             <!-- LIVE SUPPORT CHAT CARD FOR ADMIN -->
-            <a href="{{ route('admin.chat.index') }}" class="main-card" style="border: 2px solid #0284c7; background: #f0f9ff; position: relative;">
-                <div class="card-icon" style="background: #e0f2fe;">💬</div>
+            <a href="{{ route('admin.chat.index') }}" class="main-card">
+                <div class="card-icon">💬</div>
                 <div class="card-content">
                     <h3>Live Support Chat</h3>
                     <p>Chat directly with resort guests and reply to booking inquiries in real-time.</p>
                 </div>
-                <div class="card-arrow" style="color: #0284c7;">→</div>
+                <div class="card-arrow">→</div>
                 @if($unreadChatsCount > 0)
                     <span style="position: absolute; top: 15px; right: 15px; background: #e63946; color: white; font-size: 11px; font-weight: bold; padding: 3px 9px; border-radius: 10px;">{{ $unreadChatsCount }} New</span>
                 @endif
@@ -255,7 +492,7 @@
                 <div class="card-arrow">→</div>
             </a>
 
-            <a href="{{ route('admin.analytics') }}" class="main-card" style="border: 2px solid #00b4d8; background: #f0fbfd;">
+            <a href="{{ route('admin.analytics') }}" class="main-card">
                 <div class="card-icon">📊</div>
                 <div class="card-content">
                     <h3>View Analytics</h3>
@@ -264,7 +501,7 @@
                 <div class="card-arrow">→</div>
             </a>
 
-            <a href="{{ route('admin.payments') }}" class="main-card" style="border: 2px solid #10b981; background: #f0fdf4;">
+            <a href="{{ route('admin.payments') }}" class="main-card">
                 <div class="card-icon">💰</div>
                 <div class="card-content">
                     <h3>Payment Tracking</h3>
@@ -273,7 +510,7 @@
                 <div class="card-arrow">→</div>
             </a>
 
-            <a href="{{ route('admin.reviews') }}" class="main-card" style="border: 2px solid #fbbf24; background: #fffbeb;">
+            <a href="{{ route('admin.reviews') }}" class="main-card">
                 <div class="card-icon">⭐</div>
                 <div class="card-content">
                     <h3>Guest Reviews</h3>
@@ -282,7 +519,7 @@
                 <div class="card-arrow">→</div>
             </a>
 
-            <a href="/admin/promotions" class="main-card" style="border: 2px solid #ec4899; background: #fdf2f8;">
+            <a href="/admin/promotions" class="main-card">
                 <div class="card-icon">🎟️</div>
                 <div class="card-content">
                     <h3>Promotions</h3>
@@ -291,7 +528,7 @@
                 <div class="card-arrow">→</div>
             </a>
 
-            <a href="{{ route('admin.transactions') }}" class="main-card" style="border: 2px solid #8b5cf6; background: #f5f3ff;">
+            <a href="{{ route('admin.transactions') }}" class="main-card">
                 <div class="card-icon">💸</div>
                 <div class="card-content">
                     <h3>Transaction Records</h3>
@@ -312,24 +549,24 @@
             </a>
 
             <!-- REFUND HISTORY CARD -->
-            <a href="{{ route('admin.refunds.history') }}" class="main-card" style="border: 2px solid #ea580c; background: #fff7ed;">
-                <div class="card-icon" style="background: #ffedd5;">📜</div>
+            <a href="{{ route('admin.refunds.history') }}" class="main-card">
+                <div class="card-icon">📜</div>
                 <div class="card-content">
                     <h3>Refund History</h3>
                     <p>View all successfully processed refunds with proofs and references.</p>
                 </div>
-                <div class="card-arrow" style="color: #ea580c;">→</div>
+                <div class="card-arrow">→</div>
             </a>
 
-            <!-- AUDIT LOGS CARD -->
-            <a href="{{ route('admin.audit-logs') }}" class="main-card" style="border: 2px solid #4b5563; background: #f3f4f6;">
-                <div class="card-icon" style="background: #e5e7eb;">📝</div>
+            <!-- AUDIT LOGS CARD (LOCKED WITH PASSWORD FOR SECURITY) -->
+            <button type="button" class="main-card" onclick="openDashboardSecurityModal('{{ route('admin.audit-logs') }}')" style="width: 100%; border: 1px solid #e1e9f0; text-align: left; cursor: pointer; font-family: inherit; border-left: 4px solid #023e8a;">
+                <div class="card-icon" style="background: #e0f2fe;">🔒</div>
                 <div class="card-content">
                     <h3>Audit Logs</h3>
                     <p>Track all admin actions, approvals, and rejections for security.</p>
                 </div>
-                <div class="card-arrow" style="color: #4b5563;">→</div>
-            </a>
+                <div class="card-arrow">→</div>
+            </button>
         </div>
     </div>
 
@@ -368,9 +605,156 @@
 
 </div>
 
+<!-- 🔒 SECURITY PASSWORD VERIFICATION MODAL -->
+<div id="dashboardSecurityModal" class="security-modal-overlay">
+    <div class="security-modal-box">
+        <button type="button" class="security-modal-close" onclick="closeDashboardSecurityModal()">&times;</button>
+        <div class="security-modal-header">
+            <div class="security-lock-icon">🔒</div>
+            <h3>Security Re-Authentication</h3>
+            <p>Enter your Admin password to open Audit Logs.</p>
+        </div>
+        
+        <form id="dashboardSecurityAuthForm" onsubmit="verifyDashboardAdminPassword(event)">
+            <div style="margin-bottom: 15px;">
+                <label for="dashboard_admin_password">Admin Password</label>
+                <input type="password" id="dashboard_admin_password" name="password" placeholder="Enter Admin Password..." required autocomplete="current-password">
+                <div id="dashboardSecurityError" class="security-error-text" style="display: none;"></div>
+            </div>
+
+            <div class="security-btn-group">
+                <button type="submit" id="dashboardSecuritySubmitBtn" class="btn-verify-security">Unlock Audit Logs →</button>
+                <button type="button" class="btn-cancel-security" onclick="closeDashboardSecurityModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <footer>
     <p>&copy; 2026 Otirasor Beach and Resort. All Rights Reserved.</p>
 </footer>
+
+<script>
+    let pendingTargetUrl = '/admin/audit-logs';
+
+    function openDashboardSecurityModal(targetUrl = '/admin/audit-logs') {
+        pendingTargetUrl = targetUrl;
+        document.getElementById('dashboardSecurityModal').style.display = 'flex';
+        document.getElementById('dashboard_admin_password').value = '';
+        document.getElementById('dashboardSecurityError').style.display = 'none';
+        setTimeout(() => document.getElementById('dashboard_admin_password').focus(), 100);
+    }
+
+    function closeDashboardSecurityModal() {
+        document.getElementById('dashboardSecurityModal').style.display = 'none';
+    }
+
+    function verifyDashboardAdminPassword(event) {
+        event.preventDefault();
+        const password = document.getElementById('dashboard_admin_password').value;
+        const errorDiv = document.getElementById('dashboardSecurityError');
+        const submitBtn = document.getElementById('dashboardSecuritySubmitBtn');
+
+        submitBtn.textContent = 'Verifying...';
+        submitBtn.disabled = true;
+        errorDiv.style.display = 'none';
+
+        fetch('/admin/verify-security-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ password: password })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = pendingTargetUrl;
+            } else {
+                errorDiv.textContent = data.message || 'Incorrect password. Access denied.';
+                errorDiv.style.display = 'block';
+                submitBtn.textContent = 'Unlock Audit Logs →';
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            errorDiv.textContent = 'Verification error. Please try again.';
+            errorDiv.style.display = 'block';
+            submitBtn.textContent = 'Unlock Audit Logs →';
+            submitBtn.disabled = false;
+        });
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeDashboardSecurityModal();
+    });
+</script>
+
+<!-- 🔔 AUDIO CHIME & 3-MINUTE FLOATING TOAST NOTIFICATION CARD SCRIPT -->
+<script>
+    function playBookingChime() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+            osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
+
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+
+            osc.start(ctx.currentTime);
+            osc.stop(ctx.currentTime + 0.6);
+        } catch(e) {
+            console.log('Audio error:', e);
+        }
+    }
+
+    function show3MinBookingToast(guestName, bookingId) {
+        const container = document.getElementById('floating-toast-container');
+        if (!container) return;
+
+        const card = document.createElement('div');
+        card.className = 'toast-card-3min'; // ✅ CORRECTED CSS CLASS NAME
+        
+        card.innerHTML = `
+            <div class="toast-header">
+                <div class="toast-title">🆕 New Booking Received!</div>
+                <button type="button" class="toast-close-btn" onclick="event.stopPropagation(); this.closest('.toast-card-3min').remove();">✕</button>
+            </div>
+            <div class="toast-body">
+                <span class="toast-guest-name">${guestName}</span> has just submitted a new booking request!
+            </div>
+            <div class="toast-action">
+                <span>Click to view booking details</span> →
+            </div>
+            <div class="toast-timer-bar"></div>
+        `;
+
+        card.addEventListener('click', function() {
+            window.location.href = `/admin/bookings?booking_id=${bookingId}`;
+        });
+
+        container.appendChild(card);
+        playBookingChime();
+
+        setTimeout(() => {
+            if (card && card.parentNode) {
+                card.style.opacity = '0';
+                card.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => card.remove(), 500);
+            }
+        }, 180000); // 3 minutes = 180,000ms
+    }
+</script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -440,6 +824,13 @@
 {{-- 🚀 SMART LIVE AUTO-SYNC SCRIPT FOR ADMIN DASHBOARD (Every 3 seconds) --}}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        let existingBookingRows = new Set(
+            Array.from(document.querySelectorAll('.booking-row')).map(el => {
+                const match = el.getAttribute('href')?.match(/booking_id=(\d+)/);
+                return match ? match[1] : null;
+            }).filter(Boolean)
+        );
+
         setInterval(function () {
             fetch(window.location.href, {
                 headers: {
@@ -450,6 +841,21 @@
             .then(html => {
                 const parser = new DOMParser();
                 const newDoc = parser.parseFromString(html, 'text/html');
+
+                // Detect new bookings on the dashboard
+                const newRows = Array.from(newDoc.querySelectorAll('.booking-row'));
+                newRows.forEach(el => {
+                    const match = el.getAttribute('href')?.match(/booking_id=(\d+)/);
+                    const id = match ? match[1] : null;
+                    if (id && !existingBookingRows.has(id)) {
+                        existingBookingRows.add(id);
+                        const nameEl = el.querySelector('.booking-name');
+                        const guestName = nameEl ? nameEl.textContent.trim() : 'New Guest';
+                        
+                        // Trigger 3-Minute Floating Toast Notification Card!
+                        show3MinBookingToast(guestName, id);
+                    }
+                });
 
                 const newStats = newDoc.querySelector('.live-stats-grid');
                 const currentStats = document.querySelector('.live-stats-grid');

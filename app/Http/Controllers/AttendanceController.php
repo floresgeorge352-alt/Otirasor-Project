@@ -9,6 +9,7 @@ use App\Events\AttendanceUpdated;
 use App\Notifications\AttendanceCorrectionNotification;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AttendanceController extends Controller
 {
@@ -39,7 +40,10 @@ class AttendanceController extends Controller
         );
 
         if ($attendance->time_in) {
-            return back()->with('error', 'You have already recorded your Time In today.');
+            return [
+                'status' => 'error',
+                'message' => 'You have already recorded your Time In today.'
+            ];
         }
 
         $timeIn = now();
@@ -68,28 +72,45 @@ class AttendanceController extends Controller
         // REAL-TIME ADMIN ATTENDANCE UPDATE
         event(new AttendanceUpdated($attendance->id, 'time_in'));
 
-        if (!$isWorkDay) {
-            return back()->with(
-                'success',
-                'Time In recorded on a rest day. Not an approved extra shift.'
-            );
-        }
-
-        return back()->with(
-            'success',
-            'Time In recorded. Late minutes: ' . $lateMinutes
-        );
+        return [
+            'status' => 'success',
+            'type' => 'time_in',
+            'message' => 'Time In recorded at ' . $timeIn->format('h:i A') . ($lateMinutes > 0 ? " ({$lateMinutes}m Late)" : ''),
+            'employee_name' => $user->name,
+            'time' => $timeIn->format('h:i A')
+        ];
     }
 
     private function recordTimeOut(User $user)
     {
+        $today = Carbon::today()->toDateString();
+
         $attendance = Attendance::where('user_id', $user->id)
+            ->whereDate('date', $today)
+            ->whereNotNull('time_in')
             ->whereNull('time_out')
-            ->latest('date')
             ->first();
 
+        if (!$attendance) {
+            $attendance = Attendance::where('user_id', $user->id)
+                ->whereNull('time_out')
+                ->latest('date')
+                ->first();
+        }
+
         if (!$attendance || !$attendance->time_in) {
-            return back()->with('error', 'You need to record your Time In first.');
+            return [
+                'status' => 'error',
+                'message' => 'You need to record your Time In first.'
+            ];
+        }
+
+        // 1-MINUTE PROTECTION: Bawal mag-Time Out agad kapag hindi pa nakakalipas ang 1 minuto mula sa Time In
+        if (Carbon::parse($attendance->time_in)->diffInMinutes(now()) < 1) {
+            return [
+                'status' => 'error',
+                'message' => 'You just recorded your Time In! Please wait at least 1 minute before recording Time Out.'
+            ];
         }
 
         $attendanceDate = Carbon::parse($attendance->date);
@@ -100,12 +121,15 @@ class AttendanceController extends Controller
         $overtimeMinutes = 0;
         $overtimeStatus = 'Not Requested';
 
-        if ($isWorkDay && $user->regular_time_out) {
+        // ✅ ACCURATE SHIFT DURATION FORMULA: 8 Hours (480 mins) - Total Worked Minutes
+        $totalWorkedMinutes = Carbon::parse($attendance->time_in)->diffInMinutes($timeOut);
+
+        if ($user->regular_time_out) {
             $scheduledTimeOut = Carbon::parse(
                 $attendanceDate->toDateString() . ' ' . $user->regular_time_out
             );
 
-            if ($scheduledTimeOut->lessThan($attendance->time_in)) {
+            if ($scheduledTimeOut->lessThan(Carbon::parse($attendance->time_in))) {
                 $scheduledTimeOut->addDay();
             }
 
@@ -115,11 +139,25 @@ class AttendanceController extends Controller
                 $overtimeMinutes = (int) $scheduledTimeOut->diffInMinutes($timeOut);
                 $overtimeStatus = 'Pending Approval';
             }
+        } else {
+            // Default 8-hour shift calculation: 480 mins minus actual worked minutes
+            if ($totalWorkedMinutes < 480) {
+                $undertimeMinutes = 480 - (int) $totalWorkedMinutes;
+            } elseif ($totalWorkedMinutes > 480) {
+                $overtimeMinutes = (int) $totalWorkedMinutes - 480;
+                $overtimeStatus = 'Pending Approval';
+            }
         }
+
+        // Maximum 8 hours (480 minutes) undertime cap per shift
+        $undertimeMinutes = min(480, max(0, $undertimeMinutes));
+
+        // INCOMPLETE SHIFT PROTECTION: Kapag mababa sa 1 oras ang ginawa (e.g. 1 minute test scan), "Incomplete" ang status!
+        $status = $totalWorkedMinutes < 60 ? 'Incomplete' : 'Present';
 
         $attendance->update([
             'time_out' => $timeOut,
-            'status' => 'Present',
+            'status' => $status,
             'undertime_minutes' => $undertimeMinutes,
             'overtime_minutes' => $overtimeMinutes,
             'overtime_status' => $overtimeStatus,
@@ -128,24 +166,98 @@ class AttendanceController extends Controller
         // REAL-TIME ADMIN ATTENDANCE UPDATE
         event(new AttendanceUpdated($attendance->id, 'time_out'));
 
-        if (!$isWorkDay) {
-            return back()->with('success', 'Time Out recorded on a rest day.');
-        }
-
-        return back()->with(
-            'success',
-            "Time Out recorded. Undertime: {$undertimeMinutes}m. Overtime: {$overtimeMinutes}m."
-        );
+        return [
+            'status' => 'success',
+            'type' => 'time_out',
+            'message' => 'Time Out recorded at ' . $timeOut->format('h:i A'),
+            'employee_name' => $user->name,
+            'time' => $timeOut->format('h:i A')
+        ];
     }
 
     public function timeIn(Request $request)
     {
-        return $this->recordTimeIn($request->user());
+        $result = $this->recordTimeIn($request->user());
+        if ($result['status'] === 'error') {
+            return back()->with('error', $result['message']);
+        }
+        return back()->with('success', $result['message']);
     }
 
     public function timeOut(Request $request)
     {
-        return $this->recordTimeOut($request->user());
+        $result = $this->recordTimeOut($request->user());
+        if ($result['status'] === 'error') {
+            return back()->with('error', $result['message']);
+        }
+        return back()->with('success', $result['message']);
+    }
+
+    /**
+     * FRONT DESK KIOSK QR SCANNER
+     */
+    public function kiosk()
+    {
+        return view('admin.kiosk');
+    }
+
+    public function processKioskScan(Request $request)
+    {
+        $request->validate([
+            'employee_id' => 'required'
+        ]);
+
+        $rawInput = trim($request->input('employee_id'));
+        $extractedId = $rawInput;
+
+        if (filter_var($rawInput, FILTER_VALIDATE_URL) || str_contains($rawInput, '/')) {
+            $path = parse_url($rawInput, PHP_URL_PATH);
+            $parts = explode('/', trim($path, '/'));
+            $extractedId = end($parts);
+        }
+
+        $user = User::where('id', $extractedId)
+            ->orWhere('email', $rawInput)
+            ->orWhere('name', $rawInput)
+            ->first();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid Employee QR Code / User Not Found!'
+            ], 404);
+        }
+
+        $today = Carbon::today()->toDateString();
+        $attendance = Attendance::where('user_id', $user->id)
+            ->whereDate('date', $today)
+            ->first();
+
+        if (!$attendance || !$attendance->time_in) {
+            $res = $this->recordTimeIn($user);
+        } elseif (!$attendance->time_out) {
+            $res = $this->recordTimeOut($user);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => "Complete: {$user->name} has already recorded both Time In & Time Out for today!"
+            ]);
+        }
+
+        if ($res['status'] === 'error') {
+            return response()->json([
+                'success' => false,
+                'message' => $res['message']
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'type' => $res['type'],
+            'employee_name' => $res['employee_name'],
+            'time' => $res['time'],
+            'message' => $res['message']
+        ]);
     }
 
     /**
@@ -164,15 +276,23 @@ class AttendanceController extends Controller
     public function qrTimeIn($employee)
     {
         $user = User::findOrFail($employee);
+        $res = $this->recordTimeIn($user);
 
-        return $this->recordTimeIn($user);
+        if ($res['status'] === 'error') {
+            return back()->with('error', $res['message']);
+        }
+        return back()->with('success', $res['message']);
     }
 
     public function qrTimeOut($employee)
     {
         $user = User::findOrFail($employee);
+        $res = $this->recordTimeOut($user);
 
-        return $this->recordTimeOut($user);
+        if ($res['status'] === 'error') {
+            return back()->with('error', $res['message']);
+        }
+        return back()->with('success', $res['message']);
     }
 
     public function myAttendance(Request $request)
@@ -200,7 +320,7 @@ class AttendanceController extends Controller
             ->orderBy('date', 'desc')
             ->get();
 
-        $daysPresent = $records->whereNotNull('time_in')->count();
+        $daysPresent = $records->where('status', 'Present')->count();
         $daysCompleted = $records->whereNotNull('time_out')->count();
         $totalLate = (int) $records->sum('late_minutes');
         $totalUndertime = (int) $records->sum('undertime_minutes');
@@ -248,6 +368,74 @@ class AttendanceController extends Controller
             'endOfMonth',
             'correctionRequests'
         ));
+    }
+
+    /**
+     * DOWNLOAD EMPLOYEE ATTENDANCE PDF REPORT
+     */
+    public function downloadMyPdf(Request $request)
+    {
+        $user = $request->user();
+        $month = (int) $request->query('month', now()->month);
+        $year = (int) $request->query('year', now()->year);
+
+        if ($month < 1 || $month > 12) {
+            $month = now()->month;
+        }
+
+        if ($year < 2000 || $year > 2100) {
+            $year = now()->year;
+        }
+
+        $startOfMonth = Carbon::create($year, $month, 1)->startOfMonth();
+        $endOfMonth = $startOfMonth->copy()->endOfMonth();
+
+        $records = Attendance::where('user_id', $user->id)
+            ->whereBetween('date', [
+                $startOfMonth->toDateString(),
+                $endOfMonth->toDateString(),
+            ])
+            ->orderBy('date', 'asc')
+            ->get();
+
+        $daysPresent = $records->where('status', 'Present')->count();
+        $daysCompleted = $records->whereNotNull('time_out')->count();
+        $totalLate = (int) $records->sum('late_minutes');
+        $totalUndertime = (int) $records->sum('undertime_minutes');
+        $totalOvertime = (int) $records->sum('overtime_minutes');
+
+        $unpaidBreakMinutes = (int) ($user->unpaid_break_minutes ?? 0);
+
+        $totalWorkedMinutes = $records
+            ->filter(fn ($record) => $record->time_in && $record->time_out)
+            ->sum(function ($record) use ($user, $unpaidBreakMinutes) {
+                $workedMinutes = Carbon::parse($record->time_in)
+                    ->diffInMinutes(Carbon::parse($record->time_out));
+
+                $isWorkDay = $this->isScheduledWorkDay($user, Carbon::parse($record->date));
+
+                if ($isWorkDay) {
+                    $workedMinutes -= $unpaidBreakMinutes;
+                }
+
+                return max(0, $workedMinutes);
+            });
+
+        $summary = [
+            'days_present' => $daysPresent,
+            'days_completed' => $daysCompleted,
+            'late_minutes' => $totalLate,
+            'undertime_minutes' => $totalUndertime,
+            'overtime_minutes' => $totalOvertime,
+            'worked_hours' => round($totalWorkedMinutes / 60, 2),
+        ];
+
+        $pdf = Pdf::loadView('employee.attendance-pdf', compact(
+            'records', 'summary', 'month', 'year', 'startOfMonth', 'endOfMonth', 'user'
+        ));
+        $pdf->setPaper('A4', 'portrait');
+
+        return $pdf->download('My_Attendance_' . $startOfMonth->format('F_Y') . '.pdf');
     }
 
     public function storeCorrection(Request $request)

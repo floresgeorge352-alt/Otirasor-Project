@@ -13,18 +13,19 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Poppins', sans-serif; background: #f4f7fc; color: #1e293b; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-        nav { background: #023e8a; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; color: white; flex-shrink: 0; }
+        nav { background: #023e8a; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; color: white; flex-shrink: 0; }
         .brand { font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
         .brand img { width: 40px; height: 40px; border-radius: 50%; background: white; padding: 2px; }
-        .nav-links a { color: white; text-decoration: none; font-weight: 600; font-size: 14px; margin-left: 15px; }
+        .nav-links { display: flex; align-items: center; gap: 10px; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 600; font-size: 13px; padding: 6px 12px; background: rgba(255,255,255,0.15); border-radius: 20px; transition: 0.2s; }
+        .nav-links a:hover { background: rgba(255,255,255,0.25); }
 
-        .chat-container { display: flex; flex: 1; height: calc(100vh - 70px); overflow: hidden; }
+        .chat-container { display: flex; flex: 1; height: calc(100vh - 70px); overflow: hidden; position: relative; }
 
-        .sidebar { width: 340px; background: white; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; flex-shrink: 0; }
-        .sidebar-header { padding: 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
-        .sidebar-header h2 { font-family: 'Montserrat', sans-serif; font-size: 18px; color: #023e8a; margin-bottom: 12px; }
+        .sidebar { width: 340px; background: white; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.25s ease; }
+        .sidebar-header { padding: 18px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+        .sidebar-header h2 { font-family: 'Montserrat', sans-serif; font-size: 17px; color: #023e8a; margin-bottom: 12px; }
         
-        /* ✅ BAGONG CSS PARA SA SEARCH BAR */
         .search-box { position: relative; }
         .search-box input { width: 100%; padding: 10px 15px 10px 35px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 13px; outline: none; transition: 0.2s; background: #ffffff; }
         .search-box input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1); }
@@ -40,28 +41,61 @@
 
         .unread-badge { background: #ef4444; color: white; border-radius: 50%; padding: 2px 8px; font-size: 10px; font-weight: 800; position: absolute; right: 20px; }
 
-        .chat-main { flex: 1; display: flex; flex-direction: column; background: #f8fafc; }
-        .chat-header { padding: 18px 25px; background: white; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 12px; }
-        .chat-header h3 { font-family: 'Montserrat', sans-serif; color: #023e8a; font-size: 17px; }
+        .chat-main { flex: 1; display: flex; flex-direction: column; background: #f8fafc; width: 100%; }
+        .chat-header { padding: 16px 20px; background: white; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 12px; }
+        .chat-header h3 { font-family: 'Montserrat', sans-serif; color: #023e8a; font-size: 16px; }
 
-        .chat-messages { flex: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+        .back-to-list-btn { display: none; background: #f1f5f9; border: none; padding: 8px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; color: #0284c7; cursor: pointer; }
+
+        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
         
-        .message-bubble { max-width: 65%; padding: 12px 18px; border-radius: 18px; font-size: 14px; line-height: 1.5; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
-        .message-bubble.customer { background: white; border: 1px solid #e2e8f0; align-self: flex-start; color: #0f172a; border-bottom-left-radius: 4px; }
-        .message-bubble.admin { background: #0284c7; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
-        .message-time { font-size: 10px; opacity: 0.7; margin-top: 4px; text-align: right; display: block; }
-        .chat-img-bubble { max-width: 100%; max-height: 200px; border-radius: 10px; margin-top: 6px; object-fit: cover; cursor: pointer; }
+        .message-bubble { max-width: 75%; padding: 11px 16px; border-radius: 16px; font-size: 13.5px; line-height: 1.45; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+        .message-bubble.customer { background: white; border: 1px solid #e2e8f0; align-self: flex-start; color: #0f172a; border-bottom-left-radius: 3px; }
+        .message-bubble.admin { background: #0284c7; color: white; align-self: flex-end; border-bottom-right-radius: 3px; }
+        .message-time { font-size: 9.5px; opacity: 0.75; margin-top: 4px; text-align: right; display: block; }
+        .chat-img-bubble { max-width: 100%; max-height: 180px; border-radius: 10px; margin-top: 6px; object-fit: cover; cursor: pointer; }
 
-        .chat-input-area { padding: 14px 25px; background: white; border-top: 1px solid #e2e8f0; display: flex; align-items: center; gap: 12px; }
-        .chat-input-area input[type="text"] { flex: 1; padding: 12px 18px; border: 1px solid #cbd5e1; border-radius: 30px; outline: none; font-family: 'Poppins', sans-serif; font-size: 14px; }
+        .chat-input-area { padding: 12px 18px; background: white; border-top: 1px solid #e2e8f0; display: flex; align-items: center; gap: 10px; }
+        .chat-input-area input[type="text"] { flex: 1; padding: 11px 16px; border: 1px solid #cbd5e1; border-radius: 25px; outline: none; font-family: 'Poppins', sans-serif; font-size: 13.5px; }
         .chat-input-area input[type="text"]:focus { border-color: #0284c7; }
-        .send-btn { background: #0284c7; color: white; border: none; padding: 12px 25px; border-radius: 30px; font-weight: 700; cursor: pointer; transition: 0.2s; font-family: 'Montserrat', sans-serif; }
+        .send-btn { background: #0284c7; color: white; border: none; padding: 11px 22px; border-radius: 25px; font-weight: 700; cursor: pointer; transition: 0.2s; font-family: 'Montserrat', sans-serif; }
         .send-btn:hover { background: #0369a1; }
 
-        .empty-chat { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; }
-        .empty-chat div { font-size: 50px; margin-bottom: 10px; }
+        .empty-chat { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; text-align: center; padding: 20px; }
+        .empty-chat div { font-size: 45px; margin-bottom: 10px; }
         
         .no-search-result { padding: 30px; text-align: center; color: #94a3b8; font-size: 13px; display: none; }
+
+        /* RESPONSIVE MOBILE FIX FOR NAVBAR & CHAT SLIDER */
+        @media (max-width: 768px) {
+            nav {
+                padding: 10px 15px;
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+            .brand {
+                font-size: 15px;
+                justify-content: center;
+            }
+            .brand img {
+                width: 32px;
+                height: 32px;
+            }
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+                gap: 8px;
+            }
+            .nav-links a {
+                font-size: 11px;
+                padding: 5px 12px;
+            }
+            .sidebar { width: 100%; position: absolute; inset: 0; z-index: 10; }
+            .sidebar.hide-mobile { display: none; }
+            .back-to-list-btn { display: inline-flex; align-items: center; gap: 4px; }
+            .message-bubble { max-width: 85%; }
+        }
     </style>
 </head>
 <body>
@@ -77,10 +111,10 @@
 </nav>
 
 <div class="chat-container">
-    <div class="sidebar">
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar" id="admin-sidebar">
         <div class="sidebar-header">
             <h2>💬 Customer Messages</h2>
-            <!-- ✅ SEARCH BAR -->
             <div class="search-box">
                 <span class="search-icon">🔎</span>
                 <input type="text" id="customerSearch" placeholder="Search name or email..." autocomplete="off" onkeyup="filterCustomers()">
@@ -107,6 +141,7 @@
         </div>
     </div>
 
+    <!-- MAIN CHAT AREA -->
     <div class="chat-main">
         <div id="no-selected" class="empty-chat">
             <div>💬</div>
@@ -115,6 +150,8 @@
 
         <div id="active-chat" style="display: none; flex-direction: column; height: 100%;">
             <div class="chat-header">
+                <!-- MOBILE BACK BUTTON -->
+                <button type="button" class="back-to-list-btn" onclick="showSidebarMobile()">← Customers</button>
                 <div class="avatar" id="header-avatar">G</div>
                 <h3 id="header-name">Customer Name</h3>
             </div>
@@ -144,7 +181,6 @@
     let pollInterval = null;
     let selectedAdminFile = null;
 
-    // ✅ FUNCTION PARA SA SEARCH BAR
     function filterCustomers() {
         const query = document.getElementById('customerSearch').value.toLowerCase();
         const customers = document.querySelectorAll('.customer-item');
@@ -162,7 +198,6 @@
             }
         });
 
-        // Ipakita ang "No matching customers" message kung walang nahanap
         const noResultMsg = document.getElementById('noSearchResult');
         if (visibleCount === 0 && customers.length > 0) {
             noResultMsg.style.display = 'block';
@@ -181,6 +216,12 @@
             if (badge) badge.remove();
         }
 
+        // Hide sidebar on mobile phones when customer is selected
+        const sidebar = document.getElementById('admin-sidebar');
+        if (sidebar && window.innerWidth <= 768) {
+            sidebar.classList.add('hide-mobile');
+        }
+
         document.getElementById('no-selected').style.display = 'none';
         const activeChat = document.getElementById('active-chat');
         activeChat.style.display = 'flex';
@@ -192,6 +233,11 @@
 
         if (pollInterval) clearInterval(pollInterval);
         pollInterval = setInterval(fetchMessages, 3000);
+    }
+
+    function showSidebarMobile() {
+        const sidebar = document.getElementById('admin-sidebar');
+        if (sidebar) sidebar.classList.remove('hide-mobile');
     }
 
     function previewAdminFile(input) {

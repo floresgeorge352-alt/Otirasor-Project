@@ -6,9 +6,30 @@ use App\Models\Accommodation;
 use App\Models\Booking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class AdminDashboardController extends Controller
 {
+    /**
+     * 🔒 VERIFY ADMIN PASSWORD FOR SECURITY SETTINGS (PROFILE & 2FA)
+     */
+    public function verifySecurityPassword(Request $request)
+    {
+        $request->validate([
+            'password' => 'required|string',
+        ]);
+
+        if (Hash::check($request->password, auth()->user()->password)) {
+            session(['security_unlocked' => true]);
+            return response()->json(['success' => true]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Incorrect Admin Password. Access denied.',
+        ], 422);
+    }
+
     public function index()
     {
         $totalBookings      = Booking::count();
@@ -21,12 +42,11 @@ class AdminDashboardController extends Controller
         $completedBookings  = Booking::where('status', 'Completed')->count();
         $noShowBookings     = Booking::where('status', 'No Show')->count();
 
-        // BILANG PARA SA MGA BADGES
         $pendingRefundsCount = Booking::where('refund_status', 'Pending')->count();
         $pendingCancellationsCount = Booking::where('cancellation_status', 'Pending')->count();
-        $pendingShiftRequestsCount = 0; // Extra Shift feature removed
+        $pendingShiftRequestsCount = 0;
 
-        $totalGuests = Booking::whereIn('status', ['Pending', 'Confirmed', 'Checked In'])
+        $totalGuests = Booking::whereIn('status', ['Confirmed', 'Checked In', 'Checked Out', 'Completed'])
             ->sum('number_of_guests');
 
         $recentBookings = Booking::where('status', 'Pending')
@@ -150,7 +170,6 @@ class AdminDashboardController extends Controller
                 ? round(($occupiedRoomsThisMonth / $allRoomsCount) * 100, 2)
                 : 0;
         }
-        // ====================
 
         \App\Events\DashboardStatsUpdated::dispatch();
 
@@ -247,12 +266,10 @@ class AdminDashboardController extends Controller
                 : 0;
         }
 
-        // === CASH REMOVED HERE ===
         $paymentMethodData = [
             'GCash' => Booking::where('payment_method', 'GCash')->count(),
         ];
 
-        // === ATTENDANCE ANALYTICS (PER EMPLOYEE) ===
         $employeesQuery = \App\Models\User::where('role', 'employee')
             ->where('status', 'Active')
             ->orderBy('name');
@@ -446,7 +463,7 @@ class AdminDashboardController extends Controller
     public function bookingOverview()
     {
         $totalBookings     = Booking::count();
-        $totalGuests       = Booking::whereIn('status', ['Pending', 'Confirmed', 'Checked In'])->sum('number_of_guests');
+        $totalGuests       = Booking::whereIn('status', ['Confirmed', 'Checked In', 'Checked Out', 'Completed'])->sum('number_of_guests');
         $pendingBookings   = Booking::where('status', 'Pending')->count();
         $confirmedBookings = Booking::where('status', 'Confirmed')->count();
         $rejectedBookings  = Booking::where('status', 'Rejected')->count();
