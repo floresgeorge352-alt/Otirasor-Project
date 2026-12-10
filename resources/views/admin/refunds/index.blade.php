@@ -38,6 +38,8 @@
         .back-btn:hover { background: #eff6ff; }
         .print-btn { display: inline-flex; align-items: center; gap: 7px; background: #10b981; color: white; border: none; text-decoration: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; transition: 0.2s; cursor: pointer; box-shadow: 0 2px 5px rgba(16, 185, 129, 0.2); }
         .print-btn:hover { background: #059669; }
+        .export-btn { display: inline-flex; align-items: center; gap: 7px; background: #3b82f6; color: white; border: none; text-decoration: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; transition: 0.2s; cursor: pointer; box-shadow: 0 2px 5px rgba(59, 130, 246, 0.2); }
+        .export-btn:hover { background: #2563eb; }
 
         /* Clean Side-by-Side Tabs */
         .tabs-container { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; width: 100%; }
@@ -73,38 +75,89 @@
         .pagination-wrapper { margin-top: 20px; display: flex; justify-content: center; }
         .pagination-wrapper svg { width: 20px; height: 20px; }
 
-        /* RESPONSIVE MOBILE FIX FOR NAVBAR & TABLES */
+        /* Mobile Card View */
         @media (max-width: 850px) {
-            nav {
-                padding: 12px 15px;
-                flex-direction: column;
-                gap: 12px;
-                text-align: center;
-            }
+            nav { padding: 12px 15px; flex-direction: column; gap: 12px; text-align: center; }
             .nav-brand { justify-content: center; }
             .nav-links { width: 100%; justify-content: center; flex-wrap: wrap; gap: 8px 10px; }
             nav a, .logout-btn { font-size: 12px; padding: 6px 12px; background: #f1f5f9; border-radius: 20px; }
             
             .page-header { flex-direction: column; align-items: flex-start; }
             .btn-group { width: 100%; }
+            .btn-group .back-btn, .btn-group .print-btn, .btn-group .export-btn { flex: 1; justify-content: center; }
             .tabs-container { width: 100%; flex-wrap: nowrap; }
             .tab-btn { font-size: 12px; padding: 10px 6px; }
             .search-form { flex-direction: column; }
             .search-btn, .clear-btn { width: 100%; text-align: center; justify-content: center; }
-            td, th { padding: 10px; font-size: 12px; }
+
+            .table-container { background: transparent; border: none; box-shadow: none; overflow-x: visible; }
+            .table-container table, .table-container thead, .table-container tbody, .table-container th, .table-container td, .table-container tr { display: block; width: 100%; }
+            .table-container thead { display: none; }
+            .table-container tr {
+                background: #ffffff;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                padding: 12px 15px;
+                margin-bottom: 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            }
+            .table-container td {
+                border: none;
+                padding: 8px 0 8px 45%;
+                position: relative;
+                text-align: right;
+                font-size: 13px;
+                border-bottom: 1px dashed #f1f5f9;
+            }
+            .table-container td:last-child { border-bottom: none; }
+            .table-container td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 0;
+                width: 42%;
+                text-align: left;
+                font-weight: 700;
+                font-size: 12px;
+                color: #023e8a;
+                text-transform: uppercase;
+                letter-spacing: 0.3px;
+            }
+            .table-container td.empty-row { padding-left: 0; text-align: center; }
+            .table-container td.empty-row::before { display: none; }
+            .pagination-wrapper { padding: 0 10px; }
         }
 
-        /* PRINT MODE */
+        /* ========================================= */
+        /* PRINT MODE (INAYOS PARA PANTEY-PANTAY)    */
+        /* ========================================= */
         @media print {
-            nav, .page-header .btn-group, .search-form, .pagination-wrapper, .tabs-container { display: none !important; }
+            nav, .page-header .btn-group, .search-form, .pagination-wrapper, .tabs-container, .proof-btn { 
+                display: none !important; 
+            }
+            
+            ::-webkit-scrollbar { display: none !important; }
+            body, .container, .table-container { overflow: visible !important; height: auto !important; width: 100% !important; }
             body { background: white; padding: 0; }
             .container { margin: 0; padding: 0; max-width: 100%; }
             .page-header { margin-bottom: 10px; }
-            .table-container { box-shadow: none; border: 1px solid #ccc; opacity: 1 !important; }
-            th { background: #eee !important; color: black !important; }
-            td { color: black !important; border-bottom: 1px solid #ccc; }
+            
+            .table-container { box-shadow: none; border: 1px solid #ccc; opacity: 1 !important; border-radius: 0; background: white; }
+            table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse; }
+            th { background: #eee !important; color: black !important; font-size: 10pt !important; padding: 8px !important; display: table-cell !important; }
+            td { 
+                color: black !important; border-bottom: 1px solid #ccc; font-size: 9pt !important; padding: 8px !important; 
+                word-wrap: break-word !important; white-space: normal !important; display: table-cell !important; text-align: left !important; position: static !important;
+            }
+            td::before { display: none !important; }
+            tr { display: table-row !important; background: white !important; border: none !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; }
+            thead { display: table-header-group !important; }
+            tbody { display: table-row-group !important; }
             a { text-decoration: none; color: black; }
-            .proof-btn { display: none !important; }
+            .amount-cell { color: black !important; }
+            .no-print { display: none !important; }
+            .print-only { display: inline-block !important; }
+
+            @page { size: landscape; margin: 0.5cm; }
         }
     </style>
 </head>
@@ -136,12 +189,14 @@
             <p>List of all processed refunds (Audit Trail).</p>
         </div>
         <div class="btn-group">
+            <a href="{{ route('admin.refunds.export-csv', ['filter' => $filter, 'search' => $search]) }}" class="export-btn">
+                📥 Export CSV
+            </a>
             <button onclick="window.print()" class="print-btn">🖨️ Print Record</button>
             <a href="/admin/dashboard" class="back-btn">← Back to Dashboard</a>
         </div>
     </div>
 
-    <!-- Clean Side-by-Side Tabs -->
     <div class="tabs-container">
         <button class="tab-btn {{ $filter === 'successful' ? 'active' : '' }}" onclick="switchTab('successful')">
             ✅ Successful Refunds
@@ -151,7 +206,6 @@
         </button>
     </div>
 
-    <!-- Search Bar -->
     <div class="search-form">
         <span class="search-icon">🔎</span>
         <input type="text" id="searchInput" value="{{ $search }}" placeholder="Search by Guest Name, Booking ID, or GCash Ref..." class="search-input" autocomplete="off">
@@ -159,7 +213,6 @@
         <button type="button" class="clear-btn" id="clearBtn" style="{{ $search ? '' : 'display: none;' }}" onclick="clearSearch()">Clear</button>
     </div>
 
-    <!-- Results Container -->
     <div id="resultsContainer">
         @include('admin.refunds._table', ['refunds' => $refunds, 'filter' => $filter])
     </div>

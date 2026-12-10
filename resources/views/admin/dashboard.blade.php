@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Admin Dashboard - Otirasor Beach and Resort</title>
 
     @vite(['resources/js/app.js'])
@@ -25,6 +25,7 @@
         nav a:hover { background: rgba(255, 255, 255, 0.13); }
         .notification-link { position: relative; }
         .notification-badge { position: absolute; top: 1px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; background: #e63946; color: white; border-radius: 999px; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; line-height: 1; }
+        .chat-badge { background: #0284c7; color: white; }
         .logout-btn { background: none; border: none; color: white; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: Arial, Helvetica, sans-serif; transition: 0.2s ease; }
         .logout-btn:hover { background: rgba(255, 255, 255, 0.13); }
 
@@ -195,7 +196,7 @@
             color: #475569;
             padding: 12px 18px;
             border: 1px solid #cbd5e1;
-            border-radius: 9px;
+            border-radius: 99px;
             font-weight: bold;
             font-size: 13px;
             cursor: pointer;
@@ -222,9 +223,8 @@
             border-radius: 16px;
             padding: 18px 20px;
             box-shadow: 0 12px 35px rgba(0, 119, 182, 0.25);
-            border-top: 1px solid #e2e8f0;
-            border-right: 1px solid #e2e8f0;
-            border-bottom: 1px solid #e2e8f0;
+            border: 1px solid #e2e8f0;
+            border-left-width: 6px;
             animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             position: relative;
             cursor: pointer;
@@ -357,24 +357,29 @@
 
     <div class="nav-links">
         <a href="{{ route('admin.dashboard') }}">🏠 Dashboard</a>
+        
+        <!-- 💬 LIVE CHAT WITH UNREAD BADGE -->
         <a href="{{ route('admin.chat.index') }}" style="position: relative;">
             💬 Live Chat
-            @if($unreadChatsCount > 0)
-                <span class="notification-badge" style="background: #e63946;">{{ $unreadChatsCount }}</span>
-            @endif
+            <span class="notification-badge chat-badge" id="admin-dashboard-chat-badge" style="display: {{ $unreadChatsCount > 0 ? 'flex' : 'none' }};">
+                {{ $unreadChatsCount }}
+            </span>
         </a>
+
         <a href="/admin/bookings" style="position: relative; display: inline-flex; align-items: center;">
             📋 Bookings
             @if(($pendingBookings ?? 0) > 0)
                 <span style="background: #e63946; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: bold; margin-left: 5px;">{{ $pendingBookings }}</span>
             @endif
         </a>
+
         <a href="/admin/notifications" class="notification-link">
             🔔 Notifications
             @if (($unreadNotificationsCount ?? 0) > 0)
                 <span class="notification-badge">{{ $unreadNotificationsCount }}</span>
             @endif
         </a>
+
         <form method="POST" action="/logout" style="display:inline;">
             @csrf
             <button type="submit" class="logout-btn">🚪 Logout</button>
@@ -443,7 +448,7 @@
                 </div>
                 <div class="card-arrow">→</div>
                 @if($unreadChatsCount > 0)
-                    <span style="position: absolute; top: 15px; right: 15px; background: #e63946; color: white; font-size: 11px; font-weight: bold; padding: 3px 9px; border-radius: 10px;">{{ $unreadChatsCount }} New</span>
+                    <span style="position: absolute; top: 15px; right: 15px; background: #0284c7; color: white; font-size: 11px; font-weight: bold; padding: 3px 9px; border-radius: 10px;">{{ $unreadChatsCount }} New</span>
                 @endif
             </a>
 
@@ -723,7 +728,7 @@
         if (!container) return;
 
         const card = document.createElement('div');
-        card.className = 'toast-card-3min'; // ✅ CORRECTED CSS CLASS NAME
+        card.className = 'toast-card-3min';
         
         card.innerHTML = `
             <div class="toast-header">
@@ -753,6 +758,45 @@
                 setTimeout(() => card.remove(), 500);
             }
         }, 180000); // 3 minutes = 180,000ms
+    }
+
+    // 💬 REAL-TIME 3-MINUTE CHAT TOAST CARD FOR ADMIN DASHBOARD
+    function show3MinAdminChatToast(senderName, textMessage, userId) {
+        const container = document.getElementById('floating-toast-container');
+        if (!container) return;
+
+        const card = document.createElement('div');
+        card.className = 'toast-card-3min';
+        card.style.borderLeftColor = '#0284c7';
+
+        card.innerHTML = `
+            <div class="toast-header">
+                <div class="toast-title" style="color: #023e8a;">💬 New Live Chat Message!</div>
+                <button type="button" class="toast-close-btn" onclick="event.stopPropagation(); this.closest('.toast-card-3min').remove();">✕</button>
+            </div>
+            <div class="toast-body">
+                <span class="toast-guest-name">${senderName}</span>: "${textMessage}"
+            </div>
+            <div class="toast-action" style="color: #0284c7;">
+                <span>Click to open Live Chat</span> →
+            </div>
+            <div class="toast-timer-bar" style="background: #0284c7;"></div>
+        `;
+
+        card.addEventListener('click', function() {
+            window.location.href = `/admin/chat?user_id=${userId}`;
+        });
+
+        container.appendChild(card);
+        playBookingChime();
+
+        setTimeout(() => {
+            if (card && card.parentNode) {
+                card.style.opacity = '0';
+                card.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => card.remove(), 500);
+            }
+        }, 180000);
     }
 </script>
 
@@ -831,7 +875,36 @@
             }).filter(Boolean)
         );
 
+        let knownUnreadChatCount = {{ $unreadChatsCount }};
+
+        function checkAdminChatLive() {
+            fetch('/admin/chat/messages/unread-check', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.unread_count > knownUnreadChatCount) {
+                        const latest = data.latest_message;
+                        const senderName = latest ? (latest.sender ? latest.sender.name : 'Customer') : 'Customer';
+                        const text = latest ? (latest.message || 'Sent an attachment') : 'Sent a message';
+                        const userId = latest ? latest.user_id : '';
+
+                        show3MinAdminChatToast(senderName, text, userId);
+                    }
+
+                    knownUnreadChatCount = data ? data.unread_count : knownUnreadChatCount;
+
+                    const badge = document.getElementById('admin-dashboard-chat-badge');
+                    if (badge) {
+                        badge.textContent = knownUnreadChatCount;
+                        badge.style.display = knownUnreadChatCount > 0 ? 'flex' : 'none';
+                    }
+                })
+                .catch(err => console.log('Chat check error:', err));
+        }
+
         setInterval(function () {
+            // 🚀 LIVE CHAT UNREAD CHECK & 3-MINUTE FLOATING TOAST CARDS
+            checkAdminChatLive();
+
             fetch(window.location.href, {
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest'
@@ -842,7 +915,6 @@
                 const parser = new DOMParser();
                 const newDoc = parser.parseFromString(html, 'text/html');
 
-                // Detect new bookings on the dashboard
                 const newRows = Array.from(newDoc.querySelectorAll('.booking-row'));
                 newRows.forEach(el => {
                     const match = el.getAttribute('href')?.match(/booking_id=(\d+)/);
@@ -852,7 +924,6 @@
                         const nameEl = el.querySelector('.booking-name');
                         const guestName = nameEl ? nameEl.textContent.trim() : 'New Guest';
                         
-                        // Trigger 3-Minute Floating Toast Notification Card!
                         show3MinBookingToast(guestName, id);
                     }
                 });
@@ -868,15 +939,9 @@
                 if (newRecent && currentRecent && newRecent.innerHTML !== currentRecent.innerHTML) {
                     currentRecent.innerHTML = newRecent.innerHTML;
                 }
-
-                const newNav = newDoc.querySelector('.nav-links');
-                const currentNav = document.querySelector('.nav-links');
-                if (newNav && currentNav && newNav.innerHTML !== currentNav.innerHTML) {
-                    currentNav.innerHTML = newNav.innerHTML;
-                }
             })
             .catch(err => console.log('Admin Dashboard live sync error:', err));
-        }, 3000); // 3 seconds
+        }, 3000);
     });
 </script>
 

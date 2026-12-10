@@ -72,7 +72,7 @@
         });
     </script>
 
-    {{-- 💬 FLOATING REAL-TIME CUSTOMER LIVE CHAT WIDGET --}}
+    {{-- 💬 FLOATING REAL-TIME CUSTOMER LIVE CHAT WIDGET & 3-MINUTE TOAST CARDS --}}
     <x-chat-widget />
 </body>
 </html>

@@ -78,12 +78,14 @@ return Application::configure(basePath: dirname(__DIR__))
             LogFailedLogin::class
         );
 
-        // 🛡️ GLOBAL 419 TOKEN MISMATCH AUTO-RECOVERY (IWAS 419 PAGE EXPIRED SCREEN FOREVER)
-        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
-            return redirect()
-                ->back()
-                ->withInput($request->except('password', 'password_confirmation', '_token'))
-                ->with('error', 'Your security session expired. Please try submitting again.');
+        // 🛡️ GLOBAL 419 TOKEN MISMATCH & PAGE EXPIRED AUTO-RECOVERY (FOREVER PROTECTED)
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            if ($e instanceof \Illuminate\Session\TokenMismatchException || (method_exists($e, 'getStatusCode') && $e->getStatusCode() === 419)) {
+                return redirect()
+                    ->back()
+                    ->withInput($request->except('password', 'password_confirmation', '_token'))
+                    ->with('error', 'Your security session expired. Please try submitting again.');
+            }
         });
     })
     ->create();

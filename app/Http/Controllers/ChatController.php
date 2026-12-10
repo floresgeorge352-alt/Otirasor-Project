@@ -19,6 +19,25 @@ class ChatController extends Controller
         return response()->json(['unread_count' => $count]);
     }
 
+    // ✅ LIVE REAL-TIME UNREAD CHECK WITH LATEST MESSAGE DATA FOR 3-MINUTE TOAST NOTIFICATIONS
+    public function unreadCheck()
+    {
+        $unreadCount = Message::where('sender_type', 'customer')
+            ->where('is_read', false)
+            ->count();
+
+        $latestMessage = Message::where('sender_type', 'customer')
+            ->where('is_read', false)
+            ->with('sender:id,name,role,position')
+            ->latest()
+            ->first();
+
+        return response()->json([
+            'unread_count' => $unreadCount,
+            'latest_message' => $latestMessage,
+        ]);
+    }
+
     public function getCustomerMessages()
     {
         $userId = Auth::id();
@@ -28,7 +47,9 @@ class ChatController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
+        // ✅ KASAMA ANG SENDER DETAILS (Pangalan, Role, at Position)
         $messages = Message::where('user_id', $userId)
+            ->with('sender:id,name,role,position')
             ->orderBy('created_at', 'asc')
             ->get();
 
@@ -62,6 +83,8 @@ class ChatController extends Controller
             'is_read' => false,
         ]);
 
+        $message->load('sender:id,name,role,position');
+
         return response()->json([
             'success' => true,
             'data' => $message,
@@ -69,7 +92,7 @@ class ChatController extends Controller
     }
 
     /**
-     * ✅ Admin Chat Dashboard - Ipinapakita lang ang mga totoong customers.
+     * ✅ Admin / Staff Chat Dashboard - Ipinapakita ang mga totoong customers.
      */
     public function adminIndex()
     {
@@ -90,7 +113,9 @@ class ChatController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
+        // ✅ KASAMA ANG SENDER DETAILS (Pangalan, Role, at Position ng Admin/Staff)
         $messages = Message::where('user_id', $userId)
+            ->with('sender:id,name,role,position')
             ->orderBy('created_at', 'asc')
             ->get();
 
@@ -108,22 +133,24 @@ class ChatController extends Controller
             return response()->json(['success' => false, 'message' => 'Message or image is required.'], 422);
         }
 
-        $admin = Auth::user();
+        $sender = Auth::user();
         $imagePath = null;
 
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('chat_images', 'public');
         }
 
-        // Gumawa ng bagong message (kahit wala pang history, gagana ito)
+        // Gumawa ng bagong message kasama ang sender_id ng Admin/Staff
         $message = Message::create([
             'user_id' => $userId,
-            'sender_id' => $admin->id,
+            'sender_id' => $sender->id,
             'sender_type' => 'admin',
             'message' => $request->message,
             'image_path' => $imagePath,
             'is_read' => false,
         ]);
+
+        $message->load('sender:id,name,role,position');
 
         return response()->json([
             'success' => true,

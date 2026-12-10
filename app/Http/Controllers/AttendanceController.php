@@ -105,7 +105,7 @@ class AttendanceController extends Controller
             ];
         }
 
-        // 1-MINUTE PROTECTION: Bawal mag-Time Out agad kapag hindi pa nakakalipas ang 1 minuto mula sa Time In
+        // 1-MINUTE PROTECTION
         if (Carbon::parse($attendance->time_in)->diffInMinutes(now()) < 1) {
             return [
                 'status' => 'error',
@@ -121,7 +121,6 @@ class AttendanceController extends Controller
         $overtimeMinutes = 0;
         $overtimeStatus = 'Not Requested';
 
-        // ✅ ACCURATE SHIFT DURATION FORMULA: 8 Hours (480 mins) - Total Worked Minutes
         $totalWorkedMinutes = Carbon::parse($attendance->time_in)->diffInMinutes($timeOut);
 
         if ($user->regular_time_out) {
@@ -140,7 +139,6 @@ class AttendanceController extends Controller
                 $overtimeStatus = 'Pending Approval';
             }
         } else {
-            // Default 8-hour shift calculation: 480 mins minus actual worked minutes
             if ($totalWorkedMinutes < 480) {
                 $undertimeMinutes = 480 - (int) $totalWorkedMinutes;
             } elseif ($totalWorkedMinutes > 480) {
@@ -152,7 +150,7 @@ class AttendanceController extends Controller
         // Maximum 8 hours (480 minutes) undertime cap per shift
         $undertimeMinutes = min(480, max(0, $undertimeMinutes));
 
-        // INCOMPLETE SHIFT PROTECTION: Kapag mababa sa 1 oras ang ginawa (e.g. 1 minute test scan), "Incomplete" ang status!
+        // INCOMPLETE SHIFT PROTECTION
         $status = $totalWorkedMinutes < 60 ? 'Incomplete' : 'Present';
 
         $attendance->update([
@@ -451,10 +449,31 @@ class AttendanceController extends Controller
             ->whereDate('date', $validated['date'])
             ->first();
 
+        // "Complete" lang kung may time in & out AT hindi bababa sa 60 minutes ang trabaho
+        // (pareho sa INCOMPLETE logic ng my-attendance page)
         if ($existing && $existing->time_in && $existing->time_out) {
+            $workedMinutes = abs(
+                Carbon::parse($existing->time_in)->diffInMinutes(Carbon::parse($existing->time_out))
+            );
+
+            if ($workedMinutes >= 60) {
+                return back()->with(
+                    'error',
+                    'You already have a complete attendance record for this date.'
+                );
+            }
+        }
+
+        // Iwas duplicate na pending request sa parehong petsa
+        $hasPending = AttendanceCorrection::where('user_id', $request->user()->id)
+            ->whereDate('date', $validated['date'])
+            ->where('status', 'Pending')
+            ->exists();
+
+        if ($hasPending) {
             return back()->with(
                 'error',
-                'You already have a complete attendance record for this date.'
+                'You already have a pending correction request for this date.'
             );
         }
 
@@ -464,6 +483,7 @@ class AttendanceController extends Controller
             'time_in' => $validated['time_in'],
             'time_out' => $validated['time_out'],
             'reason' => $validated['reason'],
+            'status' => 'Pending',
         ]);
 
         User::where('role', 'admin')->get()->each(function ($admin) use ($correction) {

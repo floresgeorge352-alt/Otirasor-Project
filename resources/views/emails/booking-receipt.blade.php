@@ -1,19 +1,65 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Receipt</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Verified - Otirasor Beach and Resort</title>
 </head>
-<body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
-    <h2 style="color: #0077b6;">Your Booking is Verified!</h2>
-    <p>Hi {{ $booking->guest_name }},</p>
-    <p>Good news! Your payment for <strong>Booking #{{ $booking->id }}</strong> has been verified.</p>
-    <p>Attached to this email is your Acknowledgement Receipt.</p>
-    <br>
-    <p><strong>Check-in:</strong> {{ \Carbon\Carbon::parse($booking->check_in)->format('M d, Y') }}</p>
-    <p><strong>Check-out:</strong> {{ \Carbon\Carbon::parse($booking->check_out)->format('M d, Y') }}</p>
-    <p><strong>Total Amount:</strong> ₱{{ number_format($booking->net_total, 2) }}</p>
-    <br>
-    <p>Thank you for booking with us!</p>
-    <p>— Otirasor Beach and Resort</p>
+<body style="margin: 0; padding: 0; background-color: #f4f7fc; font-family: 'Poppins', 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1e293b;">
+
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f4f7fc; padding: 30px 10px;">
+        <tr>
+            <td align="center">
+                <!-- MAIN EMAIL CONTAINER CARD -->
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 1px solid #e2e8f0;">
+                    
+                    <!-- 🌊 HEADER CARD WITH SOLID OCEAN BLUE BRANDING -->
+                    <tr>
+                        <td align="center" style="background: linear-gradient(135deg, #023e8a 0%, #0077b6 100%); padding: 35px 25px; text-align: center; color: #ffffff;">
+                            <h1 style="margin: 0; font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 800; letter-spacing: 0.5px; color: #ffffff;">Otirasor Beach and Resort</h1>
+                            <p style="margin: 6px 0 0 0; font-size: 12px; opacity: 0.9; color: #e0f2fe; letter-spacing: 0.5px;">Relax • Enjoy • Create Memories</p>
+                        </td>
+                    </tr>
+
+                    <!-- 📄 BODY CONTENT AREA -->
+                    <tr>
+                        <td style="padding: 35px 30px;">
+                            <span style="display: inline-block; background: #dcfce7; color: #15803d; padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 1px; margin-bottom: 15px;">💳 PAYMENT VERIFIED</span>
+                            
+                            <h2 style="margin: 0 0 12px 0; color: #023e8a; font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 800;">Hello {{ $booking->guest_name }}! 👋</h2>
+                            
+                            <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.6; color: #475569;">
+                                Great news! Your GCash payment submission for <strong>Booking #{{ $booking->id }}</strong> has been verified successfully.
+                            </p>
+
+                            <!-- 📦 HIGHLIGHTED DASHED SUCCESS BOX -->
+                            <div style="background-color: #f0fdf4; border: 2px dashed #22c55e; border-radius: 16px; padding: 22px; text-align: center; margin: 25px 0;">
+                                <div style="font-size: 12px; font-weight: 800; color: #166534; letter-spacing: 1px; margin-bottom: 4px;">TOTAL AMOUNT PAID</div>
+                                <div style="font-size: 30px; font-weight: 900; color: #15803d; font-family: 'Montserrat', sans-serif; letter-spacing: 1px;">₱{{ number_format(($booking->breakdown['total'] ?? $booking->net_total ?? 0), 2) }}</div>
+                                <p style="margin: 8px 0 0 0; font-size: 12px; color: #16a34a; font-weight: 600;">GCash Ref: {{ $booking->gcash_reference ?: 'Verified' }}</p>
+                            </div>
+
+                            <!-- 🔘 CALL TO ACTION BUTTON -->
+                            <div style="text-align: center; margin: 30px 0;">
+                                <a href="{{ url('/my-bookings') }}" style="background: linear-gradient(135deg, #0284c7, #023e8a); color: #ffffff; padding: 14px 32px; border-radius: 30px; font-size: 14px; font-weight: 800; text-decoration: none; display: inline-block; font-family: 'Montserrat', sans-serif; box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);">
+                                    📄 View My Booking &amp; Receipt ➔
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- 🏢 FOOTER AREA -->
+                    <tr>
+                        <td align="center" style="background-color: #f8fafc; padding: 25px; border-top: 1px solid #e2e8f0; text-align: center;">
+                            <strong style="color: #023e8a; font-size: 13px; display: block; margin-bottom: 4px;">Otirasor Beach and Resort</strong>
+                            <p style="margin: 0; font-size: 11px; color: #94a3b8;">© {{ date('Y') }} Otirasor Beach and Resort. All rights reserved.</p>
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
+
 </body>
 </html>

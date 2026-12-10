@@ -31,7 +31,6 @@ class CustomerBookingController extends Controller
                 'review',
             ]);
 
-        // ✅ SERVER-SIDE SEARCH ACROSS ALL 100+ BOOKINGS IN DATABASE
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('id', 'like', '%' . $search . '%')
@@ -41,13 +40,11 @@ class CustomerBookingController extends Controller
             });
         }
 
-        // ✅ STATUS FILTER ACROSS ALL PAGES
         if ($status !== '') {
             $query->where('status', $status);
         }
 
         if ($openBookingId) {
-            // ✅ AUTO-PLACE NOTIFICATION BOOKING AT THE VERY TOP OF PAGE 1
             $query->orderByRaw("CASE WHEN id = ? THEN 0 ELSE 1 END", [(int) $openBookingId]);
         }
 
@@ -75,7 +72,6 @@ class CustomerBookingController extends Controller
 
         $notification->markAsRead();
 
-        // ✅ 1-CLICK DIRECT JUMP: Kumuha ng booking_id mula sa notification
         $bookingId = $notification->data['booking_id'] ?? null;
 
         if ($bookingId) {
@@ -86,12 +82,12 @@ class CustomerBookingController extends Controller
     }
 
     // =========================================================
-    // MARK ALL NOTIFICATIONS AS READ
+    // MARK ALL NOTIFICATIONS AS READ (FIXED: markAsRead() on Collection)
     // =========================================================
 
     public function markAllAsRead()
     {
-        auth()->user()->unreadNotifications->markAllAsRead();
+        auth()->user()->unreadNotifications->markAsRead();
 
         return back()->with('success', 'All notifications marked as read.');
     }

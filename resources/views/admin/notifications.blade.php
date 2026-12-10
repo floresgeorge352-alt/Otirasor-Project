@@ -138,7 +138,13 @@
 
         @if($notifications->count() > 0)
             @foreach($notifications as $notification)
-                @if(isset($notification->data['booking_id']))
+                @php
+                    $isBooking = isset($notification->data['booking_id']);
+                    $isCorrection = ($notification->data['type'] ?? null) === 'attendance_correction';
+                    $isClickable = $isBooking || $isCorrection;
+                @endphp
+
+                @if($isClickable)
                     <a href="/admin/notifications/{{ $notification->id }}/open" class="notification-link">
                 @endif
 
@@ -174,12 +180,14 @@
 
                     <div class="notification-time">🕒 {{ $notification->created_at->format('M d, Y h:i A') }}</div>
 
-                    @if(isset($notification->data['booking_id']))
+                    @if($isBooking)
                         <div class="click-hint">Click to view this booking →</div>
+                    @elseif($isCorrection)
+                        <div class="click-hint">Click to review this correction request →</div>
                     @endif
                 </div>
 
-                @if(isset($notification->data['booking_id']))
+                @if($isClickable)
                     </a>
                 @endif
             @endforeach

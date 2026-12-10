@@ -6,9 +6,34 @@ use App\Models\Fee;
 use App\Models\FeeHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AdminFeeController extends Controller
 {
+    private function rules(Request $request, ?Fee $fee = null): array
+    {
+        $unique = Rule::unique('fees', 'applies_to')
+            ->where(fn ($q) => $q->where('type', $request->input('type')));
+
+        if ($fee) {
+            $unique->ignore($fee->id);
+        }
+
+        return [
+            'name'       => 'required|string|max:255',
+            'type'       => 'required|in:entrance,swimming',
+            'applies_to' => ['required', 'in:adult,child,all', $unique],
+            'amount'     => 'required|numeric|min:0',
+        ];
+    }
+
+    private function messages(): array
+    {
+        return [
+            'applies_to.unique' => 'May fee na para sa Type at Applies To na ito.',
+        ];
+    }
+
     public function index(Request $request)
     {
         $type = $request->query('type', 'all'); // all | entrance | swimming
@@ -21,17 +46,19 @@ class AdminFeeController extends Controller
 
         $fees = $query->get();
 
-        return view('admin.fees.index', compact('fees', 'type'));
+        $stats = [
+            'active'      => Fee::where('is_active', true)->count(),
+            'inactive'    => Fee::where('is_active', false)->count(),
+            'adult_total' => Fee::totalPerHead(1, 0),
+            'child_total' => Fee::totalPerHead(0, 1),
+        ];
+
+        return view('admin.fees.index', compact('fees', 'type', 'stats'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name'       => 'required|string|max:255',
-            'type'       => 'required|in:entrance,swimming',
-            'applies_to' => 'required|in:adult,child,all',
-            'amount'     => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validate($this->rules($request), $this->messages());
 
         DB::transaction(function () use ($validated) {
             $fee = Fee::create($validated + ['is_active' => true]);
@@ -52,18 +79,20 @@ class AdminFeeController extends Controller
 
     public function update(Request $request, Fee $fee)
     {
-        $validated = $request->validate([
-            'name'       => 'required|string|max:255',
-            'type'       => 'required|in:entrance,swimming',
-            'applies_to' => 'required|in:adult,child,all',
-            'amount'     => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validate($this->rules($request, $fee), $this->messages());
 
-        DB::transaction(function () use ($fee, $validated) {
-            $old = $fee->only(['name', 'type', 'applies_to', 'amount']);
-            $oldAmount = $fee->amount;
+        $fields    = ['name', 'type', 'applies_to', 'amount'];
+        $old       = $fee->only($fields);
+        $oldAmount = $fee->amount;
 
-            $fee->update($validated);
+        $fee->fill($validated);
+
+        if (! $fee->isDirty()) {
+            return back()->with('success', 'No changes made.');
+        }
+
+        DB::transaction(function () use ($fee, $old, $oldAmount, $fields) {
+            $fee->save();
 
             FeeHistory::create([
                 'fee_id'     => $fee->id,
@@ -73,7 +102,7 @@ class AdminFeeController extends Controller
                 'new_amount' => $fee->amount,
                 'changes'    => [
                     'old' => $old,
-                    'new' => $fee->only(['name', 'type', 'applies_to', 'amount']),
+                    'new' => $fee->only($fields),
                 ],
                 'ip_address' => request()->ip(),
             ]);

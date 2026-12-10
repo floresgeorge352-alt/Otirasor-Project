@@ -490,7 +490,15 @@ class AdminDashboardController extends Controller
         $notification = auth()->user()->notifications()->findOrFail($notification);
         $notification->markAsRead();
 
-        $bookingId = $notification->data['booking_id'] ?? null;
+        $data = $notification->data;
+
+        // Attendance correction -> punta sa corrections page
+        if (($data['type'] ?? null) === 'attendance_correction') {
+            return redirect()->route('admin.attendance.corrections');
+        }
+
+        // Booking notifications
+        $bookingId = $data['booking_id'] ?? null;
         if ($bookingId) {
             return redirect('/admin/bookings?booking_id=' . $bookingId);
         }

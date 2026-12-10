@@ -316,7 +316,6 @@
                     <div class="capacity-box">
                         <div class="capacity-title">👥 Choose Cottage Capacity</div>
                         <div class="capacity-buttons">
-                            <a href="{{ url('/accommodations') }}?category=cottages&check_in={{ urlencode($checkIn) }}&check_out={{ urlencode($checkOut) }}{{ count($selectedAccommodations) > 0 ? '&selected=' . urlencode(implode(',', $selectedAccommodations)) : '' }}" class="capacity-btn {{ $capacity === '' ? 'active' : '' }}">All Cottages</a>
                             <a href="{{ url('/accommodations') }}?category=cottages&capacity=15&check_in={{ urlencode($checkIn) }}&check_out={{ urlencode($checkOut) }}{{ count($selectedAccommodations) > 0 ? '&selected=' . urlencode(implode(',', $selectedAccommodations)) : '' }}" class="capacity-btn {{ $capacity === '15' ? 'active' : '' }}">15 Persons</a>
                             <a href="{{ url('/accommodations') }}?category=cottages&capacity=20&check_in={{ urlencode($checkIn) }}&check_out={{ urlencode($checkOut) }}{{ count($selectedAccommodations) > 0 ? '&selected=' . urlencode(implode(',', $selectedAccommodations)) : '' }}" class="capacity-btn {{ $capacity === '20' ? 'active' : '' }}">20 Persons</a>
                         </div>
@@ -347,6 +346,9 @@
                     </form>
                 </div>
 
+                {{-- LIVE LIST: auto-refresh every 3 seconds (see refreshList() sa baba) --}}
+                <div id="live-list">
+
                 @if($accommodations->total() > 0)
                     <div class="results-info">
                         Showing <strong>{{ $accommodations->firstItem() }}</strong> to <strong>{{ $accommodations->lastItem() }}</strong> of <strong>{{ $accommodations->total() }}</strong> accommodations
@@ -357,7 +359,12 @@
 
                 <div class="rooms">
                     @forelse($accommodations as $accommodation)
-                        <div class="room" data-accommodation-id="{{ $accommodation['id'] }}">
+                        <div class="room" data-accommodation-id="{{ $accommodation['id'] }}"
+                             data-sig="{{ md5(json_encode([
+                                 $accommodation['name'], $accommodation['description'], $accommodation['price'],
+                                 $accommodation['capacity'], $accommodation['image'], $accommodation['amenities'],
+                                 $accommodation['type'], $accommodation['status'],
+                             ])) }}">
                             <div class="room-image">
                                 @if(!empty($accommodation['image']))
                                     <img src="{{ asset('storage/' . $accommodation['image']) }}" alt="{{ $accommodation['name'] }}">
@@ -406,7 +413,7 @@
                                     @elseif(!empty($accommodation['on_hold']))
                                         <p class="availability-badge hold">⏳ Someone is booking this</p>
                                     @elseif(!$accommodation['available'])
-                                        {{-- DITO ANG FIX: Check kung Pending o Confirmed --}}
+                                        {{-- Check kung Pending o Confirmed --}}
                                         @if(isset($accommodation['booking_status']) && strtolower($accommodation['booking_status']) === 'pending')
                                             <p class="availability-badge pending">⏳ Reserved (Pending Approval)</p>
                                         @else
@@ -474,6 +481,8 @@
                         @endif
                     </div>
                 @endif
+
+                </div>{{-- /#live-list --}}
 
                 <div class="continue-area">
                     <button type="button" class="continue-btn" onclick="goToBooking()">Continue to Booking →</button>
@@ -843,7 +852,7 @@ async function refreshAvailability() {
                 }
             } else if (!room.available) {
                 stopHoldCountdown(room.id);
-                // DITO ANG FIX: Check kung Pending o Confirmed
+                // Check kung Pending o Confirmed
                 if (room.booking_status && room.booking_status.toLowerCase() === 'pending') {
                     statusContainer.innerHTML = '<p class="availability-badge pending">⏳ Reserved (Pending Approval)</p>';
                 } else {
@@ -875,14 +884,62 @@ async function refreshAvailability() {
 
 document.addEventListener('DOMContentLoaded', function () {
     refreshAvailability();
-    setInterval(refreshAvailability, 3000); // 🚀 Real-time Auto-Refresh every 3 seconds
+    setInterval(refreshAvailability, 3000); // Auto-refresh every 3 seconds
 
-    // 🚀 Real-time WebSockets Broadcast Listener (Instant Update)
+    // WebSockets Broadcast Listener (Instant Update)
     if (window.Echo) {
         window.Echo.channel('availability')
             .listen('.AvailabilityUpdated', () => refreshAvailability())
             .listen('AvailabilityUpdated', () => refreshAvailability());
     }
+});
+
+/* ===== LIVE LIST: bagong add / edit / delete ng admin ===== */
+let listBusy = false;
+
+function listSignature(root) {
+    const cards = Array.from(root.querySelectorAll('.room[data-sig]'))
+        .map(function (c) { return c.dataset.accommodationId + ':' + c.dataset.sig; })
+        .join('|');
+    const info = root.querySelector('.results-info');
+    const pag = root.querySelector('.pagination-area');
+
+    return cards
+        + '#' + (info ? info.textContent.replace(/\s+/g, ' ').trim() : '')
+        + '#' + (pag ? pag.textContent.replace(/\s+/g, ' ').trim() : '');
+}
+
+async function refreshList() {
+    const live = document.getElementById('live-list');
+    if (!live || listBusy || document.hidden) return;
+
+    listBusy = true;
+    try {
+        const res = await fetch(window.location.href, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!res.ok) return;
+
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        const fresh = doc.getElementById('live-list');
+        if (!fresh) return;
+
+        // walang nagbago = walang gagawin (iwas flicker)
+        if (listSignature(fresh) === listSignature(live)) return;
+
+        Object.values(holdTimers).forEach(clearInterval);
+        holdTimers = {};
+        live.innerHTML = fresh.innerHTML;
+        refreshAvailability();
+    } catch (e) {
+        console.warn('List refresh failed', e);
+    } finally {
+        listBusy = false;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    setInterval(refreshList, 3000);
 });
 </script>
 

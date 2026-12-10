@@ -323,5 +323,8 @@
     });
 </script>
 
+<!-- 💬 EMBEDDED REAL-TIME CUSTOMER LIVE CHAT WIDGET & 3-MINUTE FLOATING TOAST CARDS -->
+<x-chat-widget />
+
 </body>
 </html>

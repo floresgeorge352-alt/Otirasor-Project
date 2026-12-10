@@ -11,24 +11,21 @@
 
     <style>
         :root {
-            --navy: #073b78;
-            --navy-dark: #052b59;
-            --blue: #1769aa;
-            --blue-soft: #eaf3fc;
+            --navy: #023e8a;
+            --blue: #0077b6;
+            --blue-soft: #eff6ff;
             --ink: #172b4d;
             --muted: #64748b;
             --line: #e5edf5;
             --surface: #ffffff;
-            --page: #f3f6fb;
+            --page: #f0f5fa;
             --green: #12805c;
             --red: #c43d4b;
             --amber: #b7791f;
-            --shadow: 0 8px 24px rgba(15, 40, 80, .07);
+            --shadow: 0 4px 16px rgba(15, 40, 80, .06);
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -38,469 +35,318 @@
             line-height: 1.5;
         }
 
+        /* NAVBAR */
         nav {
-            min-height: 78px;
-            background: linear-gradient(110deg, var(--navy-dark), var(--navy));
-            color: #fff;
-            padding: 16px max(24px, calc((100% - 1280px)/2));
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 14px max(24px, calc((100% - 1280px) / 2));
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 20px;
-            box-shadow: 0 4px 16px rgba(5,43,89,.18);
+            box-shadow: 0 2px 10px rgba(2, 62, 138, .06);
         }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand img { width: 48px; height: 48px; object-fit: contain; }
+        .brand-title { color: var(--navy); font-size: 18px; font-weight: 800; line-height: 1.2; }
+        .brand-subtitle { color: #6b7280; font-size: 12px; }
+        .nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .nav-links a {
+            color: #374151; text-decoration: none; padding: 9px 13px;
+            border-radius: 8px; font-size: 14px; font-weight: 600; transition: .2s;
+        }
+        .nav-links a:hover { background: var(--blue-soft); color: var(--blue); }
 
-        nav .logo {
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: -.35px;
-        }
-
-        nav a {
-            color: #fff;
-            text-decoration: none;
-            margin-left: 22px;
-            font-size: 14px;
-            font-weight: 650;
-            opacity: .94;
-        }
-
-        nav a:hover {
-            opacity: 1;
-            text-decoration: underline;
-        }
-
-        .container {
-            max-width: 1280px;
-            margin: 30px auto 56px;
-            padding: 0 24px;
-        }
+        .container { max-width: 1280px; margin: 28px auto 56px; padding: 0 24px; }
 
         .back-button {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 18px;
-            color: var(--blue);
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 14px;
+            display: inline-flex; align-items: center; gap: 7px;
+            background: #fff; color: var(--blue); border: 1px solid #dbeafe;
+            text-decoration: none; padding: 10px 16px; border-radius: 9px;
+            font-size: 14px; font-weight: 700; margin-bottom: 20px; transition: .2s;
         }
+        .back-button:hover { background: var(--blue-soft); border-color: #bfdbfe; }
 
-        .back-button:hover {
-            text-decoration: underline;
-        }
-
+        /* HEADER BANNER */
         .header {
-            margin: 0 0 22px;
-            padding: 25px 28px;
-            background: linear-gradient(120deg, #fff, #f5f9ff);
-            border: 1px solid #e3edf8;
-            border-radius: 18px;
-            box-shadow: var(--shadow);
+            background: linear-gradient(135deg, #023e8a 0%, #0077b6 60%, #00b4d8 100%);
+            border-radius: 16px; padding: 28px 30px; margin-bottom: 22px; color: #fff;
+            box-shadow: 0 8px 22px rgba(2, 62, 138, .22);
         }
+        .header h1 { margin: 0 0 6px; font-size: clamp(24px, 3vw, 30px); }
+        .header p { margin: 0; font-size: 14px; opacity: .92; }
 
-        .header h1 {
-            color: var(--navy);
-            margin: 0 0 6px;
-            font-size: clamp(25px, 3vw, 32px);
-            letter-spacing: -.7px;
+        /* STAT CARDS */
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+        .stat {
+            background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 18px 20px;
+            box-shadow: var(--shadow); border-left: 5px solid var(--blue);
         }
+        .stat.green { border-left-color: #16a34a; }
+        .stat.red { border-left-color: #dc2626; }
+        .stat.orange { border-left-color: #f59e0b; }
+        .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+        .stat-value { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 6px; }
+        .stat-note { font-size: 12px; color: #9ca3af; margin-top: 2px; }
 
-        .header p {
-            color: var(--muted);
-            margin: 0;
-            font-size: 14px;
+        /* TOP ACTIONS */
+        .top-actions {
+            margin-bottom: 8px; display: flex; align-items: center;
+            justify-content: space-between; flex-wrap: wrap; gap: 12px;
         }
-
-        .filter-box {
-            background: var(--surface);
-            padding: 18px 20px;
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            margin-bottom: 20px;
-            box-shadow: var(--shadow);
+        .btn-corrections {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 18px; background: #f59e0b; color: #fff; border-radius: 10px;
+            text-decoration: none; font-weight: 700; font-size: 14px; transition: .2s;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, .25);
         }
-
-        .filter-box label {
-            font-weight: 700;
-            margin-right: 8px;
-            color: var(--ink);
-            font-size: 14px;
-        }
-
-        .filter-box input,
-        .filter-box select {
-            min-height: 42px;
-            padding: 9px 13px;
-            border: 1px solid #d5dfeb;
-            border-radius: 9px;
-            background: #fff;
-            color: var(--ink);
-            font: inherit;
-            outline: none;
-        }
-
-        .filter-box input:focus,
-        .filter-box select:focus,
-        #summary-search:focus,
-        #daily-search:focus {
-            border-color: #4c91d2 !important;
-            box-shadow: 0 0 0 3px rgba(23,105,170,.12);
-        }
-
-        .filter-box button {
-            min-height: 42px;
-            padding: 9px 18px;
-            margin-left: 4px;
-            border: 0;
-            border-radius: 9px;
-            background: var(--blue);
-            color: #fff;
-            font-weight: 700;
-            cursor: pointer;
-            transition: .2s;
-        }
-
-        .filter-box button:hover {
-            background: var(--navy);
-            transform: translateY(-1px);
-        }
-
-        .filter-box a {
-            margin-left: 8px;
-            text-decoration: none;
-            color: var(--blue);
-            font-weight: 700;
-        }
-
-        .section-title {
-            color: var(--navy);
-            font-size: 20px;
-            margin: 30px 0 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .section-title h2 {
-            margin: 0;
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: -.3px;
-        }
-
-        .table-container {
-            background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: 15px;
-            overflow-x: auto;
-            box-shadow: var(--shadow);
-        }
-
-        .table-container.mb {
-            margin-bottom: 38px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            min-width: 1100px;
-        }
-
-        th {
-            position: sticky;
-            top: 0;
-            z-index: 1;
-            background: var(--navy);
-            color: #fff;
-            padding: 15px 16px;
-            text-align: left;
-            white-space: nowrap;
-            font-size: 13px;
-            font-weight: 750;
-            letter-spacing: .15px;
-        }
-
-        th:first-child {
-            border-top-left-radius: 3px;
-        }
-
-        th:last-child {
-            border-top-right-radius: 3px;
-        }
-
-        td {
-            padding: 15px 16px;
-            border-bottom: 1px solid var(--line);
-            vertical-align: middle;
-            color: #334155;
-            font-size: 14px;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: 0;
-        }
-
-        tbody tr:nth-child(even) {
-            background: #fbfdff;
-        }
-
-        tbody tr:hover {
-            background: #f0f6fd;
-        }
-
-        td:first-child {
-            color: var(--ink);
-            font-weight: 700;
-        }
-
-        .status {
-            font-weight: 750;
-        }
-
-        .present {
-            color: var(--green);
-        }
-
-        .absent {
-            color: var(--red);
-        }
-
-        .duration {
-            white-space: nowrap;
-        }
-
-        .overtime-status {
-            display: inline-block;
-            margin-top: 5px;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--amber);
-        }
-
-        .overtime-status.approved {
-            color: var(--green);
-        }
-
-        .overtime-status.rejected {
-            color: var(--red);
-        }
-
-        .overtime-actions {
-            display: flex;
-            gap: 7px;
-            flex-wrap: wrap;
-            margin-top: 9px;
-        }
-
-        .overtime-actions form {
-            margin: 0;
-        }
-
-        .overtime-actions button {
-            padding: 7px 11px;
-            border: 0;
-            border-radius: 7px;
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: .2s;
-        }
-
-        .overtime-actions button:hover {
-            filter: brightness(.92);
-            transform: translateY(-1px);
-        }
-
-        .approve-button {
-            background: var(--green);
-        }
-
-        .reject-button {
-            background: var(--red);
-        }
-
-        .message {
-            padding: 13px 16px;
-            margin-bottom: 16px;
-            border-radius: 10px;
-            border: 1px solid transparent;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .success-message {
-            background: #eaf7f0;
-            color: #126344;
-            border-color: #ccebd9;
-        }
-
-        .error-message {
-            background: #fff0f1;
-            color: #9f2634;
-            border-color: #f5d0d4;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 42px 24px;
-            color: var(--muted);
-        }
-
-        .worked-hours {
-            font-weight: 800;
-            color: var(--blue);
-            white-space: nowrap;
-        }
-
-        .red {
-            color: var(--red);
-        }
-
-        .gray {
-            color: var(--muted);
-        }
-
-        .orange {
-            color: var(--amber);
-        }
-
-        #summary-search,
-        #daily-search {
-            width: 100%;
-            min-height: 44px;
-            padding: 11px 14px 11px 40px !important;
-            border: 1px solid #d5dfeb !important;
-            border-radius: 10px !important;
-            background: #fff;
-            font: inherit;
-            color: var(--ink);
-            outline: none;
-        }
-
-        #summary-search + span,
-        #daily-search + span {
-            top: 12px !important;
-            left: 13px !important;
+        .btn-corrections:hover { background: #d97706; transform: translateY(-1px); }
+        .count-badge {
+            background: #dc2626; color: #fff; border-radius: 999px;
+            min-width: 22px; height: 22px; padding: 0 7px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 800;
         }
 
         .realtime-indicator {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            color: var(--green);
-            font-size: 12px;
-            font-weight: 750;
-            background: #eaf7f0;
-            padding: 7px 11px;
-            border-radius: 20px;
+            display: inline-flex; align-items: center; gap: 8px; color: var(--green);
+            font-size: 12px; font-weight: 750; background: #eaf7f0;
+            padding: 7px 12px; border-radius: 20px;
         }
-
         .realtime-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #16a36b;
-            box-shadow: 0 0 0 3px rgba(22,163,107,.12);
+            width: 8px; height: 8px; border-radius: 50%; background: #16a36b;
+            animation: livePulse 1.6s infinite;
+        }
+        @keyframes livePulse {
+            0%   { box-shadow: 0 0 0 0 rgba(22, 163, 107, .55); }
+            70%  { box-shadow: 0 0 0 8px rgba(22, 163, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(22, 163, 107, 0); }
         }
 
-        @media (max-width: 800px) {
-            nav {
-                flex-direction: column;
-                align-items: flex-start;
-                padding: 17px 20px;
-            }
+        /* MESSAGES */
+        .message {
+            padding: 13px 16px; margin: 16px 0; border-radius: 10px;
+            border: 1px solid transparent; font-size: 14px; font-weight: 600;
+        }
+        .success-message { background: #eaf7f0; color: #126344; border-color: #ccebd9; }
+        .error-message { background: #fff0f1; color: #9f2634; border-color: #f5d0d4; }
 
-            nav a {
-                margin: 0 16px 0 0;
-                display: inline-block;
-            }
+        /* SECTION TITLE */
+        .section-title { margin: 28px 0 14px; }
+        .section-title h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--navy); }
 
-            .container {
-                margin: 20px auto 40px;
-                padding: 0 14px;
-            }
+        /* TOOLBAR (filter + downloads sa isang card) */
+        .toolbar {
+            background: #fff; border: 1px solid var(--line); border-radius: 14px;
+            padding: 14px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px;
+        }
+        .toolbar-form, .toolbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .toolbar select {
+            min-height: 42px; padding: 9px 13px; border: 1px solid #d5dfeb;
+            border-radius: 9px; background: #fff; color: var(--ink); font: inherit; outline: none;
+        }
+        .btn-filter {
+            min-height: 42px; padding: 9px 20px; border: 0; border-radius: 9px;
+            background: var(--navy); color: #fff; font-weight: 700; cursor: pointer; transition: .2s;
+        }
+        .btn-filter:hover { background: var(--blue); }
+        .btn-excel, .btn-pdf {
+            min-height: 42px; padding: 9px 16px; border-radius: 9px; color: #fff;
+            font-weight: 700; font-size: 14px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 6px; transition: .2s;
+        }
+        .btn-excel { background: #10b981; }
+        .btn-excel:hover { background: #059669; }
+        .btn-pdf { background: #ef4444; }
+        .btn-pdf:hover { background: #dc2626; }
 
-            .header {
-                padding: 21px 19px;
-            }
+        /* DAILY FILTER BOX */
+        .filter-box {
+            background: var(--surface); padding: 16px 20px; border: 1px solid var(--line);
+            border-radius: 14px; margin-bottom: 16px; box-shadow: var(--shadow);
+        }
+        .filter-box label { font-weight: 700; margin-right: 8px; color: var(--ink); font-size: 14px; }
+        .filter-box select {
+            min-height: 42px; padding: 9px 13px; border: 1px solid #d5dfeb;
+            border-radius: 9px; background: #fff; color: var(--ink); font: inherit; outline: none;
+        }
+        .filter-box select:focus, .toolbar select:focus,
+        #summary-search:focus, #daily-search:focus {
+            border-color: #4c91d2 !important;
+            box-shadow: 0 0 0 3px rgba(23, 105, 170, .12);
+        }
+        .filter-box a { margin-left: 8px; text-decoration: none; color: var(--blue); font-weight: 700; }
 
-            .section-title {
-                align-items: flex-start;
-            }
+        /* SEARCH */
+        #summary-search, #daily-search {
+            width: 100%; min-height: 44px; padding: 11px 14px 11px 40px !important;
+            border: 1px solid #d5dfeb !important; border-radius: 10px !important;
+            background: #fff; font: inherit; color: var(--ink); outline: none;
+        }
+        #summary-search + span, #daily-search + span { top: 12px !important; left: 13px !important; }
 
-            .section-title > div {
-                width: 100%;
-            }
+        /* TABLES */
+        .table-container {
+            background: var(--surface); border: 1px solid var(--line);
+            border-radius: 15px; overflow-x: auto; box-shadow: var(--shadow);
+        }
+        .table-container.mb { margin-bottom: 38px; }
 
-            .section-title form {
-                width: 100%;
-            }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1000px; }
+        th {
+            background: var(--navy); color: #fff; padding: 15px 16px; text-align: left;
+            white-space: nowrap; font-size: 13px; font-weight: 750;
+        }
+        td {
+            padding: 14px 16px; border-bottom: 1px solid var(--line);
+            vertical-align: middle; color: #334155; font-size: 14px;
+        }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:nth-child(even) { background: #fbfdff; }
+        tbody tr:hover { background: #f0f6fd; }
+        td:first-child { color: var(--ink); font-weight: 700; }
 
-            .filter-box {
-                padding: 15px;
-            }
+        .emp-cell { display: flex; align-items: center; gap: 10px; }
+        .emp-avatar {
+            width: 34px; height: 34px; border-radius: 50%; color: #fff; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 13px;
         }
 
-        @media (max-width: 520px) {
-            nav .logo {
-                font-size: 18px;
-            }
+        .summary-worked-badge {
+            display: inline-block; background: #e0f2fe; color: #0369a1;
+            padding: 4px 11px; border-radius: 20px; font-weight: 800; font-size: 13px;
+            border: 1px solid #bae6fd; white-space: nowrap;
+        }
+        .red { color: var(--red); }
+        .gray { color: var(--muted); }
+        .orange { color: var(--amber); }
 
-            nav a {
-                font-size: 13px;
-                margin: 0 12px 0 0;
-            }
+        /* DAILY BADGES */
+        .badge-status {
+            display: inline-block; padding: 6px 14px; border-radius: 20px;
+            font-size: 11px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: .5px; white-space: nowrap; box-shadow: 0 2px 5px rgba(0,0,0,.03);
+        }
+        .badge-status.present { background: #e6f7ef; color: #12805c; border: 1px solid #a8e0c2; }
+        .badge-status.clocked { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .badge-status.late { background: #fff4d8; color: #b7791f; border: 1px solid #f0d58a; }
+        .badge-status.undertime { background: #fff8e6; color: #d97706; border: 1px solid #fcd34d; }
+        .badge-status.overtime { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .badge-status.incomplete { background: #fff1f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .badge-status.absent { background: #ffe8ec; color: #c43d4b; border: 1px solid #f2b8c2; }
+        .badge-status.rest { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
 
-            .section-title h2 {
-                font-size: 18px;
-            }
+        .time-badge { font-weight: 700; color: #1e293b; font-size: 13px; }
+        .time-sub {
+            font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+            display: inline-block; margin-top: 3px;
+        }
+        .time-sub.late { background: #fff1f2; color: #dc2626; }
+        .time-sub.undertime { background: #fff8e6; color: #b7791f; }
+        .time-sub.overtime { background: #eff6ff; color: #2563eb; }
 
-            .filter-box form {
-                align-items: stretch !important;
-            }
+        .overtime-status {
+            display: inline-block; margin-top: 5px; font-size: 12px;
+            font-weight: 700; color: var(--amber);
+        }
+        .overtime-status.approved { color: var(--green); }
+        .overtime-status.rejected { color: var(--red); }
+        .overtime-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 9px; }
+        .overtime-actions form { margin: 0; }
+        .overtime-actions button {
+            padding: 7px 11px; border: 0; border-radius: 7px; color: #fff;
+            font-size: 12px; font-weight: 700; cursor: pointer; transition: .2s;
+        }
+        .overtime-actions button:hover { filter: brightness(.92); transform: translateY(-1px); }
+        .approve-button { background: var(--green); }
+        .reject-button { background: var(--red); }
 
-            .filter-box select,
-            .filter-box button {
-                flex: 1 1 auto;
-            }
+        .empty { text-align: center; padding: 42px 24px; color: var(--muted); }
+
+        @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 700px) {
+            nav { flex-direction: column; align-items: flex-start; padding: 14px 20px; }
+            .container { margin: 20px auto 40px; padding: 0 14px; }
+            .stats { grid-template-columns: 1fr; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .toolbar-actions a { flex: 1; justify-content: center; }
         }
     </style>
 </head>
 
 <body>
 
+@php
+    $fmtMin = function ($m) {
+        $m = (int) round($m);
+        if ($m <= 0) return '0m';
+        $h = intdiv($m, 60);
+        $r = $m % 60;
+        return trim(($h ? $h . 'h ' : '') . ($r ? $r . 'm' : ''));
+    };
+
+    $statSummaries = collect($summaries);
+    $pendingCorrections = \App\Models\AttendanceCorrection::where('status', 'Pending')->count();
+@endphp
+
 <nav>
-    <div class="logo">
-        Otirasor Beach and Resort
+    <div class="brand">
+        <img src="{{ asset('images/otirasor-logo.png') }}" alt="Logo">
+        <div>
+            <div class="brand-title">Otirasor Beach and Resort</div>
+            <div class="brand-subtitle">Admin Panel</div>
+        </div>
     </div>
 
-    <div>
-        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-        <a href="/admin/management">Management</a>
+    <div class="nav-links">
+        <a href="{{ route('admin.dashboard') }}">🏠 Dashboard</a>
+        <a href="/admin/management">⚙️ Management</a>
+        <a href="/admin/notifications">🔔 Notifications</a>
     </div>
 </nav>
 
 <div class="container">
 
-    <a href="{{ route('admin.dashboard') }}" class="back-button">
-        ← Back to Dashboard
-    </a>
+    <a href="{{ route('admin.dashboard') }}" class="back-button">← Back to Dashboard</a>
 
     <div class="header">
-        <h1>Employee Attendance</h1>
+        <h1>🕒 Employee Attendance</h1>
         <p>View monthly summary and daily Time In, Time Out, late, undertime, and overtime records.</p>
     </div>
 
-    <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-        <a href="{{ route('admin.attendance.corrections') }}"
-           style="display: inline-block; padding: 10px 20px; background: #f59e0b; color: white; border-radius: 6px; text-decoration: none; font-weight: bold;">
+    {{-- STAT CARDS (nag-a-update kasama ng live refresh) --}}
+    <div class="stats" id="summary-stats">
+        <div class="stat">
+            <div class="stat-label">Employees</div>
+            <div class="stat-value" id="stat-employees">{{ $statSummaries->count() }}</div>
+            <div class="stat-note">Nasa listahan</div>
+        </div>
+        <div class="stat green">
+            <div class="stat-label">Total Days Present</div>
+            <div class="stat-value" id="stat-present">{{ $statSummaries->sum('days_present') }}</div>
+            <div class="stat-note">{{ $startOfMonth->format('F Y') }}</div>
+        </div>
+        <div class="stat red">
+            <div class="stat-label">Total Late</div>
+            <div class="stat-value" id="stat-late">{{ $fmtMin($statSummaries->sum('late_minutes')) }}</div>
+            <div class="stat-note">Lahat ng employee</div>
+        </div>
+        <div class="stat orange">
+            <div class="stat-label">Total Undertime</div>
+            <div class="stat-value" id="stat-undertime">{{ $fmtMin($statSummaries->sum('undertime_minutes')) }}</div>
+            <div class="stat-note">Lahat ng employee</div>
+        </div>
+    </div>
+
+    <div class="top-actions">
+        <a href="{{ route('admin.attendance.corrections') }}" class="btn-corrections">
             ⚠️ Review Attendance Corrections
+            @if($pendingCorrections > 0)
+                <span class="count-badge">{{ $pendingCorrections }}</span>
+            @endif
         </a>
 
         <span class="realtime-indicator">
@@ -510,61 +356,50 @@
     </div>
 
     @if (session('success'))
-        <div class="message success-message">
-            {{ session('success') }}
-        </div>
+        <div class="message success-message">{{ session('success') }}</div>
     @endif
 
     @if (session('error'))
-        <div class="message error-message">
-            {{ session('error') }}
-        </div>
+        <div class="message error-message">{{ session('error') }}</div>
     @endif
 
     {{-- MONTHLY SUMMARY --}}
 
     <div class="section-title">
         <h2>📊 Monthly Summary — {{ $startOfMonth->format('F Y') }}</h2>
+    </div>
 
-        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <form method="GET" action="/admin/attendance" class="filter-box"
-                  style="padding: 12px 18px; margin: 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+    <div class="toolbar">
+        <form method="GET" action="/admin/attendance" class="toolbar-form">
+            <select name="month">
+                @for ($m = 1; $m <= 12; $m++)
+                    <option value="{{ $m }}" {{ $m == $month ? 'selected' : '' }}>
+                        {{ date('F', mktime(0, 0, 0, $m, 1)) }}
+                    </option>
+                @endfor
+            </select>
 
-                <select name="month">
-                    @for ($m = 1; $m <= 12; $m++)
-                        <option value="{{ $m }}" {{ $m == $month ? 'selected' : '' }}>
-                            {{ date('F', mktime(0, 0, 0, $m, 1)) }}
-                        </option>
-                    @endfor
-                </select>
+            <select name="year">
+                @for ($y = now()->year - 2; $y <= now()->year + 1; $y++)
+                    <option value="{{ $y }}" {{ $y == $year ? 'selected' : '' }}>{{ $y }}</option>
+                @endfor
+            </select>
 
-                <select name="year">
-                    @for ($y = now()->year - 2; $y <= now()->year + 1; $y++)
-                        <option value="{{ $y }}" {{ $y == $year ? 'selected' : '' }}>
-                            {{ $y }}
-                        </option>
-                    @endfor
-                </select>
+            <button type="submit" class="btn-filter">Filter</button>
+        </form>
 
-                <button type="submit">Filter</button>
-            </form>
-
-            <a href="{{ route('admin.attendance.download-csv', ['month' => $month, 'year' => $year]) }}"
-               style="padding: 9px 16px; background: #10b981; color: white; border-radius: 6px; font-weight: bold; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                ⬇️ Download CSV
+        <div class="toolbar-actions">
+            <a href="{{ route('admin.attendance.download-csv', ['month' => $month, 'year' => $year]) }}" class="btn-excel">
+                ⬇️ Download Excel
             </a>
-
-            <a href="{{ route('admin.attendance.download-pdf', ['month' => $month, 'year' => $year]) }}"
-               style="padding: 9px 16px; background: #ef4444; color: white; border-radius: 6px; font-weight: bold; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+            <a href="{{ route('admin.attendance.download-pdf', ['month' => $month, 'year' => $year]) }}" class="btn-pdf">
                 📄 Download PDF
             </a>
         </div>
     </div>
 
     <div style="margin-bottom: 15px; position: relative; max-width: 400px;">
-        <input type="text" id="summary-search"
-               value="{{ $search ?? '' }}"
-               placeholder="Search employee name...">
+        <input type="text" id="summary-search" value="{{ $search ?? '' }}" placeholder="Search employee name...">
         <span style="position: absolute; color: #999;">🔍</span>
     </div>
 
@@ -596,37 +431,24 @@
                 <option value="">Day</option>
 
                 @for ($d = 1; $d <= 31; $d++)
-                    @php
-                        $isValidDay = checkdate($month, $d, $year);
-                    @endphp
-
-                    @if($isValidDay)
-                        <option value="{{ $d }}" {{ request('day') == $d ? 'selected' : '' }}>
-                            {{ $d }}
-                        </option>
+                    @if(checkdate($month, $d, $year))
+                        <option value="{{ $d }}" {{ request('day') == $d ? 'selected' : '' }}>{{ $d }}</option>
                     @endif
                 @endfor
             </select>
 
             <select name="year" onchange="this.form.submit()">
                 @for ($y = now()->year - 2; $y <= now()->year + 1; $y++)
-                    <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>
-                        {{ $y }}
-                    </option>
+                    <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
                 @endfor
             </select>
 
-            <a href="{{ url('/admin/attendance') }}"
-               style="text-decoration: none; color: #023e8a; font-weight: bold; margin-left: 10px;">
-                Clear
-            </a>
+            <a href="{{ url('/admin/attendance') }}">Clear</a>
         </form>
     </div>
 
     <div style="margin-bottom: 15px; position: relative; max-width: 400px;">
-        <input type="text" id="daily-search"
-               value="{{ $search ?? '' }}"
-               placeholder="Search employee name...">
+        <input type="text" id="daily-search" value="{{ $search ?? '' }}" placeholder="Search employee name...">
         <span style="position: absolute; color: #999;">🔍</span>
     </div>
 
@@ -660,6 +482,26 @@ document.addEventListener('DOMContentLoaded', function () {
     let refreshAgain = false;
 
     /**
+     * I-update ang stat cards galing sa data ng summary table.
+     */
+    function updateStats() {
+        const d = document.getElementById('summary-data');
+        if (!d) return;
+
+        const map = {
+            'stat-employees': 'employees',
+            'stat-present': 'present',
+            'stat-late': 'late',
+            'stat-undertime': 'undertime'
+        };
+
+        Object.keys(map).forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = d.dataset[map[id]];
+        });
+    }
+
+    /**
      * Refresh Monthly Summary.
      */
     async function refreshSummary() {
@@ -689,6 +531,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (data.html) {
                 summaryTableContainer.innerHTML = data.html;
+                updateStats();
             }
 
         } catch (error) {
@@ -765,15 +608,11 @@ document.addEventListener('DOMContentLoaded', function () {
      * Monthly Summary Live Search.
      */
     if (summarySearchInput) {
-
         summarySearchInput.addEventListener('input', function () {
-
             clearTimeout(summaryTimer);
-
             summaryTimer = setTimeout(function () {
                 refreshSummary();
             }, 300);
-
         });
     }
 
@@ -781,15 +620,11 @@ document.addEventListener('DOMContentLoaded', function () {
      * Daily Attendance Live Search.
      */
     if (dailySearchInput) {
-
         dailySearchInput.addEventListener('input', function () {
-
             clearTimeout(dailyTimer);
-
             dailyTimer = setTimeout(function () {
                 refreshDaily();
             }, 300);
-
         });
     }
 

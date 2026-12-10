@@ -256,14 +256,16 @@
             @endforeach
 
             <div class="form-grid">
-                <!-- 1. GUEST DETAILS -->
+                <!-- 1. GUEST DETAILS WITH STRICT FULL NAME (FIRST & LAST NAME REQUIRED) -->
                 <div class="form-group">
-                    <label for="guest_name">Guest Name <span class="required">*</span></label>
-                    <input type="text" id="guest_name" name="guest_name" value="{{ old('guest_name') }}" placeholder="Enter guest name" required>
+                    <label for="guest_name">Guest Full Name <span class="required">*</span></label>
+                    <input type="text" id="guest_name" name="guest_name" value="{{ old('guest_name') }}" placeholder="Enter full name (e.g. Juan Dela Cruz)" required>
+                    <small style="color: #64748b; font-size: 11px; margin-top: 4px; display: block;">Please enter both First Name and Last Name.</small>
                 </div>
                 <div class="form-group">
                     <label for="contact_number">Contact Number <span class="required">*</span></label>
-                    <input type="text" id="contact_number" name="contact_number" value="{{ old('contact_number') }}" placeholder="Enter contact number" required>
+                    <input type="tel" id="contact_number" name="contact_number" value="{{ old('contact_number') }}" placeholder="09123456789 or +639123456789" required maxlength="13" oninput="this.value = this.value.replace(/[^0-9+]/g, '');">
+                    <small style="color: #64748b; font-size: 11px; margin-top: 4px; display: block;">Format: 09XXXXXXXXX (11 digits) or +639XXXXXXXXX (13 chars)</small>
                 </div>
 
                 <div class="guest-section">
@@ -481,7 +483,7 @@
                     </div>
                 </div>
 
-                <!-- 5. GCASH PAYMENT -->
+                <!-- 5. GCash PAYMENT WITH STRICT 13-DIGIT INPUT MASK -->
                 <div class="payment-section" style="margin-top: 20px;">
                     <div class="payment-title">💳 Payment Method</div>
 
@@ -498,7 +500,10 @@
                         </div>
                         <div class="form-group">
                             <label for="gcash_reference">GCash Reference Number <span class="required">*</span></label>
-                            <input type="text" id="gcash_reference" name="gcash_reference" value="{{ old('gcash_reference') }}" placeholder="Enter 13-digit reference number" maxlength="13" minlength="13" pattern="[0-9]{13}" inputmode="numeric" required>
+
+                            <!-- 🇵🇭 STRICT 13-DIGIT NUMERIC GCash REFERENCE INPUT -->
+                            <input type="text" id="gcash_reference" name="gcash_reference" value="{{ old('gcash_reference') }}" placeholder="Enter 13-digit reference number" maxlength="13" minlength="13" pattern="[0-9]{13}" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 13);" required>
+                            <small style="color: #64748b; font-size: 11px; margin-top: 4px; display: block;">GCash Reference Number must be strictly and exactly 13 numeric digits.</small>
                         </div>
                         <div class="proof-box">
                             <label for="gcash_proof">GCash Payment Proof <span class="required">*</span></label>
@@ -529,6 +534,9 @@
 <footer>
     © {{ date('Y') }} Otirasor Beach and Resort • Reservation System
 </footer>
+
+<!-- 💬 EMBEDDED REAL-TIME CUSTOMER LIVE CHAT WIDGET & TOAST NOTIFICATION CARD -->
+<x-chat-widget />
 
 <script>
     const accommodationTotal = {{ (float) $accommodationTotal }};
@@ -583,7 +591,6 @@
         return Math.max(1, parseInt(adultsSelect?.value || 1) + parseInt(kidsSelect?.value || 0));
     }
 
-    // Senior/PWD count dropdown: hanggang TOTAL guests (adults + kids)
     function buildSeniorOptions() {
         if (!seniorCountSel) return;
         const maxGuests = totalGuestCount();
@@ -599,8 +606,6 @@
         seniorCountSel.value = Math.min(Math.max(current, 1), maxGuests);
     }
 
-    // Isang ID number + ID photo bawat Senior/PWD (#2 pataas dito)
-    // Pinapanatili ang naka-type na values kapag nagbago ang bilang
     function buildExtraSeniorFields(count) {
         if (!extraSeniorBox) return;
         const needed = Math.max(0, count - 1);
@@ -638,7 +643,6 @@
         recalc();
     }
 
-    // Kapareho ng Booking::computeBreakdown() sa server
     function recalc() {
         const adults = parseInt(adultsSelect?.value || 0);
         const kids   = parseInt(kidsSelect?.value || 0);
@@ -668,7 +672,6 @@
         const subtotal = accommodationTotal + beachTotal + poolTotal;
         const guests   = Math.max(1, total);
 
-        // Senior / PWD (share lang nila) — pwedeng adult o kid
         const isSenior = document.getElementById('is_senior_pwd')?.checked || false;
         let seniorCount = isSenior
             ? Math.min(Math.max(1, parseInt(seniorCountSel?.value || 1)), guests)
@@ -691,10 +694,8 @@
         let seniorPays    = seniorNet * 0.80;
         let seniorBenefit = seniorGross - seniorPays;
 
-        // Promo
         let promoDiscount = subtotal * (appliedDiscountPercent / 100);
 
-        // Isa lang: promo o senior/PWD, ang mas mataas na benefit
         let note = '';
         if (promoDiscount > 0 && seniorCount > 0) {
             if (promoDiscount > seniorBenefit) {
@@ -706,7 +707,6 @@
             }
         }
 
-        // Rewards (sa regular guests lang)
         let rawReward = 0;
         if (useRewardsCheckbox && useRewardsCheckbox.checked && userRewardPoints >= 100) {
             rawReward = (userRewardPoints / 100) * 5;
@@ -784,7 +784,6 @@
             });
     }
 
-    // Kapag nagbago ang adults O kids, i-rebuild ang Senior/PWD dropdown
     if (adultsSelect) adultsSelect.addEventListener('change', buildSeniorOptions);
     if (kidsSelect)   kidsSelect.addEventListener('change', buildSeniorOptions);
 

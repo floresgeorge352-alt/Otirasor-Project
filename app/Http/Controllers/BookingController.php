@@ -26,7 +26,6 @@ class BookingController extends Controller
      */
     public function create(Request $request)
     {
-        // 1. Kunin ang mga napiling accommodations at dates mula sa query parameters
         $accommodations = $request->query('accommodations', '');
         $accommodations = array_filter(explode(',', $accommodations));
         $checkIn = $request->query('check_in', '');
@@ -50,12 +49,10 @@ class BookingController extends Controller
 
         $accommodationTotal = $selectedAccommodations->sum('price');
 
-        // 2. Kunin ang reward points ng naka-login na customer
         $userRewardPoints = auth()->check()
             ? (auth()->user()->reward_points ?? 0)
             : 0;
 
-        // 3. Kunin ang active entrance at swimming fees mula sa database
         $entranceAdultFee = (float) Fee::active()
             ->ofType('entrance')
             ->whereIn('applies_to', ['adult', 'all'])
@@ -101,16 +98,30 @@ class BookingController extends Controller
      */
     public function store(Request $request)
     {
-        // 1. Validate ang lahat ng input ng customer kasama ang Senior/PWD ID proof
+        // 1. Validate ang lahat ng input kasama ang STRICT FULL NAME at 13-DIGIT GCASH REFERENCE VALIDATION
         $request->validate([
-            'guest_name' => 'required',
-            'contact_number' => 'required',
+            // 👤 STRICT FULL NAME VALIDATION (AT LEAST FIRST NAME & LAST NAME)
+            'guest_name' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[\pL\s\-]{2,}\s+[\pL\s\-]{2,}$/u',
+            ],
+
+            // 🇵🇭 SMART PHILIPPINE MOBILE NUMBER VALIDATION (Local 09 & International +639)
+            'contact_number' => [
+                'required',
+                'string',
+                'regex:/^(09|\+639)\d{9}$/',
+            ],
+
             'number_of_adults' => 'required|integer|min:1',
             'number_of_kids' => 'required|integer|min:0',
             'check_in' => 'required|date',
             'check_out' => 'required|date|after:check_in',
             'payment_method' => 'required|in:GCash',
 
+            // 💳 STRICT GCASH REFERENCE NUMBER VALIDATION (EXACTLY 13 NUMERIC DIGITS ONLY)
             'gcash_reference' => [
                 'nullable',
                 'required_if:payment_method,GCash',
@@ -140,6 +151,10 @@ class BookingController extends Controller
             'senior_pwd_others' => 'nullable|array',
             'senior_pwd_others.*.id' => 'required|string|max:100',
             'senior_pwd_others.*.proof' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ], [
+            'guest_name.regex' => 'Please enter your full name (both First Name and Last Name). Single word names are not allowed.',
+            'contact_number.regex' => 'Please enter a valid Philippine mobile number (e.g. 09123456789 or +639123456789).',
+            'gcash_reference.digits' => 'The GCash reference number must be strictly and exactly 13 numeric digits.',
         ]);
 
         $selectedAccommodations = Accommodation::whereIn(
@@ -147,7 +162,6 @@ class BookingController extends Controller
             $request->accommodations
         )->get();
 
-        // 2. Suriin kung may conflict (double booking) sa mga napiling petsa
         $conflict = $this->availability->hasConflict(
             $selectedAccommodations->pluck('id')->all(),
             $request->check_in,
@@ -168,7 +182,6 @@ class BookingController extends Controller
         $numberOfAdults = (int) $request->number_of_adults;
         $numberOfKids = (int) $request->number_of_kids;
 
-        // 3. Kalkulahin ang Entrance at Swimming Pool fees
         $entranceAdultFee = (float) Fee::active()
             ->ofType('entrance')
             ->whereIn('applies_to', ['adult', 'all'])
@@ -208,7 +221,6 @@ class BookingController extends Controller
         $facilityTotal = $beachEntranceTotal + $poolTotal;
         $subtotal = $accommodationTotal + $facilityTotal;
 
-        // 4. Senior/PWD count (hindi pwedeng lumampas sa TOTAL guests: adults + kids)
         $isSeniorPwd = $request->boolean('is_senior_pwd');
         $seniorPwdId = $request->input('senior_pwd_id');
         $seniorPwdCount = $isSeniorPwd
@@ -234,7 +246,6 @@ class BookingController extends Controller
             'swimming_child_rate' => $swimmingChildFee,
         ];
 
-        // 5. Promo Code Discount
         $discountAmount = 0;
         $promoCode = null;
 
@@ -265,7 +276,6 @@ class BookingController extends Controller
             }
         }
 
-        // 6. Reward Points Discount
         $rawRewardDiscount = 0;
         $availablePoints = 0;
 
@@ -290,7 +300,6 @@ class BookingController extends Controller
             $rewardPointsUsed = min((int) ceil(($rewardDiscount / 5) * 100), $availablePoints);
         }
 
-        // 7. I-upload ang mga larawan (GCash Proof at Senior/PWD ID Proofs)
         $gcashProof = null;
         if ($request->payment_method === 'GCash' && $request->hasFile('gcash_proof')) {
             $gcashProof = $request->file('gcash_proof')->store('gcash-proofs', 'public');
@@ -317,7 +326,6 @@ class BookingController extends Controller
             }
         }
 
-        // 8. Database Transaction
         $booking = DB::transaction(function () use (
             $request, $selectedAccommodations, $totalGuests, $numberOfAdults, $numberOfKids,
             $gcashProof, $seniorIdProof, $accommodationTotal, $facilityTotal, $poolAdults, $poolKids,
@@ -490,17 +498,18 @@ class BookingController extends Controller
     }
 
     /**
-     * Generate and download PDF Electronic Receipt.
+     * Generate and download PDF Electronic Receipt (Accessible to Customer & Staff/Admin).
      */
     public function receipt($bookingId)
     {
-        $booking = Booking::with('accommodations')
-            ->where('id', $bookingId)
-            ->where('user_id', auth()->id())
-            ->firstOrFail();
+        $booking = Booking::with('accommodations')->findOrFail($bookingId);
 
-        if ($booking->status !== 'Confirmed') {
-            return back()->with('error', 'Electronic receipt is only available for confirmed bookings.');
+        if ($booking->user_id !== auth()->id() && !in_array(auth()->user()->role, ['admin', 'employee'], true)) {
+            abort(403);
+        }
+
+        if (!in_array($booking->status, ['Confirmed', 'Checked In', 'Checked Out', 'Completed'], true)) {
+            return back()->with('error', 'Electronic receipt is only available for confirmed or completed bookings.');
         }
 
         if (!$booking->receipt_number) {
@@ -518,14 +527,15 @@ class BookingController extends Controller
     }
 
     /**
-     * Generate and download PDF Invoice.
+     * Generate and download PDF Invoice (Accessible to Customer & Staff/Admin).
      */
     public function invoice($bookingId)
     {
-        $booking = Booking::with('accommodations')
-            ->where('id', $bookingId)
-            ->where('user_id', auth()->id())
-            ->firstOrFail();
+        $booking = Booking::with('accommodations')->findOrFail($bookingId);
+
+        if ($booking->user_id !== auth()->id() && !in_array(auth()->user()->role, ['admin', 'employee'], true)) {
+            abort(403);
+        }
 
         $pdf = Pdf::loadView('customer.invoice-pdf', compact('booking'));
         $pdf->setPaper('A4', 'portrait');
@@ -546,13 +556,13 @@ class BookingController extends Controller
             ->first();
 
         if ($promo) {
-            return response().json([
+            return response()->json([
                 'valid' => true,
                 'discount' => $promo->discount_percentage,
             ]);
         }
 
-        return response().json(['valid' => false]);
+        return response()->json(['valid' => false]);
     }
 
     /**

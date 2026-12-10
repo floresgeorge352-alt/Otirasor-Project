@@ -628,7 +628,7 @@ class AdminBookingController extends Controller
                 'refunded_at' => $booking->refunded_at,
                 'refund_reference' => $booking->refund_reference,
                 'refund_message' => $booking->refund_message,
-                'refund_proof' => $booking->refund_proof,
+                'refund_proof' => $refundProofPath,
             ],
             'ip_address' => request()->ip(),
         ]);
@@ -998,71 +998,89 @@ class AdminBookingController extends Controller
         return back()->with('success', 'Booking marked as no-show.');
     }
 
+    // ✅ NATIVE EXCEL TABLE (.XLS) EXPORT WITH FIXED COLUMN WIDTHS & PESO SYMBOL
     public function exportCsv()
     {
         $bookings = Booking::latest()->get();
-        $filename = 'Bookings_Report_' . date('Y_m_d_His') . '.csv';
+        $filename = 'Bookings_Report_' . date('Y_m_d_His') . '.xls';
 
         $headers = [
-            'Content-type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename=$filename",
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"$filename\"",
             'Pragma' => 'no-cache',
             'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
             'Expires' => '0',
         ];
 
         $callback = function () use ($bookings) {
-            $file = fopen('php://output', 'w');
+            echo '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
+            echo '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">';
+            echo '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Bookings Report</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->';
+            echo '<style>';
+            echo 'body { font-family: Arial, sans-serif; }';
+            echo 'table { border-collapse: collapse; width: 100%; table-layout: fixed; }';
+            echo 'th { background-color: #0077b6; color: #ffffff; font-weight: bold; font-size: 11pt; padding: 10px 12px; border: 1px solid #005689; text-align: left; }';
+            echo 'td { padding: 8px 12px; border: 1px solid #cbd5e1; font-size: 10pt; vertical-align: middle; white-space: nowrap; }';
+            echo 'tr:nth-child(even) td { background-color: #f8fafc; }';
+            echo '.num { mso-number-format:"\#\,\#\#0\.00"; text-align: right; font-weight: bold; width: 160px; }';
+            echo '.txt { mso-number-format:"\@"; }';
+            echo '.center { text-align: center; }';
+            echo '</style>';
+            echo '</head><body>';
 
-            fputcsv($file, [
-                'Booking ID',
-                'Guest Name',
-                'Contact Number',
-                'Accommodation',
-                'Check-in',
-                'Check-out',
-                'Guests',
-                'Payment Method',
-                'Payment Status',
-                'Booking Status',
-                'Refund Status',
-                'Total',
-            ]);
+            echo '<table>';
+            echo '<thead><tr>';
+            echo '<th style="width: 100px;">Booking ID</th>';
+            echo '<th style="width: 160px;">Guest Name</th>';
+            echo '<th style="width: 140px;">Contact Number</th>';
+            echo '<th style="width: 240px;">Accommodation</th>';
+            echo '<th style="width: 120px;" class="center">Check-in Date</th>';
+            echo '<th style="width: 120px;" class="center">Check-out Date</th>';
+            echo '<th style="width: 80px;" class="center">Guests</th>';
+            echo '<th style="width: 130px;">Payment Method</th>';
+            echo '<th style="width: 140px;">Payment Status</th>';
+            echo '<th style="width: 130px;">Booking Status</th>';
+            echo '<th style="width: 140px;">Refund Status</th>';
+            echo '<th style="width: 160px; text-align: right;">Total Amount (PHP)</th>';
+            echo '</tr></thead>';
+            echo '<tbody>';
 
             foreach ($bookings as $b) {
-                $grandTotal = ($b->accommodation_total ?? 0)
-                    + ($b->facility_total ?? 0)
-                    - ($b->discount_amount ?? 0)
-                    - ($b->reward_discount ?? 0);
+                $breakdown = $b->breakdown;
+                $grandTotal = (float) $breakdown['total'];
 
-                fputcsv($file, [
-                    '#' . $b->id,
-                    $b->guest_name,
-                    $b->contact_number,
-                    $b->accommodations,
-                    $b->check_in,
-                    $b->check_out,
-                    $b->number_of_guests,
-                    $b->payment_method,
-                    $b->payment_status,
-                    $b->status,
-                    $b->refund_status ?? 'N/A',
-                    number_format($grandTotal, 2),
-                ]);
+                echo '<tr>';
+                echo '<td class="txt"><b>#' . $b->id . '</b></td>';
+                echo '<td>' . htmlspecialchars($b->guest_name) . '</td>';
+                echo '<td class="txt">' . htmlspecialchars($b->contact_number) . '</td>';
+                echo '<td>' . htmlspecialchars($b->accommodations) . '</td>';
+                echo '<td class="center">' . htmlspecialchars($b->check_in) . '</td>';
+                echo '<td class="center">' . htmlspecialchars($b->check_out) . '</td>';
+                echo '<td class="center">' . (int) $b->number_of_guests . '</td>';
+                echo '<td>' . htmlspecialchars($b->payment_method ?: 'N/A') . '</td>';
+                echo '<td>' . htmlspecialchars($b->payment_status ?: 'Unpaid') . '</td>';
+                echo '<td>' . htmlspecialchars($b->status) . '</td>';
+                echo '<td>' . htmlspecialchars($b->refund_status ?: 'Not Requested') . '</td>';
+                echo '<td class="num">₱' . number_format($grandTotal, 2) . '</td>';
+                echo '</tr>';
             }
 
-            fclose($file);
+            echo '</tbody></table>';
+            echo '</body></html>';
         };
 
         return response()->stream($callback, 200, $headers);
     }
 
+    // ✅ PDF EXPORT WITH DEJAVU SANS FONT FOR PERFECT PESO SIGN ₱ DISPLAY
     public function exportPdf()
     {
         $bookings = Booking::latest()->get();
 
         $pdf = Pdf::loadView('admin.bookings-pdf', compact('bookings'));
         $pdf->setPaper('A4', 'landscape');
+        $pdf->setOption('isRemoteEnabled', true);
+        $pdf->setOption('defaultFont', 'DejaVu Sans');
 
         return $pdf->download('Bookings_Report_' . date('Y_m_d_His') . '.pdf');
     }

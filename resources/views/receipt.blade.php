@@ -6,6 +6,8 @@
     <title>Electronic Receipt - Otirasor Beach</title>
 
     <style>
+        @page { size: A4; margin: 10mm; }
+
         body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             background: white;
@@ -15,12 +17,10 @@
         }
 
         .receipt {
-            width: 100%;
-            max-width: 100%;
-            margin: auto;
+            width: auto;
+            margin: 0;
             background: white;
             padding: 10px 30px;
-            box-sizing: border-box;
             position: relative;
         }
 
@@ -163,8 +163,6 @@
         .footer p { margin: 5px 0; }
 
         @media print {
-            @page { size: A4; margin: 10mm; }
-
             body {
                 background: white !important;
                 padding: 0;
@@ -173,8 +171,7 @@
             }
 
             .receipt {
-                width: 100%;
-                max-width: 100%;
+                width: auto;
                 padding: 0;
                 margin: 0;
             }
@@ -261,7 +258,7 @@
     @php
         $b = $booking->breakdown;
         $accTotal = (float) ($booking->accommodation_total ?? 0);
-        
+
         // Compute the gross amount ng regular guests (VATable) para sa transparency
         $regularGross = $b['vatable_sales'] + $b['vat'];
     @endphp
@@ -328,7 +325,7 @@
                 <td>VATable Sales (Gross)</td>
                 <td class="text-right">PHP {{ number_format($regularGross, 2) }}</td>
             </tr>
-            
+
             <tr class="info-row">
                 <td>Less: VAT (12%)</td>
                 <td class="text-right">- PHP {{ number_format($b['vat'], 2) }}</td>

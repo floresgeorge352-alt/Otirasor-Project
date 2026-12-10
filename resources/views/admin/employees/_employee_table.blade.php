@@ -6,7 +6,16 @@
                     {{ $employees->firstItem() + $loop->index }}
                 </span>
             </td>
-            <td><span class="employee-name">{{ $employee->name }}</span></td>
+            <td>
+                <button
+                    type="button"
+                    class="emp-link employee-name"
+                    data-employee-id="{{ $employee->id }}"
+                    title="Tingnan ang attendance ngayong buwan"
+                >
+                    {{ $employee->name }}
+                </button>
+            </td>
             <td><span class="email">{{ $employee->email }}</span></td>
             <td>
                 @php

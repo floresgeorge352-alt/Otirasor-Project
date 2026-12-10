@@ -26,6 +26,7 @@
         nav a { color: #374151; text-decoration: none; padding: 9px 13px; border-radius: 8px; font-size: 14px; font-weight: 600; transition: 0.2s; position: relative; display: inline-flex; align-items: center; }
         nav a:hover { background: #eff6ff; color: #0077b6; }
         .notification-badge { background: #e63946; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: bold; margin-left: 5px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; }
+        .chat-badge { background: #0284c7; color: white; }
         .logout-btn { background: none; border: none; color: #374151; padding: 9px 13px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; transition: 0.2s; }
         .logout-btn:hover { background: #fff1f2; color: #c62828; }
         
@@ -44,7 +45,7 @@
         .export-pdf-btn:hover { background: #dc2626; }
 
         .booking-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; padding: 5px 0; }
-        .filter-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 15px; border-radius: 9px; border: 1px solid #e5e7eb; background: #ffffff; color: #374151; text-decoration: none; font-size: 13px; font-weight: 700; transition: 0.2s ease; }
+        .filter-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 15px; border-radius: 99px; border: 1px solid #e5e7eb; background: #ffffff; color: #374151; text-decoration: none; font-size: 13px; font-weight: 700; transition: 0.2s ease; }
         .filter-btn:hover { background: #f8fafc; border-color: #bfdbfe; color: #023e8a; }
         .filter-btn.active { background: #023e8a; color: #ffffff; border-color: #023e8a; }
         .pending-filter.active { background: #856404; }
@@ -144,7 +145,6 @@
         .booking-click-hint:hover { background: #eff6ff; }
         .booking-click-hint span { display: none; }
 
-        /* 🏛️ CENTERED LARGE POPUP MODAL FOR RESERVATION DETAILS (SA GITNA AT MALAKI) */
         .booking-details { 
             position: fixed; 
             top: 50%; 
@@ -238,7 +238,7 @@
 
         .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
         .actions form { display: inline; }
-        .approve-btn, .approve-cancellation-btn, .approve-refund-btn, .reject-btn, .reject-cancellation-btn, .reject-refund-btn, .verify-payment-btn, .reject-payment-btn, .reopen-payment-btn, .confirm-reject-btn, .cancel-reject-btn, .checkin-btn, .checkout-btn, .complete-btn, .noshow-btn, .mark-cleaned-btn, .undo-verify-btn, .reject-senior-btn { padding: 12px 22px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: white; border: none; font-family: 'Poppins', sans-serif; }
+        .approve-btn, .approve-cancellation-btn, .approve-refund-btn, .reject-btn, .reject-cancellation-btn, .reject-refund-btn, .verify-payment-btn, .reject-payment-btn, .reopen-payment-btn, .confirm-reject-btn, .cancel-reject-btn, .checkin-btn, .checkout-btn, .complete-btn, .noshow-btn, .mark-cleaned-btn, .undo-verify-btn, .reject-senior-btn { padding: 12px 22px; border-radius: 99px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: white; border: none; font-family: 'Poppins', sans-serif; text-decoration: none; }
         .approve-btn, .approve-cancellation-btn, .checkin-btn, .complete-btn, .approve-refund-btn { background: #10b981; }
         .approve-btn:hover, .approve-cancellation-btn:hover, .checkin-btn:hover, .complete-btn:hover, .approve-refund-btn:hover { background: #059669; }
         .reject-btn, .reject-cancellation-btn, .reject-refund-btn, .confirm-reject-btn { background: #ef4444; }
@@ -281,7 +281,6 @@
         .receipt-info h3 { color: #166534; margin-bottom: 12px; }
         .receipt-number { display: inline-block; background: #dcfce7; color: #14532d; font-weight: 800; padding: 6px 12px; border-radius: 20px; letter-spacing: 1px; }
 
-        /* 🔔 3-MINUTE FLOATING TOAST NOTIFICATION CARD CONTAINER */
         #floating-toast-container {
             position: fixed;
             bottom: 25px;
@@ -390,7 +389,6 @@
             to { width: 0%; }
         }
 
-        /* RESPONSIVE MOBILE FIX FOR ADMIN NAVBAR & LAYOUT */
         @media (max-width: 850px) {
             nav {
                 padding: 12px 15px;
@@ -428,8 +426,13 @@
 
 <body>
 
-<!-- 🔔 FLOATING TOAST CARDS CONTAINER (BOTTOM RIGHT) -->
 <div id="floating-toast-container"></div>
+
+@php
+    $unreadChatCount = \App\Models\Message::where('sender_type', 'customer')
+        ->where('is_read', false)
+        ->count();
+@endphp
 
 <nav>
     <div class="nav-brand">
@@ -441,8 +444,20 @@
     </div>
 
     <div class="nav-links">
-        <a href="/admin/dashboard">🏠 Dashboard</a>
-        <a href="{{ route('admin.chat.index') }}">💬 Live Chat</a>
+        @if(auth()->user()->role === 'admin')
+            <a href="/admin/dashboard">🏠 Dashboard</a>
+        @else
+            <a href="/employee/dashboard">🏠 Dashboard</a>
+        @endif
+        
+        <!-- 💬 LIVE CHAT WITH DYNAMIC UNREAD MESSAGE BADGE -->
+        <a href="{{ route('admin.chat.index') }}" id="admin-nav-chat-link">
+            💬 Live Chat
+            <span class="notification-badge chat-badge" id="admin-chat-unread-badge" style="display: {{ $unreadChatCount > 0 ? 'inline-flex' : 'none' }};">
+                {{ $unreadChatCount }}
+            </span>
+        </a>
+
         <a href="/admin/bookings">
             📋 Bookings
             @if(auth()->user()->unreadNotifications->count() > 0)
@@ -467,7 +482,6 @@
     $countPendingCancel = \App\Models\Booking::where('status', 'Pending Cancellation')->count();
     $countRefundPending = \App\Models\Booking::where('refund_status', 'Pending')->count();
     
-    // ✅ COUNT FOR BOOKINGS THAT NEED PROOF RESUBMISSION
     $countResubmissionNeeded = \App\Models\Booking::where('status', 'Pending')
         ->where(function ($q) {
             $q->where('payment_status', 'Rejected')
@@ -511,7 +525,8 @@
         </div>
 
         <div class="header-actions">
-            <a href="{{ route('admin.bookings.export-csv') }}" class="export-csv-btn">📊 Export CSV</a>
+            <!-- 📊 CLEAN EXPORT BUTTON -->
+            <a href="{{ route('admin.bookings.export-csv') }}" class="export-csv-btn">📊 Export Excel</a>
             <a href="{{ route('admin.bookings.export-pdf') }}" class="export-pdf-btn">📄 Export PDF</a>
             <a href="/admin/management" class="back-btn">← Back to Management</a>
         </div>
@@ -527,7 +542,6 @@
             @endif
         </a>
 
-        <!-- ⚠️ NEW FILTER BUTTON: NEEDS RESUBMISSION (WITH BADGE) -->
         <a href="/admin/bookings?filter=resubmission_needed" class="filter-btn resubmission-filter {{ $filter == 'resubmission_needed' ? 'active' : '' }}">
             ⚠️ Needs Resubmission
             @if($countResubmissionNeeded > 0)
@@ -612,7 +626,6 @@
                 $entranceTotal = ($entranceAdults * $entranceAdultRate) + ($entranceKids * $entranceChildRate);
                 $poolTotal = ($poolAdults * $swimmingAdultRate) + ($poolKids * $swimmingChildRate);
 
-                // ✅ IISANG COMPUTATION — galing sa Booking model (VAT + Senior/PWD + Promo + Rewards)
                 $breakdown = $booking->breakdown;
                 $subtotal = $breakdown['subtotal'];
                 $seniorDisc = $breakdown['senior_benefit'];
@@ -620,12 +633,15 @@
                 $rewardDiscount = (float) ($booking->reward_discount ?? 0);
                 $grandTotal = $breakdown['total'];
 
-                // ✅ PROOF ISSUES (GCash + Senior/PWD IDs na na-reject)
                 $paymentRejected = $booking->payment_status === 'Rejected';
                 $rejectedSeniorCount = collect($booking->senior_entries ?? [])
                     ->filter(fn($e) => ($e['status'] ?? null) === 'Rejected')
                     ->count();
                 $hasProofIssue = $paymentRejected || $rejectedSeniorCount > 0;
+
+                $cIn = $booking->check_in ? \Carbon\Carbon::parse($booking->check_in) : null;
+                $cOut = $booking->check_out ? \Carbon\Carbon::parse($booking->check_out) : null;
+                $stayNights = ($cIn && $cOut) ? max(1, $cIn->diffInDays($cOut)) : 1;
             @endphp
 
             <div class="booking" id="booking-{{ $booking->id }}" data-booking-id="{{ $booking->id }}">
@@ -704,12 +720,61 @@
                         <p>Booking Reference #{{ $booking->id }}</p>
                     </div>
 
+                    <!-- 👤 GUEST INFORMATION WITH DIRECT LIVE CHAT BUTTON -->
                     <div class="detail-section">
                         <h3>👤 Guest Information</h3>
                         <div class="detail-row"><strong>Guest Name</strong><span>{{ $booking->guest_name }}</span></div>
-                        <div class="detail-row"><strong>Contact</strong><span>{{ $booking->contact_number }}</span></div>
-                        <div class="detail-row"><strong>Adults</strong><span>{{ $booking->number_of_adults }}</span></div>
-                        <div class="detail-row"><strong>Kids</strong><span>{{ $booking->number_of_kids }}</span></div>
+                        <div class="detail-row"><strong>Contact Number</strong><span>{{ $booking->contact_number }}</span></div>
+                        <div class="detail-row"><strong>Email Address</strong><span>{{ $booking->user->email ?? 'Not available' }}</span></div>
+                        <div class="detail-row"><strong>Adults / Kids</strong><span>{{ $booking->number_of_adults }} Adults, {{ $booking->number_of_kids }} Kids</span></div>
+                        
+                        @if($booking->user_id)
+                            <div class="detail-row single-column" style="margin-top: 10px;">
+                                <a href="{{ route('admin.chat.index', ['user_id' => $booking->user_id]) }}" class="back-btn" style="background: #0077b6; color: white; border: none; text-align: center; justify-content: center; width: fit-content; padding: 10px 20px; font-weight: bold;" onclick="event.stopPropagation();">
+                                    💬 Live Chat Guest
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+
+                    <!-- 📅 BOOKING & STAY INFORMATION (CHECK-IN AND CHECK-OUT SIDE BY SIDE) -->
+                    <div class="detail-section">
+                        <h3>📅 Booking &amp; Stay Information</h3>
+                        <div class="detail-row"><strong>Check-in Date</strong><span>{{ $cIn ? $cIn->format('F d, Y') : $booking->check_in }}</span></div>
+                        <div class="detail-row"><strong>Check-out Date</strong><span>{{ $cOut ? $cOut->format('F d, Y') : $booking->check_out }}</span></div>
+                        <div class="detail-row"><strong>Accommodation</strong><span>{{ $booking->accommodations }}</span></div>
+                        <div class="detail-row"><strong>Length of Stay</strong><span>{{ $stayNights }} {{ $stayNights === 1 ? 'Night' : 'Nights' }}</span></div>
+                        <div class="detail-row"><strong>Date &amp; Time Booked</strong><span>{{ $booking->created_at ? $booking->created_at->format('M d, Y • h:i A') : '—' }}</span></div>
+                        <div class="detail-row">
+                            <strong>Booking Status</strong>
+                            <span>
+                                @if($booking->status == 'Pending')
+                                    <span class="status pending">Pending</span>
+                                @elseif($booking->status == 'Confirmed')
+                                    <span class="status confirmed">Confirmed</span>
+                                @elseif($booking->status == 'Checked In')
+                                    <span class="status checked-in">Checked In</span>
+                                @elseif($booking->status == 'Checked Out')
+                                    <span class="status checked-out">Checked Out</span>
+                                @elseif($booking->status == 'Completed')
+                                    <span class="status completed">Completed</span>
+                                @elseif($booking->status == 'No Show')
+                                    <span class="status no-show">No Show</span>
+                                @elseif($booking->status == 'Rejected')
+                                    <span class="status rejected">Rejected</span>
+                                @elseif($booking->status == 'Cancelled')
+                                    <span class="status cancelled">Cancelled</span>
+                                @elseif($booking->status == 'Pending Cancellation')
+                                    <span class="status pending-cancellation">Pending Cancellation</span>
+                                @else
+                                    <span class="status">{{ $booking->status }}</span>
+                                @endif
+
+                                @if($booking->status == 'Pending' && $hasProofIssue)
+                                    <span class="status needs-resubmission">Needs Resubmission</span>
+                                @endif
+                            </span>
+                        </div>
                     </div>
 
                     {{-- 🧓 SENIOR / PWD ID SECTION (lahat ng Senior/PWD) --}}
@@ -769,7 +834,6 @@
                                         </div>
                                     @endif
 
-                                    {{-- Reject ID (per ID) — only while booking is Pending and ID is not yet rejected --}}
                                     @if($booking->status == 'Pending' && $entryStatus !== 'Rejected')
                                         <div onclick="event.stopPropagation()" style="margin-top: 10px;">
                                             <button type="button" class="reject-senior-btn" onclick="showSeniorReject({{ $booking->id }}, {{ $n }})">
@@ -790,41 +854,6 @@
                             @endforeach
                         </div>
                     @endif
-
-                    <div class="detail-section">
-                        <h3>📅 Booking Information</h3>
-                        <div class="detail-row"><strong>Accommodation</strong><span>{{ $booking->accommodations }}</span></div>
-                        <div class="detail-row">
-                            <strong>Status</strong>
-                            <span>
-                                @if($booking->status == 'Pending')
-                                    <span class="status pending">Pending</span>
-                                @elseif($booking->status == 'Confirmed')
-                                    <span class="status confirmed">Confirmed</span>
-                                @elseif($booking->status == 'Checked In')
-                                    <span class="status checked-in">Checked In</span>
-                                @elseif($booking->status == 'Checked Out')
-                                    <span class="status checked-out">Checked Out</span>
-                                @elseif($booking->status == 'Completed')
-                                    <span class="status completed">Completed</span>
-                                @elseif($booking->status == 'No Show')
-                                    <span class="status no-show">No Show</span>
-                                @elseif($booking->status == 'Rejected')
-                                    <span class="status rejected">Rejected</span>
-                                @elseif($booking->status == 'Cancelled')
-                                    <span class="status cancelled">Cancelled</span>
-                                @elseif($booking->status == 'Pending Cancellation')
-                                    <span class="status pending-cancellation">Pending Cancellation</span>
-                                @else
-                                    <span class="status">{{ $booking->status }}</span>
-                                @endif
-
-                                @if($booking->status == 'Pending' && $hasProofIssue)
-                                    <span class="status needs-resubmission">Needs Resubmission</span>
-                                @endif
-                            </span>
-                        </div>
-                    </div>
 
                     <div class="accommodation-total single-column">
                         <div class="accommodation-total-label">Accommodation Total</div>
@@ -961,13 +990,13 @@
                         @endif
 
                         @if($booking->payment_status == 'Rejected' && $booking->payment_rejection_reason)
-                            <div class="payment-rejection-reason">
+                            <div class="payment-rejection-reason" style="margin-top: 15px; padding: 12px; background: #fff1f2; border: 1px solid #fecaca; border-radius: 8px; color: #991b1b;">
                                 <strong>Payment Rejection Reason:</strong>
                                 <p>{{ $booking->payment_rejection_reason }}</p>
                             </div>
                         @endif
 
-                        <!-- 🛠️ DYNAMIC PAYMENT ACTIONS AREA (HANDLES VERIFY / REJECT / UNDO AJAX WITHOUT CLOSING MODAL) -->
+                        <!-- 🛠️ DYNAMIC PAYMENT ACTIONS AREA (HANDLES VERIFY, UNDO, REJECT & RE-OPEN AJAX WITHOUT CLOSING MODAL) -->
                         <div class="payment-actions-container-{{ $booking->id }}">
                             @if($booking->payment_status == 'For Verification')
                                 <div class="actions" onclick="event.stopPropagation()">
@@ -1002,11 +1031,21 @@
                         </div>
                     @endif
 
-                    @if($booking->status == 'Confirmed' && $booking->receipt_number)
+                    <!-- 🧾 ELECTRONIC RECEIPT & INVOICE PRINT BUTTONS (OPTION B: STRICTLY VISIBLE ONLY AFTER CONFIRMED / APPROVED) -->
+                    @if(in_array($booking->status, ['Confirmed', 'Checked In', 'Checked Out', 'Completed'], true))
                         <div class="receipt-info single-column">
-                            <h3>🧾 Electronic Receipt</h3>
-                            <p><strong>Receipt Number:</strong> <span class="receipt-number">{{ $booking->receipt_number }}</span></p>
-                            <p><strong>Receipt Generated:</strong> @if($booking->receipt_generated_at) {{ $booking->receipt_generated_at->format('F j, Y g:i A') }} @else Not available @endif</p>
+                            <h3>🧾 Printable Official Documents</h3>
+                            <p style="margin-bottom: 12px; color: #475569; font-size: 13px;">Official receipt and invoice documents generated upon confirmation.</p>
+                            
+                            <div class="actions" onclick="event.stopPropagation()" style="margin-top: 0;">
+                                <a href="/my-bookings/{{ $booking->id }}/receipt" class="approve-btn" style="background: #10b981; color: white;" target="_blank">
+                                    🧾 Print Electronic Receipt
+                                </a>
+
+                                <a href="/my-bookings/{{ $booking->id }}/invoice" class="approve-btn" style="background: #0284c7; color: white;" target="_blank">
+                                    📄 Print Official Invoice
+                                </a>
+                            </div>
                         </div>
                     @endif
 
@@ -1264,9 +1303,7 @@
     });
 </script>
 
-<!-- 🔔 AUDIO CHIME & 3-MINUTE FLOATING TOAST NOTIFICATION CARD SCRIPT -->
 <script>
-    // Play Chime Sound using Web Audio API
     function playBookingChime() {
         try {
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1277,8 +1314,8 @@
             gain.connect(ctx.destination);
 
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-            osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15); // A5
+            osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+            osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
 
             gain.gain.setValueAtTime(0.3, ctx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
@@ -1290,7 +1327,6 @@
         }
     }
 
-    // Displays Floating 3-Minute Toast Notification Card (Bottom Right)
     function show3MinBookingToast(guestName, totalAmount, bookingId) {
         const container = document.getElementById('floating-toast-container');
         if (!container) return;
@@ -1312,9 +1348,47 @@
             <div class="toast-timer-bar"></div>
         `;
 
-        // 1-Click Direct Jump to open booking details
         card.addEventListener('click', function() {
             window.location.href = `/admin/bookings?booking_id=${bookingId}`;
+        });
+
+        container.appendChild(card);
+        playBookingChime();
+
+        setTimeout(() => {
+            if (card && card.parentNode) {
+                card.style.opacity = '0';
+                card.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => card.remove(), 500);
+            }
+        }, 180000);
+    }
+
+    // 💬 REAL-TIME 3-MINUTE LIVE CHAT TOAST NOTIFICATION CARD FOR ADMIN/STAFF
+    function show3MinAdminChatToast(senderName, textMessage, userId) {
+        const container = document.getElementById('floating-toast-container');
+        if (!container) return;
+
+        const card = document.createElement('div');
+        card.className = 'toast-card-3min';
+        card.style.borderLeftColor = '#0284c7';
+
+        card.innerHTML = `
+            <div class="toast-header">
+                <div class="toast-title" style="color: #023e8a;">💬 New Live Chat Message!</div>
+                <button type="button" class="toast-close-btn" onclick="event.stopPropagation(); this.closest('.toast-card-3min').remove();">✕</button>
+            </div>
+            <div class="toast-body">
+                <span class="toast-guest-name">${senderName}</span>: "${textMessage || 'Sent an attachment'}"
+            </div>
+            <div class="toast-action" style="color: #0284c7;">
+                <span>Click to open Live Chat</span> →
+            </div>
+            <div class="toast-timer-bar" style="background: #0284c7;"></div>
+        `;
+
+        card.addEventListener('click', function() {
+            window.location.href = `/admin/chat?user_id=${userId}`;
         });
 
         container.appendChild(card);
@@ -1334,7 +1408,6 @@
     document.addEventListener('DOMContentLoaded', function () {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
-        // 🚀 SMART AJAX PAYMENT ACTIONS (HANDLES VERIFY, UNDO, REJECT & RE-OPEN WITHOUT CLOSING THE MODAL O RELOADING PAGE)
         document.body.addEventListener('submit', function (e) {
             const form = e.target;
             if (!form || !form.matches('.ajax-payment-action')) return;
@@ -1371,7 +1444,6 @@
 
                 const bookingId = bookingCard.dataset.bookingId;
 
-                // Dynamically fetch and update the inner content of the open modal WITHOUT closing it
                 fetch(window.location.href, {
                     headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 })
@@ -1442,14 +1514,43 @@
     });
 </script>
 
-{{-- 🚀 SMART LIVE AUTO-SYNC SCRIPT FOR ADMIN BOOKINGS (Every 3 seconds) --}}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         let existingBookingIds = new Set(
             Array.from(document.querySelectorAll('.booking')).map(el => el.dataset.bookingId)
         );
 
+        let knownUnreadChatCount = {{ $unreadChatCount }};
+
+        function checkAdminChatLive() {
+            fetch('/admin/chat/messages/unread-check', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.unread_count > knownUnreadChatCount) {
+                        const latest = data.latest_message;
+                        const senderName = latest ? (latest.sender ? latest.sender.name : 'Customer') : 'Customer';
+                        const text = latest ? (latest.message || 'Sent an attachment') : 'Sent a message';
+                        const userId = latest ? latest.user_id : '';
+
+                        show3MinAdminChatToast(senderName, text, userId);
+                    }
+
+                    knownUnreadChatCount = data ? data.unread_count : knownUnreadChatCount;
+
+                    // Update navbar badge live
+                    const badge = document.getElementById('admin-chat-unread-badge');
+                    if (badge) {
+                        badge.textContent = knownUnreadChatCount;
+                        badge.style.display = knownUnreadChatCount > 0 ? 'inline-flex' : 'none';
+                    }
+                })
+                .catch(err => console.log('Chat check error:', err));
+        }
+
         setInterval(function () {
+            // 🚀 LIVE CHAT UNREAD CHECK & 3-MINUTE FLOATING TOAST CARDS
+            checkAdminChatLive();
+
             const isDrawerOpen = document.querySelector('.booking.open');
             const isModalOpen = document.getElementById('proofModal') && document.getElementById('proofModal').style.display === 'flex';
 
@@ -1467,7 +1568,6 @@
                 const parser = new DOMParser();
                 const newDoc = parser.parseFromString(html, 'text/html');
 
-                // Detect new bookings that weren't on screen before
                 const newBookingElements = Array.from(newDoc.querySelectorAll('.booking'));
                 newBookingElements.forEach(el => {
                     const id = el.dataset.bookingId;
@@ -1492,7 +1592,6 @@
                     }
                 }
 
-                // Update filter badges live
                 const newFilters = newDoc.querySelector('.booking-filters');
                 const currentFilters = document.querySelector('.booking-filters');
                 if (newFilters && currentFilters && newFilters.innerHTML !== currentFilters.innerHTML) {

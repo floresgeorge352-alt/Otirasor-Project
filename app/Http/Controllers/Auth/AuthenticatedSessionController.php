@@ -19,20 +19,18 @@ class AuthenticatedSessionController extends Controller
     public function create(Request $request): View
     {
         if ($request->is('admin/login')) {
-            return view()->exists('admin.auth.login') 
-                ? view('admin.auth.login') 
-                : view('auth.admin-login');
+            return view('auth.admin-login');
         }
 
         if ($request->is('employee/login')) {
-            return view('employee.auth.login');
+            return view('auth.employee-login');
         }
 
         return view('auth.login');
     }
 
     /**
-     * Handle customer login (WITH 30-DAY PENDING DELETION CHALLENGE).
+     * Handle customer login (ROLE CHECK UNANG-UNA WITH FRESH REDIRECT).
      */
     public function store(LoginRequest $request): RedirectResponse
     {
@@ -45,15 +43,14 @@ class AuthenticatedSessionController extends Controller
                 $daysSinceDeleted = (int) $trashedUser->deleted_at->diffInDays(now());
 
                 if ($daysSinceDeleted <= 30) {
-                    // ⏳ WITHIN 30 DAYS: Redirect to Account Deletion Pending Screen (BLOCKED FROM DASHBOARD)
+                    // ⏳ WITHIN 30 DAYS: Redirect to Account Deletion Pending Screen
                     $request->session()->put('pending_deletion_user_id', $trashedUser->id);
-                    
                     return redirect()->route('account.deletion-pending');
                 } else {
                     // ❌ EXPIRED (MORE THAN 30 DAYS): Permanent deletion
                     $trashedUser->forceDelete();
 
-                    return back()
+                    return redirect('/login')
                         ->withInput($request->only('email'))
                         ->withErrors([
                             'email' => 'This account was permanently deleted because the 30-day grace period has expired.',
@@ -64,22 +61,25 @@ class AuthenticatedSessionController extends Controller
 
         $request->authenticate();
 
-        // 2FA CHECK PARA SA CUSTOMER
+        // 🔒 1. ROLE CHECK UNANG-UNA: Bawal ang Admin o Employee sa Customer Login!
+        if (in_array(auth()->user()->role, ['admin', 'employee'], true)) {
+            $userRole = auth()->user()->role;
+            Auth::logout();
+
+            return redirect('/login')
+                ->withInput($request->only('email'))
+                ->withErrors([
+                    'email' => "This account is registered as " . ucfirst($userRole) . ". Please use the " . ucfirst($userRole) . " Login portal.",
+                ]);
+        }
+
+        // 🔒 2. 2FA CHECK PARA SA PURE CUSTOMERS LAMANG
         if (auth()->user()->two_factor_secret) {
             $userId = auth()->id();
-            Auth::guard('web')->logout();
+            Auth::logout();
             $request->session()->put('login.id', $userId);
             $request->session()->put('url.intended', '/');
             return redirect('/two-factor-challenge');
-        }
-
-        if (in_array(auth()->user()->role, ['admin', 'employee'], true)) {
-            Auth::guard('web')->logout();
-            return back()
-                ->withInput($request->only('email'))
-                ->withErrors([
-                    'email' => 'This account is not authorized for the Customer Portal.',
-                ]);
         }
 
         $request->session()->regenerate();
@@ -136,25 +136,26 @@ class AuthenticatedSessionController extends Controller
     }
 
     /**
-     * Handle admin login.
+     * Handle admin login (ROLE CHECK UNANG-UNA BAGO 2FA).
      */
     public function storeAdmin(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
 
+        // 🔒 1. ROLE CHECK UNANG-UNA: Admin lang ang pwedeng pumasok!
         if (auth()->user()->role !== 'admin') {
-            Auth::guard('web')->logout();
-            return back()
+            Auth::logout();
+            return redirect('/admin/login')
                 ->withInput($request->only('email'))
                 ->withErrors([
                     'email' => 'This account is not authorized for the Admin Portal.',
                 ]);
         }
 
-        // 2FA CHECK PARA SA ADMIN
+        // 🔒 2. 2FA CHECK PARA SA ADMIN
         if (auth()->user()->two_factor_secret) {
             $userId = auth()->id();
-            Auth::guard('web')->logout();
+            Auth::logout();
             $request->session()->put('login.id', $userId);
             $request->session()->put('url.intended', '/admin/dashboard');
             return redirect('/two-factor-challenge');
@@ -165,25 +166,26 @@ class AuthenticatedSessionController extends Controller
     }
 
     /**
-     * Handle employee login.
+     * Handle employee login (ROLE CHECK UNANG-UNA BAGO 2FA).
      */
     public function storeEmployee(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
 
+        // 🔒 1. ROLE CHECK UNANG-UNA: Employee lang ang pwedeng pumasok!
         if (auth()->user()->role !== 'employee') {
-            Auth::guard('web')->logout();
-            return back()
+            Auth::logout();
+            return redirect('/employee/login')
                 ->withInput($request->only('email'))
                 ->withErrors([
                     'email' => 'This account is not authorized for the Employee Portal.',
                 ]);
         }
 
-        // 2FA CHECK PARA SA EMPLOYEE
+        // 🔒 2. 2FA CHECK PARA SA EMPLOYEE
         if (auth()->user()->two_factor_secret) {
             $userId = auth()->id();
-            Auth::guard('web')->logout();
+            Auth::logout();
             $request->session()->put('login.id', $userId);
             $request->session()->put('url.intended', '/employee/dashboard');
             return redirect('/two-factor-challenge');
@@ -200,7 +202,7 @@ class AuthenticatedSessionController extends Controller
     {
         $userRole = auth()->user()->role ?? 'customer';
 
-        Auth::guard('web')->logout();
+        Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

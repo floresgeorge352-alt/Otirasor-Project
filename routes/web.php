@@ -270,7 +270,78 @@ Route::middleware('auth')->prefix('account')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin Routes
+| BOOKING & LIVE CHAT ROUTES (ACCESSIBLE TO ADMIN & FRONT DESK EMPLOYEES)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:admin,employee'])->group(function () {
+    // Bookings & Verification
+    Route::get('/admin/bookings', [AdminBookingController::class, 'index'])->name('admin.bookings.index');
+
+    Route::get('/admin/bookings/export-csv', [AdminBookingController::class, 'exportCsv'])
+        ->name('admin.bookings.export-csv');
+
+    Route::get('/admin/bookings/export-pdf', [AdminBookingController::class, 'exportPdf'])
+        ->name('admin.bookings.export-pdf');
+
+    Route::match(['GET', 'POST'], '/admin/bookings/{booking}/approve', [AdminBookingController::class, 'approve']);
+
+    Route::post('/admin/bookings/{booking}/reject', [AdminBookingController::class, 'reject']);
+
+    Route::post('/admin/bookings/{booking}/approve-cancellation', [AdminBookingController::class, 'approveCancellation'])
+        ->name('admin.bookings.approve-cancellation');
+
+    Route::post('/admin/bookings/{booking}/reject-cancellation', [AdminBookingController::class, 'rejectCancellation'])
+        ->name('admin.bookings.reject-cancellation');
+
+    Route::post('/admin/bookings/{booking}/verify-payment', [AdminBookingController::class, 'verifyPayment']);
+
+    Route::post('/admin/bookings/{booking}/unverify-payment', [AdminBookingController::class, 'unverifyPayment'])
+        ->name('admin.bookings.unverify-payment');
+
+    Route::post('/admin/bookings/{booking}/reject-payment', [AdminBookingController::class, 'rejectPayment']);
+
+    Route::post('/admin/bookings/{booking}/reject-senior-proof/{index}', [AdminBookingController::class, 'rejectSeniorProof'])
+        ->whereNumber('index')
+        ->name('admin.bookings.reject-senior-proof');
+
+    Route::post('/admin/bookings/{booking}/reopen-payment', [AdminBookingController::class, 'reopenPayment'])
+        ->name('admin.bookings.reopen-payment');
+
+    Route::post('/admin/bookings/{booking}/refund', [AdminBookingController::class, 'refund'])
+        ->name('admin.bookings.refund');
+
+    Route::post('/admin/bookings/{booking}/approve-refund', [AdminBookingController::class, 'approveRefund'])
+        ->name('admin.bookings.approve-refund');
+
+    Route::post('/admin/bookings/{booking}/reject-refund', [AdminBookingController::class, 'rejectRefund'])
+        ->name('admin.bookings.reject-refund');
+
+    Route::post('/admin/bookings/{booking}/check-in', [AdminBookingController::class, 'checkIn'])
+        ->name('admin.bookings.checkIn');
+
+    Route::post('/admin/bookings/{booking}/check-out', [AdminBookingController::class, 'checkOut'])
+        ->name('admin.bookings.checkOut');
+
+    Route::post('/admin/bookings/{booking}/mark-cleaned', [AdminBookingController::class, 'markCleaned'])
+        ->name('admin.bookings.markCleaned');
+
+    Route::post('/admin/bookings/{booking}/complete', [AdminBookingController::class, 'complete'])
+        ->name('admin.bookings.complete');
+
+    Route::post('/admin/bookings/{booking}/no-show', [AdminBookingController::class, 'noShow'])
+        ->name('admin.bookings.noShow');
+
+    // 💬 LIVE CHAT ROUTES (ACCESSIBLE TO ADMIN & FRONT DESK EMPLOYEES)
+    Route::get('/admin/chat', [ChatController::class, 'adminIndex'])->name('admin.chat.index');
+    Route::get('/admin/chat/messages/unread-check', [ChatController::class, 'unreadCheck'])->name('admin.chat.unread-check');
+    Route::get('/admin/chat/messages/{userId}', [ChatController::class, 'adminGetMessages'])->name('admin.chat.messages');
+    Route::post('/admin/chat/send/{userId}', [ChatController::class, 'adminSendMessage'])->name('admin.chat.send');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin Routes (STRICTLY RESTRICTED TO ADMIN)
 |--------------------------------------------------------------------------
 */
 
@@ -328,11 +399,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/reports', [AdminReportController::class, 'index']);
 
-    // ADMIN LIVE CHAT ROUTES
-    Route::get('/admin/chat', [ChatController::class, 'adminIndex'])->name('admin.chat.index');
-    Route::get('/admin/chat/messages/{userId}', [ChatController::class, 'adminGetMessages'])->name('admin.chat.messages');
-    Route::post('/admin/chat/send/{userId}', [ChatController::class, 'adminSendMessage'])->name('admin.chat.send');
-
     // FRONT DESK KIOSK QR SCANNER ROUTES
     Route::get('/admin/kiosk', [AttendanceController::class, 'kiosk'])->name('admin.kiosk');
     Route::post('/admin/kiosk/scan', [AttendanceController::class, 'processKioskScan'])->name('admin.kiosk.scan');
@@ -364,6 +430,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/refund-history', [\App\Http\Controllers\AdminRefundController::class, 'index'])
         ->name('admin.refunds.history');
+
+    // ✅ BAGONG DAGDAG PARA SA CSV EXPORT NG REFUNDS
+    Route::get('/admin/refund-history/export-csv', [\App\Http\Controllers\AdminRefundController::class, 'exportCsv'])
+        ->name('admin.refunds.export-csv');
 
     // Rewards
     Route::get('/admin/rewards', [\App\Http\Controllers\AdminRewardController::class, 'index'])
@@ -422,63 +492,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::delete('/admin/fees/{fee}', [AdminFeeController::class, 'destroy'])
         ->name('admin.fees.destroy');
-
-    // Bookings
-    Route::get('/admin/bookings', [AdminBookingController::class, 'index']);
-
-    Route::get('/admin/bookings/export-csv', [AdminBookingController::class, 'exportCsv'])
-        ->name('admin.bookings.export-csv');
-
-    Route::get('/admin/bookings/export-pdf', [AdminBookingController::class, 'exportPdf'])
-        ->name('admin.bookings.export-pdf');
-
-    Route::match(['GET', 'POST'], '/admin/bookings/{booking}/approve', [AdminBookingController::class, 'approve']);
-
-    Route::post('/admin/bookings/{booking}/reject', [AdminBookingController::class, 'reject']);
-
-    Route::post('/admin/bookings/{booking}/approve-cancellation', [AdminBookingController::class, 'approveCancellation'])
-        ->name('admin.bookings.approve-cancellation');
-
-    Route::post('/admin/bookings/{booking}/reject-cancellation', [AdminBookingController::class, 'rejectCancellation'])
-        ->name('admin.bookings.reject-cancellation');
-
-    Route::post('/admin/bookings/{booking}/verify-payment', [AdminBookingController::class, 'verifyPayment']);
-
-    Route::post('/admin/bookings/{booking}/unverify-payment', [AdminBookingController::class, 'unverifyPayment'])
-        ->name('admin.bookings.unverify-payment');
-
-    Route::post('/admin/bookings/{booking}/reject-payment', [AdminBookingController::class, 'rejectPayment']);
-
-    Route::post('/admin/bookings/{booking}/reject-senior-proof/{index}', [AdminBookingController::class, 'rejectSeniorProof'])
-        ->whereNumber('index')
-        ->name('admin.bookings.reject-senior-proof');
-
-    Route::post('/admin/bookings/{booking}/reopen-payment', [AdminBookingController::class, 'reopenPayment'])
-        ->name('admin.bookings.reopen-payment');
-
-    Route::post('/admin/bookings/{booking}/refund', [AdminBookingController::class, 'refund'])
-        ->name('admin.bookings.refund');
-
-    Route::post('/admin/bookings/{booking}/approve-refund', [AdminBookingController::class, 'approveRefund'])
-        ->name('admin.bookings.approve-refund');
-
-    Route::post('/admin/bookings/{booking}/reject-refund', [AdminBookingController::class, 'rejectRefund'])
-        ->name('admin.bookings.reject-refund');
-
-    Route::post('/admin/bookings/{booking}/check-in', [AdminBookingController::class, 'checkIn'])
-        ->name('admin.bookings.checkIn');
-
-    Route::post('/admin/bookings/{booking}/check-out', [AdminBookingController::class, 'checkOut'])
-        ->name('admin.bookings.checkOut');
-
-    Route::post('/admin/bookings/{booking}/mark-cleaned', [AdminBookingController::class, 'markCleaned'])
-        ->name('admin.bookings.markCleaned');
-
-    Route::post('/admin/bookings/{booking}/complete', [AdminBookingController::class, 'complete'])
-        ->name('admin.bookings.complete');
-
-    Route::post('/admin/bookings/{booking}/no-show', [AdminBookingController::class, 'noShow'])
-        ->name('admin.bookings.noShow');
 
     // Rooms
     Route::get('/admin/rooms/available', [AdminRoomController::class, 'available']);
@@ -539,6 +552,19 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/attendance/search-daily', [AdminAttendanceController::class, 'searchDaily'])
         ->name('admin.attendance.search-daily');
+
+    Route::get('/admin/attendance/employee/{employeeId}/monthly', [AdminAttendanceController::class, 'employeeMonthlyRecords'])
+        ->whereNumber('employeeId')
+        ->name('admin.attendance.employee-monthly');
+
+    // ✅ BAGO: ADMIN DIRECT EDIT NG ATTENDANCE RECORD
+    Route::get('/admin/attendance/{attendance}/edit', [AdminAttendanceController::class, 'edit'])
+        ->whereNumber('attendance')
+        ->name('admin.attendance.edit');
+
+    Route::put('/admin/attendance/{attendance}', [AdminAttendanceController::class, 'update'])
+        ->whereNumber('attendance')
+        ->name('admin.attendance.update');
 
     // Backups
     Route::get('/admin/backups', [AdminBackupController::class, 'index'])
